@@ -216,6 +216,8 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   `body.dsk` sesudah aturan `body.tab` memakai ukuran versi HP — bar alat 36 px (tablet 42), `.tlw` 160 px (hasx 188), penggaris 24, klip `.tv/.seg` top 28 ×48,
   teks `.to` top 80 ×44 (`.mk` 20 px), musik `.ta` top 127 ×28, tombol + 36 px; jalur Kutipan/Audio 24 px (`lh` di `drawTL` = 24 bila `MOBILE || dskOn`).
   Terukur 1280×800 (tablet): pratinjau 9:16 370 → 438 px tinggi. Uji: `test/tlh.js [WxH]`, `test/pvfit.js`. (`test/dsk3top.js` sudah gagal sebelumnya: mencari menu Template.)
+- **Bar atas desktop dirampingkan** (15 Des 2026, pengguna: "tulisan Export masih besar, memakan ruang atas"): `body.dsk .top` padding 4 px, logo 24 px, nama
+  proyek 14 px, `#expBtn` 30 px / 13,5 px → bar 52 → 38 px; pratinjau 9:16 di 1280×800 kini 452 px tinggi.
 - **Pratinjau media sebelum masuk timeline** (14 Des 2026, permintaan pengguna dari tablet, seperti CapCut): klik/ketuk kartu di panel Media (`.bit`, bukan
   tombol +/×) = `srcOpen(m)` → lapisan `#srcPv` (di `#stage`, posisi sama dengan kartu pratinjau, z 30) memutar video asli (`<video>` dari `m.file`, foto =
   `<img>`) dengan putar/jeda, kode waktu mm:dd:ff, penggeser, dan **Tambahkan ke timeline** (`add(m)` yang sama dengan tombol +). Kartu yang dilihat disorot
