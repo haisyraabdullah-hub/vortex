@@ -622,7 +622,7 @@ pemblokiran harus lewat `isMalas()` supaya Editor Santai tetap utuh.
      - PowerShell: `New-Item -ItemType Directory -Force -Path E:\A1STUDIRILIS\APK`
      - `gh release download apk-v1.0.0.<N> -R raufashari/studio-rilis -p "*.apk" -D E:\A1STUDIRILIS\APK`
   4. Beri tahu pengguna **nama file** dan **path penuh**; lampirkan APK di chat jika diminta.
-- **Alur wajib setiap selesai satu perubahan** (editor/APK): regresi/sintaks (jika `index.html` berubah) → commit → push `main` → `gh run watch` workflow **Vortex Desktop** → unduh `Vortex-Setup-v1.0.0.<N>.exe` ke `E:\A1STUDIRILIS\APK`. APK tetap ter-build otomatis tetapi tidak perlu dikirim kecuali diminta.
+- **Alur wajib setiap selesai satu perubahan** (editor/APK): regresi/sintaks (jika `index.html` berubah) → commit → push `main`. **Sejak 15 Des 2026 (permintaan pengguna: "tidak perlu membuat exe kalau tidak saya minta") installer `.exe` dan APK TIDAK ditunggu/diunduh/dikirim kecuali pengguna memintanya** — CI tetap membuatnya otomatis di release GitHub. Tunjukkan hasil dengan screenshot saja.
 - Agent Linux terisolasi sering tidak punya `gh`; jalankan langkah di atas di PC pengguna. Alternatif API: REST `gh api` (GraphQL `gh` kadang diblokir di CI/agent).
 
 ## Installer laptop Windows (Vortex)
@@ -661,7 +661,7 @@ cd /tmp/ek && NODE_PATH=$(npm root -g) node test/desk.js   # regresi desktop: ex
 
 ## Cara kerja dengan pengguna
 
-- Pengguna mengirim screenshot dari HP. Tunjukkan perubahan dengan screenshot hasil render. **Setiap selesai satu perubahan:** push ke `main`, tunggu installer desktop (`Vortex-Setup-*.exe`), simpan ke `E:\A1STUDIRILIS\APK`, laporkan path file.
+- Pengguna mengirim screenshot dari HP. Tunjukkan perubahan dengan screenshot hasil render. **Setiap selesai satu perubahan:** push ke `main` saja; installer/APK hanya dikirim bila pengguna meminta.
 - Untuk desain baru, **tampilkan rancangan gambar dulu** dan tunggu pilihan pengguna. Tanda centang
   artinya disetujui, coretan artinya ditolak.
 - Penjelasan singkat dalam bahasa Indonesia sehari-hari. Sebutkan yang belum dicoba di HP sungguhan.
