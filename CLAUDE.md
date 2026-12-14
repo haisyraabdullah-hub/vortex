@@ -212,6 +212,15 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   (di bawah Font/Gaya), Lower third (panel tambah + Desain lower third). Yang dikalikan: `opGrad` (pita gelap judul), oval caption `aksen` + kotak caption
   `kotak`, `SCRIM_LT`/`ltScrimAt` lower third `label` (di atas 100% digambar dua kali), oval lower third `garis`. Menggeser slider caption/lower third
   memindah playhead ke item TERDEKAT bila di playhead tidak ada item (supaya terlihat). Tombol B/I/U caption di desktop 38 px (dulu 52). Uji: `test/shbg.js`.
+- **Pratinjau media sebelum masuk timeline** (14 Des 2026, permintaan pengguna dari tablet, seperti CapCut): klik/ketuk kartu di panel Media (`.bit`, bukan
+  tombol +/×) = `srcOpen(m)` → lapisan `#srcPv` (di `#stage`, posisi sama dengan kartu pratinjau, z 30) memutar video asli (`<video>` dari `m.file`, foto =
+  `<img>`) dengan putar/jeda, kode waktu mm:dd:ff, penggeser, dan **Tambahkan ke timeline** (`add(m)` yang sama dengan tombol +). Kartu yang dilihat disorot
+  `.bit.pv`. Ditutup `srcClose()`: X, Esc, Tambahkan, klik timeline (`#tlw` pointerdown), tombol Putar utama, item dihapus dari Media. Spasi memutar/menjeda
+  video media selama terbuka (pendengar `window` capture). Klik dua kali kartu tetap = langsung tambah. `window.__srcPv` untuk uji. Uji: `test/srcpv.js` (10 cek).
+- **Kartu template menu Teks = kotak persegi berisi teks saja** (14 Des 2026, permintaan pengguna: "tidak usah thumbnail gambar, square seperti Motion"):
+  kanvas `canvas.sq` 240×240 di sheet `txtpl` (Judul/Caption/Lower third). `sqThumb(dst, draw)` menggambar teks di kanvas bening W×H, mencari kotak bagian
+  terang (skala 1/8, kecerahan×alfa > 70), lalu meletakkannya di tengah kotak berlatar `#14161a` (warna kartu Motion). Judul memakai `drawOpening(y, TT)`
+  (tanpa `render`, jadi T tidak disentuh). Menu Template HP (`tool === 'tpl'`) tetap kartu bergambar 9:16. Uji: `test/txsq.js`.
 - **Menu Template dihapus di desktop** (14 Des 2026, disetujui pengguna: "sederhanakan fitur"): tab Judul-nya dobel dengan menu Teks › Judul, jadi ikon
   `#tools [data-tool="tpl"]` disembunyikan di `body.dsk` (HP tetap punya menu Template karena Teks di HP masih submenu lama). **Tema warna** pindah ke
   menu Teks sebagai tab ke-4 **Warna** (`txTab === 'warna'` → `themeColorUI()`, `cPreset` seperti dulu). Uji: `test/tplgone.js`.

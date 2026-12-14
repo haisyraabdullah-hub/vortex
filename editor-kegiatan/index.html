@@ -298,6 +298,20 @@ body.dsk:not(.r169) .app.fs .mon,body.dsk:not(.r169) .app.fs #mon{
 .bin-g{flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px 10px;align-content:start;scrollbar-width:none;-ms-overflow-style:none}
 .bin-g::-webkit-scrollbar{width:0;height:0;display:none}
 .bin-g.drag{background:rgba(16,195,242,.06);outline:2px dashed var(--cy);outline-offset:-6px}
+#srcPv{display:none}
+body.dsk #srcPv.on{display:flex;flex-direction:column;position:absolute;top:5px;bottom:5px;left:calc(21px + var(--bw,0px));right:calc(var(--iw,0px) + 21px);z-index:30;background:#0b0c0f;border-radius:11px;overflow:hidden}
+#srcPv .sph{display:flex;align-items:center;gap:8px;padding:9px 12px 0;font-size:12.5px;color:var(--mute);min-width:0}
+#srcPv .sph b{color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#srcPv .sph em{font-style:normal;flex:none;background:var(--cy);color:#04141a;font-weight:700;font-size:10.5px;padding:2px 7px;border-radius:5px}
+#srcPv .spx{margin-left:auto;flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;color:#fff}#srcPv .spx:hover{background:rgba(255,255,255,.1)}
+#srcPv .spv{flex:1;min-height:0;position:relative;cursor:pointer}
+#srcPv .spv video,#srcPv .spv img{position:absolute;left:12px;top:8px;width:calc(100% - 24px);height:calc(100% - 16px);object-fit:contain;display:block}
+#srcPv .spb{display:flex;align-items:center;gap:12px;height:52px;padding:0 14px;flex:none}
+#srcPv .spp{width:36px;height:36px;flex:none;display:grid;place-items:center;color:#fff}#srcPv .spp svg{width:24px;height:24px;fill:#fff}
+#srcPv .spt{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--cy);flex:none;font-variant-numeric:tabular-nums}#srcPv .spt span{color:var(--mute)}
+#srcPv input[type=range]{flex:1;min-width:60px;height:20px;accent-color:var(--cy)}
+#srcPv .spa{flex:none;display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;background:var(--cy);color:#04141a;font-weight:700;font-size:13px}#srcPv .spa svg{width:16px;height:16px;stroke:#04141a;stroke-width:2.6}
+.bit.pv .im{border-color:var(--cy)!important}
 .bit{position:relative;cursor:grab;min-width:0}
 /* Kotak thumbnail 16:9 seperti CapCut: gambar TIDAK dipotong (contain). 16:9 = penuh,
    9:16 = di tengah dengan bilah gelap di kiri-kanan, bukan digepengkan atau dipotong. */
@@ -745,6 +759,7 @@ input[type=color]{width:100%;height:46px;border:1px solid var(--line);border-rad
 .tpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}.tpg button{display:flex;flex-direction:column;gap:8px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:12px;font-weight:600;color:var(--mute);text-align:left}.tpg canvas{width:100%;aspect-ratio:9/16;height:auto;border-radius:8px;background:#000;display:block}
 /* Proyek 16:9: kartu template harus lebar, bukan dipaksa 9:16 (kanvasnya sudah 288x162) */
 body.r169 .tpg canvas{aspect-ratio:16/9}
+.tpg canvas.sq,body.r169 .tpg canvas.sq{aspect-ratio:1/1;background:#14161a}
 /* Dua kolom rapi seperti CapCut (permintaan pengguna 13 Des 2026): kartu lebih kecil agar muat 2 per baris */
 body.r169 .tpg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 body.dsk .tpg{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -2569,12 +2584,24 @@ function ensureThemeBase() { S.pri = THEME_BASE; S.ftCol = THEME_BASE; }
 /* Template menu: Judul (gaya pembuka) dan Tema warna (dasar hitam + preset paket) */
 const TSTYLES = [{ st: 'pjAnt', n: 'Aksi Besar', g: 'Judul panjang' }, { st: 'pjOsw', n: 'Oswald', g: 'Judul panjang' }, { st: 'pjBeb', n: 'Bebas', g: 'Judul panjang' }, { st: 'pjEdk', n: 'Editorial Kiri', g: 'Judul panjang' }, { st: 'pjPsn', n: 'Pesan Besar', g: 'Judul panjang' }, { st: 'pjRtm', n: 'Ritme Tipis-Tebal', g: 'Judul panjang' }, { st: 'pjPtMir', n: 'Pita Miring', g: 'Judul berpita' }, { st: 'pjPtKap', n: 'Kapsul Tengah', g: 'Judul berpita' }, { st: 'pjPtTum', n: 'Pita Bertumpuk', g: 'Judul berpita' }, { st: 'pjPtGar', n: 'Garis Kiri', g: 'Judul berpita' }, { st: 'pdDuo', n: 'Dua Warna', g: 'Judul pendek' }, { st: 'pdTT', n: 'Tipis + Tebal', g: 'Judul pendek' }];
 let tplTab = 'judul', txTab = 'judul';
+/* Kartu template teks di menu Teks (desktop) = kotak PERSEGI berisi teksnya saja, tanpa gambar klip (permintaan pengguna 14 Des 2026,
+   "seperti kartu Motion"). Teks digambar di kanvas bening selebar layar, lalu bagian yang terang dipotong & diletakkan di tengah kotak. */
+function sqThumb(dst, draw) {
+  const off = mk(W, H), x = off.getContext('2d'); draw(x);
+  const sw = Math.ceil(W / 8), shh = Math.ceil(H / 8), sm = mk(sw, shh), sx = sm.getContext('2d'); sx.drawImage(off, 0, 0, sw, shh);
+  const d = sx.getImageData(0, 0, sw, shh).data; let x0 = sw, y0 = shh, x1 = -1, y1 = -1;
+  for (let yy = 0; yy < shh; yy++) for (let xx = 0; xx < sw; xx++) { const i = (yy * sw + xx) * 4; if (Math.max(d[i], d[i + 1], d[i + 2]) * d[i + 3] / 255 > 70) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; } }
+  const g = dst.getContext('2d'), S2 = dst.width; g.fillStyle = '#14161a'; g.fillRect(0, 0, S2, S2); if (x1 < 0) return;
+  const bw = (x1 - x0 + 1) * 8, bh = (y1 - y0 + 1) * 8, side = Math.max(bw, bh) * 1.06 + 24, cx = (x0 + x1 + 1) * 4, cy = (y0 + y1 + 1) * 4;
+  g.drawImage(off, cx - side / 2, cy - side / 2, side, side, 0, 0, S2, S2);
+}
 function styleThumbs() {   // pratinjau template caption / lower third di atas gambar klip sekarang
   const go = () => { if (tool !== 'txtpl') return; const off = mk(W, H), x = off.getContext('2d'), keep = { c: S.capStyle, l: S.ltStyle };
     shBody.querySelectorAll('[data-sthumb]').forEach(cv2 => { const [kind, v] = cv2.dataset.sthumb.split(':');
-      x.clearRect(0, 0, W, H); x.drawImage(base, 0, 0); x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, 0, W, H);
-      if (kind === 'cap') { S.capStyle = v; drawCaption(x, { text: 'Disbunnak Kalsel bersama TP PKK membagikan telur kepada anak sekolah', t: 0, d: 4 }, 2); }
-      else { S.ltStyle = v; drawLT(x, { name: applyCase('drh. Suparmi', true), title: applyCase('Kepala Dinas Perkebunan dan Peternakan', false), d: 7 }, 3); }
+      const dr = y => { if (kind === 'cap') { S.capStyle = v; drawCaption(y, { text: 'Disbunnak Kalsel bersama TP PKK membagikan telur kepada anak sekolah', t: 0, d: 4 }, 2); }
+        else { S.ltStyle = v; drawLT(y, { name: applyCase('drh. Suparmi', true), title: applyCase('Kepala Dinas Perkebunan dan Peternakan', false), d: 7 }, 3); } };
+      if (cv2.width === cv2.height) { sqThumb(cv2, dr); return; }
+      x.clearRect(0, 0, W, H); x.drawImage(base, 0, 0); x.fillStyle = 'rgba(0,0,0,.08)'; x.fillRect(0, 0, W, H); dr(x);
       cv2.getContext('2d').drawImage(off, 0, 0, cv2.width, cv2.height); });
     S.capStyle = keep.c; S.ltStyle = keep.l; };
   setTimeout(go, 60); setTimeout(go, 900);
@@ -2597,8 +2624,9 @@ function makeThumbs() { if (tplTab === 'tema') return;   // draw each template o
     const T1 = T; T = TT;
     for (const tp of TPLS) {
       const c = shBody.querySelector(`[data-thumb="${tp.id}"]`); if (!c) continue;
-      S.opStyle = tp.st; demo(); ensureThemeBase(); tcache = new Map(); buildColorFields(); buildGlow(); buildWM(); buildFooter(); render(TT);
-      c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
+      S.opStyle = tp.st; demo(); ensureThemeBase(); tcache = new Map(); buildColorFields(); buildGlow(); buildWM(); buildFooter();
+      if (c.width === c.height) { sqThumb(c, y => drawOpening(y, TT)); continue; }
+      render(TT); c.getContext('2d').drawImage(cv, 0, 0, c.width, c.height);
     }
     Object.assign(S, keep); tcache = new Map(); buildColorFields(); buildGlow(); buildWM(); buildFooter(); T = T1; draw();
   };
@@ -5264,7 +5292,39 @@ if (!MOBILE) {
     const go = () => { const sg = segs.filter(x => x.c === nc).pop(); if (sg) { T = clamp(sg.end - .03, 0, TOTAL); syncScroll(); draw(); uiTime(); } };   // playhead pindah ke akhir klip baru: klik + berikutnya menyambung di belakangnya (urut seperti dipilih)
     go(); (add.tm || []).forEach(clearTimeout); add.tm = [setTimeout(go, 900), setTimeout(go, 2500)]; };
   g.onclick = e => { const a = e.target.closest('[data-ba]'); if (!a) return; if (a.dataset.ba === 'imp') { $('inBin').click(); return; } const m = MEDIA[+a.closest('.bit').dataset.bi]; if (!m) return; if (a.dataset.ba === 'add') add(m); else { MEDIA.splice(MEDIA.indexOf(m), 1); binRender(true); } };
-  g.ondblclick = e => { const it = e.target.closest('.bit'); if (it && !e.target.closest('[data-ba]')) add(MEDIA[+it.dataset.bi]); };
+  g.ondblclick = e => { const it = e.target.closest('.bit'); if (it && !e.target.closest('[data-ba]')) { $('srcPv') && $('srcPv').classList.contains('on') && $('srcPv').querySelector('[data-sp="x"]')?.click(); add(MEDIA[+it.dataset.bi]); } };
+  /* Pratinjau media seperti CapCut: klik kartu Media = video/foto tampil di layar pratinjau dan bisa diputar sebelum masuk timeline.
+     Ditutup lewat X, Esc, Tambahkan, klik timeline, atau tombol Putar utama. */
+  const SP = { m: null, url: '' }, spFmt = t => { t = Math.max(0, t || 0); const m = Math.floor(t / 60), s = Math.floor(t % 60), f = Math.floor((t % 1) * 30); return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + ':' + String(f).padStart(2, '0'); };
+  const spIcon = on => on ? '<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+  const srcClose = () => { const o = $('srcPv'); if (!o || !SP.m) return; const v = o.querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
+    if (SP.url) URL.revokeObjectURL(SP.url); SP.m = null; SP.url = ''; o.classList.remove('on'); o.innerHTML = ''; document.querySelectorAll('.bit.pv').forEach(x => x.classList.remove('pv')); };
+  const srcOpen = m => { if (!m || !dskOn) return; if (SP.m === m) return; srcClose(); if (playing) pause(true);
+    let o = $('srcPv'); if (!o) { o = document.createElement('div'); o.id = 'srcPv'; $('stage').append(o); }
+    SP.m = m; SP.url = URL.createObjectURL(m.file); const vid = m.type === 'video';
+    o.innerHTML = `<div class="sph"><em>Media</em><b>${esc(m.name)}</b><button class="spx" data-sp="x" title="Tutup pratinjau (Esc)" aria-label="Tutup pratinjau"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`
+      + `<div class="spv">${vid ? `<video src="${SP.url}" playsinline preload="auto"></video>` : `<img src="${SP.url}" alt="">`}</div>`
+      + `<div class="spb">${vid ? `<button class="spp" data-sp="p" aria-label="Putar">${spIcon(false)}</button><span class="spt"><b>00:00:00</b> <span>/ ${spFmt(m.dur)}</span></span><input type="range" min="0" max="1000" value="0" aria-label="Posisi video">` : '<span style="flex:1;color:var(--mute);font-size:12.5px">Foto</span>'}<button class="spa" data-sp="add"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Tambahkan ke timeline</button></div>`;
+    o.classList.add('on');
+    document.querySelectorAll('.bit').forEach(x => x.classList.toggle('pv', MEDIA[+x.dataset.bi] === m));
+    if (vid) { const v = o.querySelector('video'), r = o.querySelector('input'), tc = o.querySelector('.spt b'), pb = o.querySelector('.spp');
+      const up = () => { const d = v.duration || m.dur || 0; tc.textContent = spFmt(v.currentTime); if (!r.matches(':active')) r.value = d ? Math.round(v.currentTime / d * 1000) : 0; };
+      v.addEventListener('timeupdate', up); v.addEventListener('seeked', up);
+      v.addEventListener('loadedmetadata', () => { o.querySelector('.spt span').textContent = '/ ' + spFmt(v.duration); });
+      v.addEventListener('play', () => pb.innerHTML = spIcon(true)); v.addEventListener('pause', () => pb.innerHTML = spIcon(false)); v.addEventListener('ended', () => pb.innerHTML = spIcon(false));
+      r.addEventListener('input', () => { const d = v.duration || m.dur || 0; if (d) { v.currentTime = r.value / 1000 * d; tc.textContent = spFmt(v.currentTime); } });
+      v.play().catch(() => {}); } };
+  const spToggle = () => { const v = $('srcPv')?.querySelector('video'); if (!v) return; if (v.paused || v.ended) { if (v.ended) v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); };
+  document.addEventListener('click', e => { const o = $('srcPv'); if (!o || !SP.m || !o.contains(e.target)) return; e.stopPropagation();
+    const b = e.target.closest('[data-sp]'), k = b ? b.dataset.sp : e.target.closest('.spv') ? 'p' : '';
+    if (k === 'x') srcClose(); else if (k === 'p') spToggle(); else if (k === 'add') { const m = SP.m; srcClose(); add(m); } }, true);
+  window.addEventListener('keydown', e => { if (!SP.m || $('modal').classList.contains('on') || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '') && document.activeElement.type !== 'range') return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); srcClose(); }
+    else if (e.code === 'Space' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); e.stopPropagation(); document.activeElement && document.activeElement.blur && document.activeElement.blur(); spToggle(); } }, true);
+  $('tlw').addEventListener('pointerdown', srcClose, true); $('playBtn').addEventListener('click', srcClose, true);
+  new MutationObserver(() => { if (SP.m && !MEDIA.includes(SP.m)) srcClose(); }).observe(g, { childList: true });
+  window.__srcPv = { open: srcOpen, close: srcClose, get m() { return SP.m; } };
+  g.addEventListener('click', e => { if (e.target.closest('[data-ba]')) return; const it = e.target.closest('.bit'); if (it) srcOpen(MEDIA[+it.dataset.bi]); });
   g.addEventListener('dragstart', e => { const it = e.target.closest('.bit'); if (!it) return; binDrag = MEDIA[+it.dataset.bi]; e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('text/x-vortex-bin', it.dataset.bi); });
   g.addEventListener('dragend', () => { binDrag = null; $('tlw').classList.remove('bdrop'); });
   g.addEventListener('dragover', e => { if (isFileDrag(e)) g.classList.add('drag'); });
@@ -5474,11 +5534,11 @@ function renderSheet() {
   } else if (tool === 'txtpl') {   // desktop: menu Teks = template Judul / Caption / Lower third (tanpa daftar Media)
     const B = () => '';
     h = `<div class="tabs ctabs" style="margin-top:-2px">${[['judul', 'Judul'], ['cap', 'Caption'], ['lt', 'Lower third'], ['warna', 'Warna']].map(([v, n]) => `<button class="${txTab === v ? 'on' : ''}" data-a="txTab" data-v="${v}">${n}</button>`).join('')}</div>`
-      + (txTab === 'judul' ? B('txEdit', 'judul', 'Edit teks judul') + (() => { const card = tp => `<button class="${tplId() === tp.id ? 'on' : ''}" data-a="tpl" data-v="${tp.id}"><canvas width="${L169 ? 288 : 162}" height="${L169 ? 162 : 288}" data-thumb="${tp.id}"></canvas><span class="tplus" data-a="txAdd" data-k="judul" data-v="${tp.id}" title="Tambah"></span><span>${tp.n}</span></button>`, all = [...TPLS];
+      + (txTab === 'judul' ? B('txEdit', 'judul', 'Edit teks judul') + (() => { const card = tp => `<button class="${tplId() === tp.id ? 'on' : ''}" data-a="tpl" data-v="${tp.id}"><canvas class="sq" width="240" height="240" data-thumb="${tp.id}"></canvas><span class="tplus" data-a="txAdd" data-k="judul" data-v="${tp.id}" title="Tambah"></span><span>${tp.n}</span></button>`, all = [...TPLS];
           return [...new Set(all.map(tp => tp.g))].map(g => `<h4>${g}</h4><div class="tpg">${all.filter(tp => tp.g === g).map(card).join('')}</div>`).join(''); })()
-        : txTab === 'cap' ? B('txEdit', 'cap', '+ Tambah caption') + `<h4>Template caption</h4><div class="tpg">${CAP_STYLES.map(([v, n]) => `<button class="${(S.capStyle || 'aksen') === v ? 'on' : ''}" data-a="capSt" data-v="${v}"><canvas width="${L169 ? 288 : 162}" height="${L169 ? 162 : 288}" data-sthumb="cap:${v}"></canvas><span class="tplus" data-a="txAdd" data-k="cap" data-v="${v}" title="Tambah"></span><span>${n}</span></button>`).join('')}</div><p class="hint">Berlaku untuk semua caption di video ini.</p>`
+        : txTab === 'cap' ? B('txEdit', 'cap', '+ Tambah caption') + `<h4>Template caption</h4><div class="tpg">${CAP_STYLES.map(([v, n]) => `<button class="${(S.capStyle || 'aksen') === v ? 'on' : ''}" data-a="capSt" data-v="${v}"><canvas class="sq" width="240" height="240" data-sthumb="cap:${v}"></canvas><span class="tplus" data-a="txAdd" data-k="cap" data-v="${v}" title="Tambah"></span><span>${n}</span></button>`).join('')}</div><p class="hint">Berlaku untuk semua caption di video ini.</p>`
         : txTab === 'warna' ? themeColorUI() + `<p class="hint">Berlaku untuk judul, caption, dan lower third di video ini.</p>`   // dulu tab "Tema warna" di menu Template (menu itu dihapus di desktop, 14 Des 2026)
-        : B('txEdit', 'lt', '+ Tambah lower third') + `<h4>Template lower third</h4><div class="tpg">${LT_STYLES.map(([v, n]) => `<button class="${(S.ltStyle || 'label') === v ? 'on' : ''}" data-a="ltSt" data-v="${v}"><canvas width="${L169 ? 288 : 162}" height="${L169 ? 162 : 288}" data-sthumb="lt:${v}"></canvas><span class="tplus" data-a="txAdd" data-k="lt" data-v="${v}" title="Tambah"></span><span>${n}</span></button>`).join('')}</div><p class="hint">Berlaku untuk semua lower third di video ini.</p>`);
+        : B('txEdit', 'lt', '+ Tambah lower third') + `<h4>Template lower third</h4><div class="tpg">${LT_STYLES.map(([v, n]) => `<button class="${(S.ltStyle || 'label') === v ? 'on' : ''}" data-a="ltSt" data-v="${v}"><canvas class="sq" width="240" height="240" data-sthumb="lt:${v}"></canvas><span class="tplus" data-a="txAdd" data-k="lt" data-v="${v}" title="Tambah"></span><span>${n}</span></button>`).join('')}</div><p class="hint">Berlaku untuk semua lower third di video ini.</p>`);
   } else if (tool === 'tpl') {
     h = `<div class="tabs ctabs" style="margin-top:-2px">${[['judul', 'Judul'], ['tema', 'Tema warna']].map(([v, n]) => `<button class="${tplTab === v ? 'on' : ''}" data-a="tplTab" data-v="${v}">${n}</button>`).join('')}</div>
       <p class="hint" style="margin-top:0">${tplTab === 'tema' ? 'Pilih preset warna teks dan blok. Latar & gradasi tetap hitam.' : 'Pilih gaya judul pembuka: judul panjang untuk kalimat berita lengkap, judul pendek untuk 2–5 kata.'}</p>${(() => {
