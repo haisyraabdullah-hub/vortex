@@ -216,6 +216,17 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   `body.dsk` sesudah aturan `body.tab` memakai ukuran versi HP — bar alat 36 px (tablet 42), `.tlw` 160 px (hasx 188), penggaris 24, klip `.tv/.seg` top 28 ×48,
   teks `.to` top 80 ×44 (`.mk` 20 px), musik `.ta` top 127 ×28, tombol + 36 px; jalur Kutipan/Audio 24 px (`lh` di `drawTL` = 24 bila `MOBILE || dskOn`).
   Terukur 1280×800 (tablet): pratinjau 9:16 370 → 438 px tinggi. Uji: `test/tlh.js [WxH]`, `test/pvfit.js`. (`test/dsk3top.js` sudah gagal sebelumnya: mencari menu Template.)
+- **Tata letak B untuk proyek 9:16 (desktop & tablet)** (15 Des 2026, rancangan B dipilih pengguna dari `rancangan-pratinjau.png`: "pratinjau penuh di kiri,
+  Media & Properti digabung"): `lbApply()` (dipanggil di `binFit`) memberi `body.lb` bila `dskOn && !L169`; `.app` jadi grid 2 kolom (`--pvcol` dari `lbCol()` =
+  lebar video 9:16 setinggi layar + bingkai, kanan ≥ 560 px). Kolom kiri = `.stage` (pratinjau) setinggi layar; kanan = `#side` (deret ikon `#railL` + tab
+  **Media | Properti** `.sdt` + `#bin`/`#insp` yang DIPINDAH ke dalamnya) di atas `.tlbar`/`.tlw`. Tab kiri bernama menu yang terbuka (`lbLabel`: Teks, Audio,
+  Transisi…). Pindah tab otomatis (`lbSync` dari `inspRender`, `MutationObserver` pada `#sheet`): pilih item di timeline / panel terbuka di kanan → Properti;
+  batal pilih / ikon menu kiri → Media; titik biru di tab Properti bila ada item terpilih. `pvUkur` memakai `--bw/--iw` 0 saat lb. Proyek **16:9 tetap tata
+  letak lama** (pratinjau lebar butuh lebar, bukan tinggi). Jendela sempit/HP: lb mati, `#bin`/`#insp` dikembalikan ke `.stage`, `#railL` ke `#bin`.
+  **Karena `#railL` kini bisa di luar `#bin`:** pendengar penutup halaman musik dipasang di `document` (dulu `$('bin')`), dan `dskZone` menganggap klik
+  `#railL` sebagai zona `bin`. Terukur 1280×800: pratinjau 254×452 → 362×644; 1920×1080 → 520×924. Uji: `test/lb.js [WxH]`, `test/lb3.js`, `test/lb4.js`,
+  `test/lbtab.js` (tablet sentuh); `test/tlock.js` kini menggulir timeline ke item sebelum menyeret (timeline lebih sempit). `test/pvfit.js` 9:16 kini
+  melaporkan sela kiri/kanan negatif (panel tidak lagi di samping pratinjau) — yang penting `dalam:true` & `jarakKontrol` ≥ 16.
 - **Bar atas desktop dirampingkan** (15 Des 2026, pengguna: "tulisan Export masih besar, memakan ruang atas"): `body.dsk .top` padding 4 px, logo 24 px, nama
   proyek 14 px, `#expBtn` 30 px / 13,5 px → bar 52 → 38 px; padding `6px 14px 2px` + logo `margin-left:0` supaya logo lurus tepi kiri panel Media dan Export lurus tepi kanan panel Properti (14 px), Export di tengah ruang 0–42 px (uji `test/expos.js`); pratinjau 9:16 di 1280×800 kini 452 px tinggi.
 - **Pratinjau media sebelum masuk timeline** (14 Des 2026, permintaan pengguna dari tablet, seperti CapCut): klik/ketuk kartu di panel Media (`.bit`, bukan

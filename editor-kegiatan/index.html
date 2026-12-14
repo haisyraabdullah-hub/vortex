@@ -298,7 +298,34 @@ body.dsk:not(.r169) .app.fs .mon,body.dsk:not(.r169) .app.fs #mon{
 .bin-g{flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px 10px;align-content:start;scrollbar-width:none;-ms-overflow-style:none}
 .bin-g::-webkit-scrollbar{width:0;height:0;display:none}
 .bin-g.drag{background:rgba(16,195,242,.06);outline:2px dashed var(--cy);outline-offset:-6px}
+/* ===== Tata letak B untuk proyek 9:16 di desktop/tablet (15 Des 2026, rancangan disetujui pengguna):
+   pratinjau SETINGGI LAYAR di kolom kiri; kanan = satu panel bertab (Media | Properti) di atas timeline.
+   body.lb diset lbApply() (dskOn && !L169); #bin & #insp dipindah ke #side, kembali ke .stage bila lb mati. ===== */
+#side{display:none}
+body.dsk.lb .app:not(.fs){display:grid;grid-template-columns:var(--pvcol,440px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+body.dsk.lb .app:not(.fs)>header.top{grid-column:1/-1;grid-row:1}
+body.dsk.lb .app:not(.fs)>.stage{grid-column:1;grid-row:2/5;max-height:none!important;min-height:0;padding:0}
+body.dsk.lb .app:not(.fs)>.tlbar{grid-column:2;grid-row:3;margin:6px 14px 0 4px}
+body.dsk.lb .app:not(.fs)>.tlw{grid-column:2;grid-row:4;margin:0 14px 14px 4px}
+body.dsk.lb .app:not(.fs) #side{display:block;grid-column:2;grid-row:2;position:relative;margin:4px 14px 0 4px;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+body.dsk.lb .app:not(.fs) #pvCard{left:14px;right:4px;top:4px;bottom:14px}
+body.dsk.lb .app:not(.fs) .stage>.ctrl{left:15px;right:5px;bottom:15px;grid-template-columns:auto auto 1fr;gap:10px;padding:0 12px}
+body.dsk.lb .app:not(.fs) .stage>.ctrl .tc{font-size:11.5px;white-space:nowrap}body.dsk.lb .app:not(.fs) .stage>.ctrl .rt{justify-self:end}
+body.lb .toast{left:calc(var(--pvcol,440px) / 2 + 7px)}
+body.dsk.lb .tpg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}body.dsk.lb .mog{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+body.dsk.lb .app:not(.fs) .stage>#mon.mon{left:calc(50% + 5px)!important;top:calc(50% - 38px)!important;height:calc(100% - 118px)!important;max-height:calc(100% - 118px)!important}
+#side .sdt{display:flex;align-items:flex-end;gap:22px;height:38px;padding:0 16px;margin-left:52px;border-bottom:1px solid var(--line)}
+body.dsk.lb #side>#railL{z-index:3}
+body.dsk.lb #side>#bin{padding-left:0}body.dsk.lb #side>#bin #sheet,body.dsk.lb #side>#bin .mlp{left:0}body.dsk.lb #side>#bin #kop{inset:0;border-radius:0}
+#side .sdt button{height:100%;font-size:13.5px;font-weight:600;color:var(--mute);border-bottom:2px solid transparent;padding:0 2px;white-space:nowrap}
+#side .sdt button.on{color:#fff;border-bottom-color:var(--cy)}
+#side .sdt button[data-sdt="p"] i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--cy);margin-left:6px;vertical-align:2px}
+body.dsk.lb #side>#bin,body.dsk.lb #side>#insp{position:absolute;left:52px;right:0;top:39px;bottom:0;width:auto!important;border:0;border-radius:0;z-index:1}
+body.dsk.lb #side:not(.tp)>#insp,body.dsk.lb #side.tp>#bin{display:none!important}
+body.dsk.lb #side>#insp .insp-t{display:none!important}
+body.dsk.lb #side .bin-g{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 #srcPv{display:none}
+body.dsk.lb #srcPv.on{left:14px!important;right:4px!important;bottom:14px!important}
 body.dsk #srcPv.on{display:flex;flex-direction:column;position:absolute;top:5px;bottom:5px;left:calc(21px + var(--bw,0px));right:calc(var(--iw,0px) + 21px);z-index:30;background:#0b0c0f;border-radius:11px;overflow:hidden}
 #srcPv .sph{display:flex;align-items:center;gap:8px;padding:9px 12px 0;font-size:12.5px;color:var(--mute);min-width:0}
 #srcPv .sph b{color:#fff;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -4860,7 +4887,8 @@ function terapkanBinW() {   // dipakai kode lain untuk menyegarkan ukuran panel 
    st.clientWidth SUDAH tidak termasuk padding, jadi cukup kurangi lebar sidebar + panel kanan. */
 function pvUkur() {
   const st = $('stage'); if (!st || !dskOn) return;
-  const sisW = $('bin') ? $('bin').offsetWidth : 0, insW = $('insp') ? $('insp').offsetWidth : 0;
+  const LB = document.body.classList.contains('lb');
+  const sisW = LB ? 0 : $('bin') ? $('bin').offsetWidth : 0, insW = LB ? 0 : $('insp') ? $('insp').offsetWidth : 0;
   // 48 = sela kiri (20) + sela kanan (12) + garis tepi kartu, supaya video tidak menempel ke panel
   const ruangW = Math.max(140, st.clientWidth - sisW - insW - 48);
   const ruangH = Math.max(90, st.clientHeight - 96);                 // 96 = kontrol putar (52) + sela atas & bawah
@@ -4889,6 +4917,7 @@ function binFit() {   // lebar panel Media + pratinjau: SELALU otomatis, tidak a
   b.classList.toggle('on', w >= 240); if (w >= 240) b.style.width = w + 'px';
   if (TABLET && $('insp')) $('insp').style.width = w + 'px';   // tablet: panel kiri & kanan sama lebar
   dskLayout(w >= 240);
+  lbApply();
   if (w >= 240) pvUkur();
   if (dskOn) b.style.setProperty('--bt', $('binTabs').offsetHeight + 'px');
 }
@@ -4902,6 +4931,54 @@ function dskLayout(on) {   // desktop: menu fitur & bar aksi di atas panel kiri,
   else { tabs.append($('binTab')); app.append($('tools'), $('mtools'), $('ctxbar')); document.body.insertBefore($('sheet'), $('modal')); $('tlBar').before(document.querySelector('.ctrl')); $('insp').classList.remove('hasrail'); document.querySelector('.ctrl .rt').prepend($('undoBtn'), $('redoBtn')); }
   uiTime(); drawTL();
 }
+/* ===== Tata letak B (proyek 9:16): pratinjau setinggi layar di kiri, panel Media|Properti bertab di kanan atas timeline ===== */
+let lbTab = 'm', lbKey = '';
+function lbSide() {
+  let sd = $('side');
+  if (!sd) { sd = document.createElement('div'); sd.id = 'side';
+    sd.innerHTML = '<div class="sdt"><button data-sdt="m" class="on">Media</button><button data-sdt="p">Properti</button></div>';
+    $('stage').after(sd);
+    sd.querySelector('.sdt').addEventListener('click', e => { const b = e.target.closest('[data-sdt]'); if (b) lbSet(b.dataset.sdt, true); }); }
+  return sd;
+}
+function lbSet(t, user) {
+  lbTab = t; const sd = $('side'); if (!sd) return;
+  sd.classList.toggle('tp', t === 'p');
+  sd.querySelectorAll('[data-sdt]').forEach(b => b.classList.toggle('on', b.dataset.sdt === t));
+  lbLabel();
+  if (user && t === 'm' && $('bin')) binFit();
+}
+function lbLabel() {   // tab kiri bernama menu yang sedang terbuka di panel (Media, Teks, Transisi, ...)
+  const sd = $('side'); if (!sd) return;
+  const on = document.querySelector('#railL button.on, #railL .on'), nm = on && (on.title || on.textContent || '').trim();
+  sd.querySelector('[data-sdt="m"]').textContent = nm && nm.length < 22 ? nm : 'Media';
+  const pb = sd.querySelector('[data-sdt="p"]'); pb.innerHTML = 'Properti' + (selItem && lbTab !== 'p' ? '<i></i>' : '');
+}
+function lbApply() {
+  const on = dskOn && !L169 && !MOBILE;
+  const was = document.body.classList.contains('lb');
+  document.body.classList.toggle('lb', on);
+  if (on) { const sd = lbSide(); if ($('bin').parentNode !== sd) sd.append($('railL'), $('bin'), $('insp')); lbSet(lbTab); lbCol(); }
+  else if (was && $('side')) { $('stage').prepend($('bin'), $('insp')); $('bin').prepend($('railL')); $('app').style.removeProperty('--pvcol'); }
+}
+function lbCol() {   // lebar kolom pratinjau = lebar video 9:16 setinggi layar + bingkai; kanan tetap ≥ 560 px
+  const app = $('app'), st = $('stage'); if (!app || !st) return;
+  const h = Math.max(200, app.clientHeight - ($('app').querySelector('header.top') || {}).offsetHeight || 0);
+  const vw = Math.round((h - 118) * 9 / 16) + 18 + 24;
+  const pc = Math.max(260, Math.min(vw, innerWidth - 560)) + 'px'; app.style.setProperty('--pvcol', pc); document.body.style.setProperty('--pvcol', pc);
+}
+addEventListener('resize', () => { if (document.body.classList.contains('lb')) { lbCol(); pvUkur(); } });
+/* pindah tab otomatis: pilih item di timeline / panel pengaturan terbuka di kanan → Properti; menu kiri diketuk / panel terbuka di kiri → Media */
+document.addEventListener('pointerdown', e => { if (document.body.classList.contains('lb') && e.target.closest && e.target.closest('#railL')) { lbSet('m'); setTimeout(lbLabel, 120); setTimeout(lbLabel, 600); } }, true);
+function lbSync() {
+  if (!document.body.classList.contains('lb')) return;
+  const sh = $('sheet'), shIn = sh && sh.classList.contains('on') ? sh.parentNode && sh.parentNode.id : '';
+  const key = selItem ? selItem.kind + ':' + selItem.id : '';
+  if (key !== lbKey) { lbKey = key; if (key) lbSet('p'); else if (shIn !== 'insp') lbSet('m'); }
+  lbLabel(); setTimeout(lbLabel, 300);
+}
+new MutationObserver(() => { if (!document.body.classList.contains('lb')) return; const sh = $('sheet'); if (sh.classList.contains('on')) lbSet(sh.parentNode && sh.parentNode.id === 'insp' ? 'p' : 'm'); lbLabel(); })
+  .observe($('sheet'), { attributes: true, attributeFilter: ['class'] });
 /* panel kanan (properti): bar aksi item terpilih tampil di atasnya, panel pengaturan yang dibuka dari situ / dari timeline
    terbuka di panel kanan; menu fitur kiri tetap tampil. Submenu Audio / Teks yang dibuka dari menu kiri tetap di kiri. */
 var dskZone = '';
@@ -5016,7 +5093,7 @@ document.addEventListener('drop', e => {
   selTr = k; T = Math.max(0, segs[k].start - .6); draw(); if (tool === 'trans') renderSheet();
   toast('Transisi ' + n[1] + ' dipasang di sambungan ' + k, 1);
 }, true);
-document.addEventListener('pointerdown', e => { const t = e.target; dskZone = t.closest('#bin') ? 'bin' : t.closest('#insp') ? 'insp' : t.closest('#tlw') ? 'tl' : t.closest('#mon') ? 'mon' : dskZone; }, true);
+document.addEventListener('pointerdown', e => { const t = e.target; dskZone = t.closest('#bin, #railL, #side .sdt [data-sdt="m"]') ? 'bin' : t.closest('#insp') ? 'insp' : t.closest('#tlw') ? 'tl' : t.closest('#mon') ? 'mon' : dskZone; }, true);
 { const _showCtx = showCtx, _openTool = openTool;
   showCtx = function (kind, id) {
     _showCtx(kind, id); if (!dskOn) return;
@@ -5170,6 +5247,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-tfst
   inp.value = clamp((+inp.value || 0) + d * step, mn, mx); inp.dispatchEvent(new Event('input', { bubbles: true })); inp.dispatchEvent(new Event('change', { bubbles: true })); });
 function inspRender() {
   const B = $('inspB'); if (!B || !dskOn) return;
+  setTimeout(lbSync, 0);
   irailRender();
   $('insp').style.setProperty('--bt', $('inspH').offsetHeight + 'px');
   const it = selItem, cb = $('ctxbar');
@@ -5299,8 +5377,8 @@ if (!MOBILE) {
   new MutationObserver(railHi).observe($('ctxbar'), { attributes: true, attributeFilter: ['hidden'], childList: true });
   new MutationObserver(railHi).observe($('sheet'), { attributes: true, attributeFilter: ['class'] });
   if ($('mlp')) new MutationObserver(railHi).observe($('mlp'), { attributes: true, attributeFilter: ['class'] });
-  $('bin').addEventListener('click', e => {   // pindah menu di deret kiri: halaman musik ditutup dulu supaya tidak menumpuk
-    const b = e.target.closest('#railL button'); if (!b || b.dataset.tool === 'audio' || b.dataset.mt === 'audio') return;
+  document.addEventListener('click', e => {   // pindah menu di deret kiri: halaman musik ditutup dulu supaya tidak menumpuk (deret ikon bisa berada di luar #bin pada tata letak B)
+    const b = e.target.closest && e.target.closest('#railL button'); if (!b || b.dataset.tool === 'audio' || b.dataset.mt === 'audio') return;
     if ($('mlp').classList.contains('on')) { mlStop(); $('mlp').classList.remove('on'); }
     { const k = $('kop'); if (k.classList.contains('on') && k.parentNode.id === 'bin' && b.dataset.tool !== 'col') { colPvStop(); k.classList.remove('on'); k.innerHTML = ''; document.querySelectorAll('#tools [data-tool="col"]').forEach(x => x.classList.remove('on')); } }
     if (b.id !== 'binTab' && sheet.classList.contains('on') && sheet.parentNode.id === 'bin' && !b.dataset.tool) closeSheet();

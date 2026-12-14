@@ -8,7 +8,7 @@ const { chromium } = require('playwright');
   await p.evaluate(() => { __app.clips[1].lenX = 20; const S = __app.S; S.capOn = true; S.capItems = [{ id: 'c1', t: 6, text: 'CAPTION UJI', raw: 'Caption uji', tMan: 1 }]; S.lts = [{ id: 'l1', t: 12, d: 4, raw: { name: 'Nama', title: 'Jabatan' } }]; __app.refreshLTS(); buildTimeline(); drawTL(); });
   await p.click('#tlbZo'); await p.waitForTimeout(2600);
   const ok = []; const chk = (n, c) => ok.push((c ? 'OK    ' : 'GAGAL ') + n);
-  const seret = async sel => { const r = await p.evaluate(s => { const e = document.querySelector(s).getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height / 2 }; }, sel);
+  const seret = async sel => { const r = await p.evaluate(s => { const el = document.querySelector(s), sc = document.getElementById('scroller'); const e0 = el.getBoundingClientRect(), s0 = sc.getBoundingClientRect(); if (e0.left < s0.left + 20 || e0.right > s0.right - 20) sc.scrollLeft += e0.left - s0.left - 200; const e = el.getBoundingClientRect(); return { x: e.x + e.width / 2, y: e.y + e.height / 2 }; }, sel);
     await p.mouse.move(r.x, r.y); await p.mouse.down(); for (let i = 1; i <= 10; i++) { await p.mouse.move(r.x + 8 * i, r.y); await p.waitForTimeout(15); } await p.mouse.up(); await p.waitForTimeout(300); };
   const capT = () => p.evaluate(() => __app.S.capItems[0].t), ltT = () => p.evaluate(() => __app.S.lts[0].t);
   await p.click('#tlHead [data-thb="lockT"]'); await p.waitForTimeout(200);

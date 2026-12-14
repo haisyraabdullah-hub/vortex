@@ -1,0 +1,20 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ channel: 'chrome' }); const [w, h] = (process.argv[2] || '1280x800').split('x').map(Number);
+  const p = await b.newPage({ viewport: { width: w, height: h } }); const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://localhost:8765/index.html?home=0'); await p.waitForFunction(() => window.__app); await p.waitForTimeout(1500);
+  await p.setInputFiles('#inBin', ['test/ord/video_1.mp4', 'test/ord/video_2.mp4', 'test/rot.mp4']); await p.waitForTimeout(2500);
+  await p.hover('.bit[data-bi="0"]'); await p.click('.bit[data-bi="0"] .pl'); await p.waitForTimeout(1500);
+  await p.hover('.bit[data-bi="1"]'); await p.click('.bit[data-bi="1"] .pl'); await p.waitForTimeout(2500);
+  const R = () => p.evaluate(() => { const R = s => { const e = document.querySelector(s); if (!e || !e.offsetParent && getComputedStyle(e).position !== 'fixed') return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; };
+    return { lb: document.body.classList.contains('lb'), mon: R('#mon'), pvCard: R('#pvCard'), ctrl: R('.stage>.ctrl'), side: R('#side'), bin: R('#bin'), insp: R('#insp'), tlBar: R('#tlBar'), tlw: R('#tlw'), tab: document.querySelector('#side .sdt .on') && document.querySelector('#side .sdt .on').dataset.sdt }; });
+  console.log('awal', JSON.stringify(await R()));
+  await p.screenshot({ path: `/tmp/ek/lb_media_${w}.png` });
+  const seg = await (await p.$('.seg[data-id]')).boundingBox(); await p.mouse.click(seg.x + seg.width / 2, seg.y + seg.height / 2); await p.waitForTimeout(800);
+  console.log('klik klip', JSON.stringify(await R()));
+  await p.screenshot({ path: `/tmp/ek/lb_prop_${w}.png` });
+  await p.click('#railL [data-tool="text"]'); await p.waitForTimeout(1500);
+  console.log('menu teks', JSON.stringify(await R()), await p.$eval('#side .sdt', e => e.textContent));
+  await p.screenshot({ path: `/tmp/ek/lb_teks_${w}.png` });
+  console.log('errors', errs); await b.close();
+})();
