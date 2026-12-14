@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Vortex membaca video HEVC/HDR sendiri (WebCodecs + dekoder HP). Tanpa pernyataan ini Android 12+
+     mengonversi video HEVC kamera saat dibaca, ukuran file berubah di tengah jalan, dan impor gagal ("network error"). -->
+<media-capabilities xmlns:android="http://schemas.android.com/apk/res/android">
+    <format android:name="HEVC" supported="true" />
+    <format android:name="HDR10" supported="true" />
+    <format android:name="HDR10Plus" supported="true" />
+    <format android:name="HLG" supported="true" />
+    <format android:name="DolbyVision" supported="true" />
+</media-capabilities>

@@ -1,0 +1,70 @@
+diff --git a/editor-kegiatan/index.html b/editor-kegiatan/index.html
+index ea1532f..e4f7d8b 100644
+--- a/editor-kegiatan/index.html
++++ b/editor-kegiatan/index.html
+@@ -1651,16 +1651,49 @@ function capFit(x, text, MW) {   // readable size first (36 px, never under 30);
+   for (let sz = 36; sz >= 30; sz -= 2) { const f = `600 ${sz}px Montserrat`, L = opWrap(x, text, f, MW, .2); if (L.length > 1 && !/\s/.test(L[L.length - 1])) { const pw = L[L.length - 2].split(' '); if (pw.length > 2) { L[L.length - 1] = pw.pop() + ' ' + L[L.length - 1]; L[L.length - 2] = pw.join(' '); } } res = { L, f }; if (L.length <= 4) break; }   // (no lone word on the last line)   // long captions are split into 4-line pieces, so this is only a safety net while typing
+   tcache.set(key, res); return res;
+ }
++const CAP_STYLES = [{ id: 'garis', n: 'Garis' }, { id: 'panel', n: 'Panel' }, { id: 'sorot', n: 'Sorot' }, { id: 'kartu', n: 'Kartu' }, { id: 'kaca', n: 'Kaca' }, { id: 'tengah', n: 'Tengah' }];
+ function drawCaption(x, c, t0) {
+-  const X = 92, MW = W - 92 - 26 - 64, inA = eo(t0 / .45), outA = 1 - eo((t0 - (c.d - .45)) / .45), a = Math.min(inA, outA); if (a <= 0) return;
++  const X = 92, MW = CAP_MW, inA = eo(t0 / .45), outA = 1 - eo((t0 - (c.d - .45)) / .45), a = Math.min(inA, outA); if (a <= 0) return;
+   const F = capFit(x, c.text, MW), k = runCap(x, { t: 'H', f: F.f }), lh = k * 1.62, h = lh * (F.L.length - 1) + k;
+-  const yB = 1648, yT = yB - h;   // above the footer, clear of the Reels caption area
++  const yB = 1648, yT = yB - h, st = S.capStyle || 'garis', pri = hex(S.pri), TX = X + 26;   // above the footer, clear of the Reels caption area
++  const lw = F.L.map(ln => runW(x, { t: ln, f: F.f, tr: .2 })), wMax = Math.max(...lw);
++  const text = (col, sh = .55, dx = 0, center = false) => { if (sh) opShadow(x, sh, 10); else x.shadowColor = 'transparent'; F.L.forEach((ln, i) => drawRun(x, { t: ln, f: F.f, c: col, tr: .2 }, center ? (W - lw[i]) / 2 : TX + dx, yT + k + i * lh)); x.shadowColor = 'transparent'; };
+   x.save(); x.globalAlpha = a;
+-  const g = x.createLinearGradient(0, yT - 120, 0, yB + 60), col = hex(S.ftCol); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.5, `rgba(${col},.45)`); g.addColorStop(1, `rgba(${col},0)`);
+-  x.fillStyle = g; x.fillRect(0, yT - 120, W, h + 180);
+-  x.fillStyle = S.ftLine; x.fillRect(X, yT - 4, 6, (h + 8) * inA);
+-  x.translate((1 - inA) * -18, 0); opShadow(x, .55, 10);
+-  F.L.forEach((ln, i) => drawRun(x, { t: ln, f: F.f, c: '#fff', tr: .2 }, X + 26, yT + k + i * lh));
++  if (st === 'panel') {   // solid panel in the theme colour, accent strip on the left
++    const pX = 28, pY = 30, bx = TX - 8 - pX, by = yT - pY, bw = wMax + 8 + pX * 2, bh = h + pY * 2, sl = (1 - inA) * -24;
++    x.translate(sl, 0); x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = 24; x.shadowOffsetY = 6;
++    x.fillStyle = `rgba(${pri},.88)`; rr(x, bx, by, bw, bh, 14); x.fill(); x.shadowColor = 'transparent';
++    x.save(); rr(x, bx, by, bw, bh, 14); x.clip(); x.fillStyle = S.ftLine; x.fillRect(bx, by, 8, bh * inA); x.restore();
++    x.translate(0, (1 - inA) * 8); text('#fff', 0, 0);
++  } else if (st === 'sorot') {   // every line on its own block, like a highlighted text post
++    const pX = 18, pY = (lh - k) / 2 + 1;
++    F.L.forEach((ln, i) => { const p = eo(clamp((t0 - i * .09) / .4)), bw = (lw[i] + pX * 2) * (outA < 1 ? 1 : p), by = yT + i * lh - pY;
++      x.fillStyle = `rgba(${pri},.94)`; rr(x, TX - pX, by, bw, k + pY * 2, 8); x.fill(); });
++    x.fillStyle = S.ftLine; x.fillRect(TX - pX, yT + h + pY + 8, 64 * inA, 6);
++    x.globalAlpha = a * eo(clamp((t0 - .15) / .35)); text('#fff', 0);
++  } else if (st === 'kartu') {   // white card, dark text, accent bar: reads on any footage
++    const pX = 30, pY = 30, bx = TX - 12 - pX, by = yT - pY, bw = wMax + pX * 2, bh = h + pY * 2;
++    x.translate(0, (1 - inA) * 26); x.shadowColor = 'rgba(0,0,0,.28)'; x.shadowBlur = 30; x.shadowOffsetY = 8;
++    x.fillStyle = 'rgba(255,255,255,.96)'; rr(x, bx, by, bw, bh, 18); x.fill(); x.shadowColor = 'transparent';
++    x.fillStyle = S.ftLine; rr(x, bx + 18, by + bh - 4, Math.min(120, bw - 36) * inA, 8, 4); x.fill();
++    const dark = (.299 * pri[0] + .587 * pri[1] + .114 * pri[2]) / 255 < .5 ? S.pri : '#15181d'; text(dark, 0, -12);
++  } else if (st === 'kaca') {   // frosted glass over the footage
++    const pX = 30, pY = 30, bx = TX - 12 - pX, by = yT - pY, bw = wMax + pX * 2, bh = h + pY * 2;
++    x.save(); rr(x, bx, by, bw, bh, 26); x.clip(); x.filter = 'blur(22px) brightness(.8)'; x.drawImage(x.canvas, bx - 40, by - 40, bw + 80, bh + 80, bx - 40, by - 40, bw + 80, bh + 80); x.filter = 'none';
++    x.fillStyle = `rgba(${pri},.32)`; x.fillRect(bx, by, bw, bh); x.restore();
++    x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 2; rr(x, bx + 1, by + 1, bw - 2, bh - 2, 25); x.stroke();
++    x.translate(0, (1 - inA) * 12); text('#fff', .35, -12);
++  } else if (st === 'tengah') {   // centred subtitle, no box, short accent rule under it
++    const g = x.createLinearGradient(0, yT - 160, 0, yB + 80); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.55, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
++    x.fillStyle = g; x.fillRect(0, yT - 160, W, h + 240);
++    x.fillStyle = S.ftLine; rr(x, W / 2 - 40 * inA, yB + 26, 80 * inA, 6, 3); x.fill();
++    x.translate(0, (1 - inA) * 14); text('#fff', .7, 0, true);
++  } else {   // 'garis': accent bar on the left over a soft band
++    const g = x.createLinearGradient(0, yT - 120, 0, yB + 60), col = hex(S.ftCol); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.5, `rgba(${col},.45)`); g.addColorStop(1, `rgba(${col},0)`);
++    x.fillStyle = g; x.fillRect(0, yT - 120, W, h + 180);
++    x.fillStyle = S.ftLine; x.fillRect(X, yT - 4, 6, (h + 8) * inA);
++    x.translate((1 - inA) * -18, 0); text('#fff');
++  }
+   x.restore();
+ }
+ function refreshLTS() {
+@@ -2615,7 +2648,7 @@ const fontsReady = () => { tcache = new Map(); buildWM(); buildFooter(); draw();
+ if (document.fonts) { Promise.all([...['400', '500', '600', '700', '800'].map(w => document.fonts.load(w + ' 40px Montserrat')), ...['400', '700', '800'].map(w => document.fonts.load(w + ' 40px "BD Cond"')), document.fonts.load('italic 600 40px Montserrat'), document.fonts.load('40px "BD Fraunces"'), document.fonts.load('40px "BD Rubik"'), ...['BD Kaushan', 'BD Yellowtail', 'BD Marker', 'BD Sign', 'BD Damion', 'BD Leckerli', 'BD Shrikhand', 'BD Vibes', 'BD Pacifico', 'BD Caveat', 'BD Satisfy'].map(f => document.fonts.load(`40px "${f}"`))]).then(fontsReady).catch(() => {}); document.fonts.ready.then(fontsReady); }
+ function reparseTitle() { if (S.opFull && (S.opPV || 0) < 2) { Object.assign(S, parseTitle(S.opFull)); S.opPV = 2; save(); } }   // titles split by the older rules get the new split once
+ reparseTitle();
+-window.__app = { get caps() { return CAPS; }, get lts() { return LTS; }, get TM() { return TM; }, get segs() { return segs; }, get TOTAL() { return TOTAL; }, setT: t => { T = t; draw(); }, addFiles, loadMusic, S, get clips() { return clips; }, render, players, buildTimeline, openTool, selectClip };
++window.__app = { capStyles: CAP_STYLES, get caps() { return CAPS; }, get lts() { return LTS; }, get TM() { return TM; }, get segs() { return segs; }, get TOTAL() { return TOTAL; }, setT: t => { T = t; draw(); }, addFiles, loadMusic, S, get clips() { return clips; }, render, players, buildTimeline, openTool, selectClip };
+ }
+ </script>
+ </body>

@@ -1,0 +1,191 @@
+name: Build APK Editor Kegiatan
+
+# APK Android native (Capacitor) untuk Editor Video Kegiatan.
+# Seluruh aplikasi (HTML, logo, font, musik, video penutup) dibundel di dalam APK,
+# jadi editor berjalan tanpa internet. Export disimpan lewat lembar bagikan Android.
+# - Otomatis saat editor-kegiatan/ atau apk/ berubah di main
+# - Manual: tab Actions → "Build APK Editor Kegiatan" → Run workflow
+# Hasil: Releases dan
+#        https://studio-rilis.my.id/editor-kegiatan/download/Vortex-v<versi>.apk (daftar terbaru: latest.json)
+#
+# Kunci tanda tangan dari Secrets repositori:
+#   APK_KEYSTORE_B64       isi file keystore dalam base64
+#   APK_KEYSTORE_PASSWORD  kata sandinya (alias kunci: editor)
+# Kalau belum diisi, APK dibuat dengan kunci sementara (bisa dipasang, tetapi
+# pembaruan berikutnya harus copot-pasang ulang).
+#
+# Notifikasi WhatsApp lewat CallMeBot (opsional, setelah release):
+#   WA_CALLMEBOT_PHONE     nomor internasional tanpa + (mis. 62812…)
+#   WA_CALLMEBOT_APIKEY    API key dari callmebot.com setelah daftar WA
+# Daftar: kirim "I allow callmebot to send me messages" ke +34 684 72 95 67 lewat WA.
+on:
+  push:
+    branches: [main]
+    paths: ['editor-kegiatan/**', 'apk/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Pasang Capacitor
+        working-directory: apk
+        run: npm install --no-audit --no-fund
+
+      - name: Salin aplikasi ke dalam APK
+        working-directory: apk
+        run: |
+          VER=$(node -p "require('./package.json').version")
+          echo "VER=$VER" >> "$GITHUB_ENV"
+          # nomor build melanjutkan versi dari akun lama (terakhir 225)
+          N=$((GITHUB_RUN_NUMBER + 225)); echo "N=$N" >> "$GITHUB_ENV"
+          rm -rf www && cp -r ../editor-kegiatan www
+          rm -f www/.htaccess
+          rm -rf www/download
+          sed -i "s|__BUILD_ID__|apk-$VER-${N}|g" www/index.html
+          du -sh www
+
+      - name: Buat proyek Android
+        working-directory: apk
+        run: |
+          npx cap add android
+          # ikon aplikasi
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -r res/. android/app/src/main/res/
+          # nomor versi: versionCode naik otomatis setiap build
+          sed -i "s/versionCode [0-9]\+/versionCode ${N}/; s/versionName \"[^\"]*\"/versionName \"$VER.${N}\"/" android/app/build.gradle
+          # memori lebih besar untuk mengolah video
+          sed -i 's/<application/<application android:largeHeap="true"/' android/app/src/main/AndroidManifest.xml
+          # plugin native: simpan hasil export langsung ke Galeri (Movies/Vortex)
+          cp native/*.java android/app/src/main/java/id/my/studiorilis/editorkegiatan/
+          sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          ls android/app/src/main/java/id/my/studiorilis/editorkegiatan/
+          # nyatakan dukungan HEVC/HDR agar Android tidak mengonversi video kamera saat dibaca (penyebab impor gagal)
+          mkdir -p android/app/src/main/res/xml && cp native/res/xml/media_capabilities.xml android/app/src/main/res/xml/
+          sed -i 's#</application>#    <property android:name="android.media.PROPERTY_MEDIA_CAPABILITIES" android:resource="@xml/media_capabilities" />\n    </application>#' android/app/src/main/AndroidManifest.xml
+          grep -n "PROPERTY_MEDIA_CAPABILITIES\|largeHeap\|WRITE_EXTERNAL" android/app/src/main/AndroidManifest.xml
+          grep -n "versionCode\|versionName" android/app/build.gradle
+          npx cap sync android
+
+      - name: Siapkan kunci tanda tangan
+        env:
+          KS_B64: ${{ secrets.APK_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+        run: |
+          KS="$RUNNER_TEMP/editor-kegiatan.keystore"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > "$KS"
+            echo "KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
+            echo "SIGNED=tetap" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secrets APK_KEYSTORE_B64 / APK_KEYSTORE_PASSWORD belum diisi, memakai kunci sementara."
+            TMP_PASS="sementara-${GITHUB_RUN_ID}"
+            keytool -genkeypair -keystore "$KS" -alias editor -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass "$TMP_PASS" -keypass "$TMP_PASS" -dname "CN=Sementara" >/dev/null
+            echo "KS_PASS=$TMP_PASS" >> "$GITHUB_ENV"
+            echo "SIGNED=sementara" >> "$GITHUB_ENV"
+          fi
+          echo "KS=$KS" >> "$GITHUB_ENV"
+
+      - name: Bangun & tanda tangani APK
+        working-directory: apk/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          # Android 11+ hanya mau memasang APK yang di-zipalign dan bertanda tangan v2/v3 (apksigner),
+          # bukan tanda tangan jarsigner (v1 saja) — itu penyebab "Aplikasi tidak terinstal".
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          IN=app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/zipalign" -p -f 4 "$IN" aligned.apk
+          "$BT/apksigner" sign --ks "$KS" --ks-pass env:KS_PASS --ks-key-alias editor --key-pass env:KS_PASS \
+            --min-sdk-version 22 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out app-signed.apk aligned.apk
+          "$BT/apksigner" verify --verbose app-signed.apk | head -8
+          "$BT/zipalign" -c -p 4 app-signed.apk && echo "zipalign OK"
+
+      - name: Siapkan file unduhan
+        run: |
+          mkdir -p upload
+          # nama file selalu menyertakan versi, mis. Vortex-v1.0.0.8.apk
+          APKNAME="Vortex-v$VER.${N}.apk"
+          echo "APKNAME=$APKNAME" >> "$GITHUB_ENV"
+          cp apk/android/app-signed.apk "upload/$APKNAME"
+          SIZE=$(stat -c%s "upload/$APKNAME")
+          printf '{"version":"%s.%s","file":"%s","size":%s,"date":"%s","key":"%s"}\n' "$VER" "$N" "$APKNAME" "$SIZE" "$(date -u +%Y-%m-%d)" "$SIGNED" > upload/latest.json
+          cat upload/latest.json
+          unzip -l "upload/$APKNAME" | grep -E "assets/public/index.html|capacitor.plugins.json" || (echo "isi aplikasi tidak ada di APK" && exit 1)
+
+      - name: Lampirkan ke Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-v${{ env.VER }}.${{ env.N }}
+          target_commitish: ${{ github.sha }}
+          name: Vortex ${{ env.VER }}.${{ env.N }} (Android native)
+          files: upload/${{ env.APKNAME }}
+          prerelease: ${{ env.SIGNED != 'tetap' }}
+          body: |
+            APK Android native Vortex (Editor Video Kegiatan) (Android 7.0 ke atas). Berjalan tanpa internet.
+            Kunci tanda tangan: ${{ env.SIGNED }}.
+            Cara pasang: unduh ${{ env.APKNAME }} di HP, buka, lalu izinkan "Instal dari sumber ini".
+
+      - name: Unggah APK ke hosting
+        if: env.SIGNED == 'tetap'
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          local-dir: upload/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}editor-kegiatan/download/
+
+      - name: Notifikasi WhatsApp (CallMeBot)
+        if: success()
+        env:
+          WA_PHONE: ${{ secrets.WA_CALLMEBOT_PHONE }}
+          WA_KEY: ${{ secrets.WA_CALLMEBOT_APIKEY }}
+        run: |
+          if [ -z "${WA_PHONE}" ] || [ -z "${WA_KEY}" ]; then
+            echo "CallMeBot: secret WA belum diisi, lewati notifikasi."
+            exit 0
+          fi
+          VER="${{ env.VER }}"
+          N="${{ env.N }}"
+          APK="${{ env.APKNAME }}"
+          SIGNED="${{ env.SIGNED }}"
+          REL="https://github.com/${{ github.repository }}/releases/tag/apk-v${VER}.${N}"
+          if [ "${SIGNED}" = "tetap" ]; then
+            DL="https://studio-rilis.my.id/editor-kegiatan/download/${APK}"
+            MSG="Vortex ${VER}.${N} siap (kunci tetap). Unduh: ${DL}"
+          else
+            MSG="Vortex ${VER}.${N} siap (kunci sementara). Unduh: ${REL}"
+          fi
+          ENC=$(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))' "$MSG")
+          HTTP=$(curl -sS -o /tmp/callmebot.txt -w '%{http_code}' \
+            "https://api.callmebot.com/whatsapp.php?phone=${WA_PHONE}&apikey=${WA_KEY}&text=${ENC}")
+          echo "CallMeBot HTTP ${HTTP}"
+          cat /tmp/callmebot.txt || true
+          if [ "${HTTP}" != "200" ]; then
+            echo "::warning::WhatsApp CallMeBot gagal (HTTP ${HTTP}) — cek nomor/API key di Secrets."
+          fi

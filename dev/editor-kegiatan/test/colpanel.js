@@ -1,0 +1,20 @@
+// Desktop: Kolase terbuka di panel kiri (bukan layar penuh), bisa diisi & dipasang, pindah menu kiri menutupnya
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ channel: 'chrome' }); const p = await b.newPage({ viewport: { width: 1918, height: 1007 } });
+  const errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto('http://localhost:8765/index.html?home=0'); await p.waitForFunction(() => window.__app); await p.waitForTimeout(1200);
+  await p.setInputFiles('#inBin', ['test/ord/video_1.mp4']); await p.waitForTimeout(1500); await p.hover('.bit[data-bi="0"]'); await p.click('.bit[data-bi="0"] .pl'); await p.waitForTimeout(1500);
+  await p.click('#railL [data-tool="col"]'); await p.waitForTimeout(500);
+  const box = await p.evaluate(() => { const k = document.getElementById('kop'), r = k.getBoundingClientRect(), b = document.getElementById('bin').getBoundingClientRect(); return { parent: k.parentNode.id, w: Math.round(r.width), h: Math.round(r.height), inBin: r.left >= b.left - 1 && r.right <= b.right + 1, railOn: document.querySelector('#railL [data-tool="col"]').classList.contains('on') }; });
+  console.log('kolase', JSON.stringify(box)); await p.screenshot({ path: '/tmp/ek/colp1.png' });
+  await p.click('#kop [data-kslot="0"]'); await p.setInputFiles('#inCol', ['test/movtest1.mov', 'test/movtest2.mov']); await p.waitForTimeout(2500);
+  const sig = () => p.evaluate(() => { const c = document.getElementById('colPv'); if (!c) return null; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < d.length; i += 64) s += d[i] + d[i + 1] * 3 + d[i + 2] * 7; return s; });
+  const s1 = await sig(); await p.waitForTimeout(1200); const s2 = await sig();
+  console.log('pratinjau', s1 != null, 'bergerak', s1 !== s2);
+  await p.screenshot({ path: '/tmp/ek/colp2.png' });
+  await p.click('#kop .go'); await p.waitForFunction(() => !document.getElementById('kop').classList.contains('on'), null, { timeout: 60000 }); await p.waitForTimeout(2500);
+  console.log('pratinjau hilang setelah pasang', await p.evaluate(() => !document.getElementById('colPv')));
+  console.log('dipasang', await p.evaluate(() => __app.segs.filter(s => s.c && s.c.col).length));
+  await p.click('#railL [data-tool="col"]'); await p.waitForTimeout(400); await p.click('#railL [data-tool="trans"]').catch(() => {}); await p.waitForTimeout(400);
+  console.log('tutup saat pindah menu', await p.evaluate(() => !document.getElementById('kop').classList.contains('on')));
+  console.log('errors', errs); await b.close(); })();

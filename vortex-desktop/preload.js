@@ -1,0 +1,17 @@
+// Jembatan kecil ke proses utama: mengubah video HEVC (iPhone) ke H.264 dengan ffmpeg bawaan aplikasi.
+const { contextBridge, ipcRenderer, webUtils } = require('electron');
+let seq = 0;
+contextBridge.exposeInMainWorld('vortexNative', {
+  pathOf: f => { try { return webUtils.getPathForFile(f) || ''; } catch (e) { return ''; } },
+  toH264: (src, onProg) => {   // → URL app://vortex/__tmp/<nama>.mp4 hasil ubahan
+    const id = ++seq, h = (e, m) => { if (m.id === id && onProg) onProg(m.q); };
+    ipcRenderer.on('h264prog', h);
+    return ipcRenderer.invoke('toH264', src, id).finally(() => ipcRenderer.removeListener('h264prog', h));
+  },
+  // Tombol X jendela = kembali ke Dashboard, bukan menutup aplikasi (lihat main.js)
+  onKembaliBeranda: cb => { ipcRenderer.on('kembali-beranda', () => { try { cb(); } catch (e) {} }); },
+  laporBeranda: v => { try { ipcRenderer.send('status-beranda', !!v); } catch (e) {} },
+  // Simpan MP4 selesai / dibatalkan (lihat will-download di main.js)
+  onUnduhan: cb => { ipcRenderer.on('unduhan-selesai', (e, m) => { try { cb(m); } catch (er) {} }); },
+  keluarAplikasi: () => { try { ipcRenderer.invoke('minta-keluar'); } catch (e) {} }
+});

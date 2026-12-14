@@ -1,0 +1,5 @@
+<FilesMatch "^(config\.php|settings\.json|stats\.json|licenses\.json)$">
+  Require all denied
+</FilesMatch>
+# Teruskan header Authorization ke PHP (dibutuhkan sebagian hosting)
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1

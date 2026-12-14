@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Uji preset warna — Oranye · Biru · Merah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Montserrat:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0b0e;
+      --panel: #14161c;
+      --line: #2a2e38;
+      --text: #e8ecf4;
+      --muted: #8b93a7;
+      --cy: #3dd6c6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Montserrat, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 32px;
+    }
+    header { max-width: 1100px; margin: 0 auto 20px; }
+    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: .02em; }
+    header p { margin-top: 8px; font-size: .82rem; line-height: 1.55; color: var(--muted); max-width: 52em; }
+    .badge {
+      display: inline-block; margin-top: 12px;
+      font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+      padding: 5px 10px; border-radius: 6px;
+      background: rgba(61, 214, 198, .12); color: var(--cy); border: 1px solid rgba(61, 214, 198, .25);
+    }
+    .toolbar {
+      max-width: 1100px; margin: 0 auto 18px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    }
+    .toolbar label { font-size: .75rem; color: var(--muted); margin-right: 4px; }
+    .toolbar button {
+      font: inherit; font-size: .75rem; font-weight: 600;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line);
+      background: var(--panel); color: var(--text); cursor: pointer;
+    }
+    .toolbar button.on { border-color: var(--cy); background: rgba(61, 214, 198, .1); color: #fff; }
+    .grid {
+      max-width: 1100px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .card-hd {
+      padding: 14px 16px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+    .card-hd h2 { font-size: .95rem; font-weight: 700; }
+    .swatch { display: flex; gap: 6px; align-items: center; }
+    .swatch i { width: 18px; height: 18px; border-radius: 5px; display: block; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+    .codes { font-size: .65rem; color: var(--muted); line-height: 1.5; text-align: right; font-variant-numeric: tabular-nums; }
+    .frame {
+      position: relative; aspect-ratio: 9/16; background: #1a1512;
+      max-height: 420px; width: 100%; margin: 0 auto;
+    }
+    .frame canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
+    .card-ft {
+      padding: 12px 16px 14px; font-size: .72rem; color: var(--muted); line-height: 1.45;
+    }
+    .actions {
+      max-width: 1100px; margin: 24px auto 0; padding-top: 16px; border-top: 1px solid var(--line);
+      font-size: .8rem; color: var(--muted); line-height: 1.55;
+    }
+    .actions strong { color: var(--text); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Uji kombinasi warna judul (3 preset)</h1>
+    <p>Pratinjau ini meniru cara editor Vortex menampilkan judul di atas footage: dasar gelap, teks putih besar, <strong style="color:var(--text)">teks aksen</strong> pada baris pendukung, dan <strong style="color:var(--text)">blok sorotan</strong> di belakang kata kunci. Bandingkan ketiga paket sebelum dikunci di APK.</p>
+    <span class="badge">Mode uji — belum release</span>
+  </header>
+
+  <div class="toolbar">
+    <span><label>Latar contoh:</label></span>
+    <button type="button" class="bg-btn on" data-bg="warm">Ruang rapat (kayu/cokelat)</button>
+    <button type="button" class="bg-btn" data-bg="neutral">Footage netral</button>
+    <button type="button" class="bg-btn" data-bg="dark">Gelap polos</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="actions">
+    <strong>Setelah Anda setuju:</strong> nilai hex dari preset yang dipilih disalin ke <code>editor-kegiatan/index.html</code>, lalu commit dan build APK. Balas di chat mana yang paling pas (atau minta teks/blok sedikit lebih terang atau lebih kalem).
+  </div>
+
+  <script>
+    const THEME_BASE = '#15181d';
+    const PRESETS = [
+      { id: 'orange', n: 'Oranye', ftLine: '#e67e22', acc: '#e67e22' },
+      { id: 'blue', n: 'Biru', ftLine: '#2196f3', acc: '#2196f3' },
+      { id: 'red', n: 'Merah', ftLine: '#ff9aaa', acc: '#e31b3d' }
+    ];
+
+    const SAMPLE = {
+      kick: 'RAPAT KERJA',
+      titlePre: 'MOMEN',
+      titleHi: '5 RAJAB',
+      sub: 'DISKUSI LANJUTAN — TANGGAL JAWAB'
+    };
+
+    let bgMode = 'warm';
+
+    const hex = h => {
+      h = String(h || '').replace('#', '');
+      if (h.length === 3) h = [...h].map(c => c + c).join('');
+      const n = parseInt(h, 16) || 0;
+      return [n >> 16 & 255, n >> 8 & 255, n & 255];
+    };
+    const BLOCK_TEXT = '#000000';
+    function onAcc() { return BLOCK_TEXT; }
+    function rr(ctx, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    function drawRun(ctx, text, x, y, font, color, letterSpacing = 0) {
+      ctx.font = font;
+      ctx.fillStyle = color;
+      ctx.textBaseline = 'alphabetic';
+      if (!letterSpacing) { ctx.fillText(text, x, y); return ctx.measureText(text).width; }
+      let cx = x;
+      for (const ch of text) {
+        ctx.fillText(ch, cx, y);
+        cx += ctx.measureText(ch).width + letterSpacing;
+      }
+      return cx - x - letterSpacing;
+    }
+    function measure(ctx, text, font, letterSpacing = 0) {
+      ctx.font = font;
+      if (!letterSpacing) return ctx.measureText(text).width;
+      let w = 0;
+      for (const ch of text) w += ctx.measureText(ch).width + letterSpacing;
+      return w - letterSpacing;
+    }
+    function drawHi(ctx, pre, hi, post, X, baseline, font, fontBold, k, acc, p = 1) {
+      const col = '#ffffff';
+      const padX = k < 40 ? k * .45 : k * .2;
+      const padY = k < 40 ? k * .42 : k * .12;
+      const preW = pre ? measure(ctx, pre + ' ', font, 2) : 0;
+      const px = pre ? preW + padX * .6 : padX * .5;
+      const hw = measure(ctx, hi, fontBold, 1);
+      const y = baseline - k;
+      if (pre) drawRun(ctx, pre, X, baseline, font, col, 2);
+      const postX = X + px + hw + padX * .6 + measure(ctx, ' ', font);
+      if (post) drawRun(ctx, post, postX, baseline, font, col, 2);
+      const sw = p >= 1 ? 1 : Math.max(0, Math.min(1, (p - .35) / .65));
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,.28)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = acc;
+      rr(ctx, X + px - padX * .5, y - padY, (hw + padX) * sw, k + padY * 2, Math.min(10, k * .2));
+      ctx.fill();
+      ctx.shadowColor = 'transparent';
+      ctx.beginPath();
+      ctx.rect(X + px - padX, y - padY - 4, (hw + padX * 2) * sw, k + padY * 2 + 8);
+      ctx.clip();
+      drawRun(ctx, hi, X + px, baseline, fontBold, BLOCK_TEXT, 1);
+      ctx.restore();
+    }
+
+    function paintBg(ctx, W, H) {
+      if (bgMode === 'dark') {
+        ctx.fillStyle = '#12141a';
+        ctx.fillRect(0, 0, W, H);
+        return;
+      }
+      if (bgMode === 'neutral') {
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#4a5568'); g.addColorStop(1, '#2d3748');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+        return;
+      }
+      // warm meeting room (wood tones, like user footage)
+      const g = ctx.createLinearGradient(0, 0, W * .3, H);
+      g.addColorStop(0, '#6b4a32');
+      g.addColorStop(.35, '#8a5c3e');
+      g.addColorStop(.7, '#5c3f2b');
+      g.addColorStop(1, '#3d2a1e');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(0,0,0,.15)';
+      ctx.fillRect(0, H * .55, W, H * .45);
+      // subtle vignette
+      const v = ctx.createRadialGradient(W * .5, H * .45, H * .1, W * .5, H * .45, H * .9);
+      v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.35)');
+      ctx.fillStyle = v;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawTitle(ctx, W, H, pr) {
+      paintBg(ctx, W, H);
+      // top bar gradient like editor
+      const g = ctx.createLinearGradient(0, 0, 0, H * .45);
+      g.addColorStop(0, 'rgba(21,24,29,.92)');
+      g.addColorStop(1, 'rgba(21,24,29,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H * .45);
+
+      const X = W * .1;
+      const fKick = '600 26px Montserrat';
+      const fTitle = '700 72px Antonio';
+      const fTitleB = '700 72px Antonio';
+      const fSub = '600 22px Montserrat';
+      let y = H * .14;
+
+      drawRun(ctx, SAMPLE.kick, X, y, fKick, 'rgba(255,255,255,.92)', 4);
+      y += 52;
+      const k = 72;
+      drawHi(ctx, SAMPLE.titlePre + ' ', SAMPLE.titleHi, '', X, y + k, fTitle, fTitleB, k, pr.acc, 1);
+      y += k + 36;
+      drawRun(ctx, SAMPLE.sub, X, y, fSub, pr.ftLine, 2);
+
+      // footer hint (base black theme strip)
+      const fh = H * .08;
+      ctx.fillStyle = THEME_BASE;
+      ctx.globalAlpha = .85;
+      ctx.fillRect(0, H - fh, W, fh);
+      ctx.globalAlpha = 1;
+      drawRun(ctx, 'disbunnak.provkalsel  ·  www…', X, H - fh * .35, '500 14px Montserrat', pr.ftLine, .5);
+    }
+
+    function renderCard(pr) {
+      const el = document.createElement('article');
+      el.className = 'card';
+      el.innerHTML = `
+        <div class="card-hd">
+          <h2>${pr.n}</h2>
+          <div>
+            <div class="swatch"><i style="background:${pr.ftLine}"></i><i style="background:${pr.acc}"></i></div>
+            <div class="codes">Aksen ${pr.ftLine}<br>Blok ${pr.acc}</div>
+          </div>
+        </div>
+        <div class="frame"><canvas width="540" height="960"></canvas></div>
+        <div class="card-ft">Teks aksen pada baris pendukung; blok di «${SAMPLE.titleHi}». Cek kontras di latar kayu — blok harus terbaca, aksen tidak kusam.</div>
+      `;
+      const c = el.querySelector('canvas');
+      const ctx = c.getContext('2d');
+      drawTitle(ctx, c.width, c.height, pr);
+      return el;
+    }
+
+    function rebuild() {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      PRESETS.forEach(pr => grid.appendChild(renderCard(pr)));
+    }
+
+    document.querySelectorAll('.bg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.bg-btn').forEach(b => b.classList.remove('on'));
+        btn.classList.add('on');
+        bgMode = btn.dataset.bg;
+        rebuild();
+      });
+    });
+
+    rebuild();
+  </script>
+</body>
+</html>

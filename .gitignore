@@ -1,0 +1,24 @@
+# Rahasia & data runtime: hanya ada di server, jangan pernah masuk repositori
+api/config.php
+api/licenses.json
+api/settings.json
+api/stats.json
+api/visits/*
+!api/visits/.htaccess
+
+# Lain-lain
+.DS_Store
+*.zip
+*.bak
+
+# Perkakas bantu & eksperimen lokal (jangan masuk repositori)
+transisi-remotion/
+transisi-uat/
+scripts/*.ps1
+split_*.jpg
+wipe_*.jpg
+
+# Electron (laptop)
+vortex-desktop/node_modules/
+vortex-desktop/app/
+vortex-desktop/dist/

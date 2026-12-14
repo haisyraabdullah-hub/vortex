@@ -1,0 +1,6 @@
+# Selalu cek versi terbaru JS/CSS/HTML ke server (pakai ETag, tetap ringan) agar update langsung terlihat.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(js|css|html)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

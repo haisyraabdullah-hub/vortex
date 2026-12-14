@@ -1,0 +1,96 @@
+name: Build Installer Laptop Vortex (Windows)
+
+# Installer Windows (.exe) Vortex untuk laptop: editor-kegiatan dibundel di dalam aplikasi Electron,
+# berjalan tanpa internet. Hasil: Releases (tag vortex-desktop-v1.0.0.<N>) dan
+#   https://studio-rilis.my.id/editor-kegiatan/download/laptop/Vortex-Setup-v1.0.0.<N>.exe
+# - Otomatis saat editor-kegiatan/ atau vortex-desktop/ berubah di main
+# (Folder desktop/ + desktop.yml adalah milik aplikasi Lensa Sepekan, jangan dicampur.)
+# - Manual: tab Actions → "Build Installer Laptop Vortex (Windows)" → Run workflow
+on:
+  push:
+    branches: [main]
+    paths: ['editor-kegiatan/**', 'vortex-desktop/**', '.github/workflows/vortex-desktop.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-vortex-desktop
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Salin aplikasi
+        working-directory: vortex-desktop
+        run: |
+          rm -rf app && cp -r ../editor-kegiatan app && rm -f app/.htaccess
+          N=$((GITHUB_RUN_NUMBER + 108))  # melanjutkan versi akun lama (terakhir 108)
+          echo "N=$N" >> "$GITHUB_ENV"
+          echo "EXE=Vortex-Setup-v1.0.0.$N.exe" >> "$GITHUB_ENV"
+          npm pkg set version="1.0.$N"
+
+      - name: Pasang Electron
+        working-directory: vortex-desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Uji asap (aplikasi termuat, dashboard tampil)
+        working-directory: vortex-desktop
+        run: npx electron . --smoke --no-sandbox
+
+      - name: Simpan tangkapan layar uji asap
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-screenshot
+          path: vortex-desktop/smoke.png
+          if-no-files-found: ignore
+
+      - name: Buat installer
+        working-directory: vortex-desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --win nsis --x64 --publish never -c.artifactName="$EXE"
+
+      - name: Siapkan unggahan
+        run: |
+          mkdir -p upload && cp "vortex-desktop/dist/$EXE" upload/
+          SIZE=$(stat -c%s "upload/$EXE")
+          printf '{"version":"1.0.0.%s","file":"%s","size":%s,"date":"%s"}\n' "$N" "$EXE" "$SIZE" "$(date -u +%Y-%m-%d)" > upload/latest.json
+          ls -la upload; cat upload/latest.json
+
+      - name: Lampirkan ke Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: vortex-desktop-v1.0.0.${{ env.N }}
+          target_commitish: ${{ github.sha }}
+          name: Vortex 1.0.0.${{ env.N }} (Laptop Windows)
+          files: upload/${{ env.EXE }}
+          body: |
+            Installer Vortex (Editor Video Kegiatan) untuk laptop/PC Windows 10/11 64-bit. Berjalan tanpa internet.
+            Cara pasang: unduh ${{ env.EXE }}, jalankan, ikuti langkahnya. Jika muncul "Windows melindungi PC Anda",
+            klik "Info selengkapnya" lalu "Tetap jalankan" (installer belum bertanda tangan sertifikat berbayar).
+
+      - name: Unggah ke hosting
+        continue-on-error: true
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          local-dir: upload/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}editor-kegiatan/download/laptop/

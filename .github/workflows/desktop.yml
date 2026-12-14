@@ -1,0 +1,91 @@
+name: Build aplikasi desktop
+
+# Membangun installer Windows Lensa Sepekan (.exe).
+# - Manual: tab Actions → "Build aplikasi desktop" → Run workflow
+# Installer dilampirkan ke halaman Releases dengan tag desktop-v<versi package.json>.
+on:
+  workflow_dispatch:
+  push:
+    tags: ["desktop-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Salin aplikasi web ke paket desktop
+        shell: bash
+        run: |
+          rm -rf desktop/web
+          cp -r sepekan desktop/web
+          rm -f desktop/web/.htaccess
+          VER=$(node -p "require('./desktop/package.json').version")
+          sed -i "s|__BUILD_ID__|desktop-$VER|g; s|__BUILD_TIME__|$(TZ=Asia/Makassar date +'%d/%m/%Y') WITA|g" desktop/web/index.html
+          echo "VER=$VER" >> "$GITHUB_ENV"
+
+      - name: Pasang dependensi
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+
+      - name: Uji konversi ffmpeg
+        working-directory: desktop
+        shell: bash
+        run: |
+          FF=$(node -p "require('ffmpeg-static')")
+          "$FF" -hide_banner -loglevel error -f lavfi -i testsrc2=s=1920x1080:r=30:d=2 -f lavfi -i sine=d=2 -metadata:s:v rotate=90 -c:v libx264 -c:a aac -shortest sample.mov
+          node -e "
+            const { convertVideo } = require('./ffmpeg');
+            convertVideo('sample.mov').then(b => { if (b.length < 1000) throw new Error('hasil kosong'); console.log('konversi OK', b.length, 'byte'); })
+              .catch(e => { console.error(e); process.exit(1); });"
+
+      - name: Bangun installer
+        working-directory: desktop
+        run: npx electron-builder --win --publish never
+
+      - name: Siapkan file unduhan untuk situs
+        working-directory: desktop
+        shell: bash
+        run: |
+          mkdir -p upload
+          cp "dist/Lensa-Sepekan-Setup-$VER.exe" upload/Lensa-Sepekan-Setup.exe
+          SIZE=$(stat -c%s upload/Lensa-Sepekan-Setup.exe)
+          printf '{"version":"%s","file":"Lensa-Sepekan-Setup.exe","size":%s,"date":"%s"}\n' "$VER" "$SIZE" "$(date -u +%Y-%m-%d)" > upload/latest.json
+          cat upload/latest.json
+
+      # tombol "Unduh untuk Windows" di aplikasi web membaca sepekan/download/latest.json
+      - name: Unggah installer ke hosting
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          local-dir: desktop/upload/
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}sepekan/download/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Lensa-Sepekan-Windows
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+
+      - name: Lampirkan ke Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: desktop-v${{ env.VER }}
+          target_commitish: ${{ github.sha }}
+          name: Lensa Sepekan ${{ env.VER }} (Windows)
+          files: desktop/dist/*.exe
+          body: |
+            Installer aplikasi desktop Lensa Sepekan untuk Windows 10/11 (64-bit).
+            Unduh **Lensa-Sepekan-Setup-${{ env.VER }}.exe** di bawah, jalankan, lalu ikuti petunjuk instalasi.

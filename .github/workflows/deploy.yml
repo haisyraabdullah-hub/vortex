@@ -1,0 +1,61 @@
+name: Deploy ke hosting
+
+# Kapan deploy berjalan:
+# - setiap ada perubahan yang masuk ke cabang main (langsung, ±1 menit)
+# - jadwal cron harian sebagai pengaman (hanya mengunggah file yang berubah)
+# - manual dari tab Actions > "Deploy ke hosting" > Run workflow
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 19 * * *" # setiap hari 03:17 WITA (19:17 UTC)
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-hosting
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    # di akun baru FTP baru jalan setelah Variable FTP_ON = 1 diisi (Settings > Variables)
+    if: github.repository == 'raufashari/studio-rilis' || vars.FTP_ON == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+
+      - name: Tulis nomor build (waktu perubahan terakhir + kode commit)
+        run: |
+          BUILD_ID="${GITHUB_SHA::7}"
+          BUILD_TIME="$(TZ=Asia/Makassar git log -1 --format=%cd --date=format-local:'%d/%m/%Y %H.%M') WITA"
+          echo "Build $BUILD_ID - $BUILD_TIME"
+          sed -i "s|__BUILD_ID__|$BUILD_ID|g; s|__BUILD_TIME__|$BUILD_TIME|g" index.html edit-video-rilis.html sepekan/index.html editor-kegiatan/index.html
+
+      - name: Unggah ke hosting lewat FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: ${{ secrets.FTP_SERVER_DIR }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          port: ${{ secrets.FTP_PORT || 21 }}
+          # File di server yang TIDAK boleh disentuh (rahasia & data yang diubah lewat panel admin)
+          exclude: |
+            **/.git*
+            **/.git*/**
+            .github/**
+            desktop/**
+            vortex-desktop/**
+            apk/**
+            README.md
+            CLAUDE.md
+            dev/**
+            api/config.php
+            api/licenses.json
+            api/settings.json
+            api/stats.json
+            api/visits/*.jsonl
+            api/visits/geo.json
+            api/visits/salt.txt

@@ -1,0 +1,39 @@
+{
+  "name": "lensa-sepekan",
+  "productName": "Lensa Sepekan",
+  "version": "4.16.0",
+  "description": "Studio video berita Lensa Sepekan — Disbunnak Kalsel",
+  "author": "Rauf Ashari, S.Kom",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/ffmpeg.test.js",
+    "dist": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "ffmpeg-static": "5.2.0"
+  },
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "id.go.kalselprov.disbunnak.lensasepekan",
+    "productName": "Lensa Sepekan",
+    "copyright": "© 2026 Rauf Ashari, S.Kom",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "preload.js", "ffmpeg.js", "package.json"],
+    "extraResources": [{ "from": "web", "to": "web" }],
+    "asarUnpack": ["node_modules/ffmpeg-static/**"],
+    "win": { "target": "nsis", "icon": "build/icon.png" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Lensa Sepekan",
+      "artifactName": "Lensa-Sepekan-Setup-${version}.exe"
+    }
+  }
+}

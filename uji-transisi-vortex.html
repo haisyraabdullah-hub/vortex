@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Uji transisi — Geser buram & Belah vertikal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0a0b0e; --panel:#14161c; --line:#2a2e38; --text:#e8ecf4; --muted:#8b93a7; --cy:#3dd6c6; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:Montserrat,system-ui,sans-serif; background:var(--bg); color:var(--text); padding:18px 14px 28px; }
+    header { max-width:1200px; margin:0 auto 16px; }
+    header h1 { font-size:1.1rem; font-weight:700; }
+    header p { margin-top:8px; font-size:.78rem; line-height:1.55; color:var(--muted); max-width:58em; }
+    .badge { display:inline-block; margin-top:10px; font-size:.65rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; padding:5px 10px; border-radius:6px; background:rgba(61,214,198,.12); color:var(--cy); border:1px solid rgba(61,214,198,.25); }
+    .grid { max-width:1200px; margin:0 auto; display:grid; gap:18px; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+    .card-hd { padding:12px 14px; border-bottom:1px solid var(--line); font-size:.85rem; font-weight:700; }
+    .card-hd span { display:block; font-size:.68rem; font-weight:500; color:var(--muted); margin-top:4px; }
+    .duo { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px; }
+    .frame { position:relative; aspect-ratio:9/16; background:#000; border-radius:10px; overflow:hidden; max-height:min(52vh,420px); margin:0 auto; width:100%; }
+    .frame video, .frame canvas { width:100%; height:100%; object-fit:cover; display:block; }
+    .lbl { position:absolute; left:8px; top:8px; font-size:.6rem; font-weight:700; padding:3px 7px; border-radius:5px; background:rgba(0,0,0,.55); }
+    .ctrl { padding:12px 14px 14px; border-top:1px solid var(--line); }
+    .ctrl label { font-size:.72rem; color:var(--muted); }
+    input[type=range] { width:100%; margin:8px 0 10px; accent-color:var(--cy); }
+    .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+    button { font:inherit; font-size:.72rem; font-weight:600; padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:#1a1d26; color:var(--text); cursor:pointer; }
+    button.on { border-color:var(--cy); background:rgba(61,214,198,.12); }
+    .foot { max-width:1200px; margin:20px auto 0; font-size:.75rem; color:var(--muted); line-height:1.55; border-top:1px solid var(--line); padding-top:14px; }
+    .foot strong { color:var(--text); }
+    .src { max-width:1200px; margin:0 auto 18px; display:grid; gap:10px; grid-template-columns:1fr 1fr; }
+    .src .frame { max-height:min(38vh,320px); }
+    .src p { grid-column:1/-1; font-size:.72rem; color:var(--muted); line-height:1.5; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Uji transisi — samakan folder Transisi</h1>
+    <p>Kiri tiap kartu = video referensi asli dari <strong style="color:var(--text)">E:\A1STUDIRILIS\Transisi</strong>. Kanan = hasil kode baru dengan <strong style="color:var(--text)">footage-a → footage-b</strong> (crop 9:16). <strong style="color:var(--text)">Geser buram</strong> = puzzle 4×5: satu frame dipotong per kotak (bukan mini-video di tiap kotak). <strong style="color:var(--text)">Belah vertikal</strong> = dua klip utuh kiri/kanan + garis putih, singgah di 50/50.</p>
+    <span class="badge">Tersinkron ke editor Vortex — siap build APK</span>
+  </header>
+
+  <div class="src">
+    <p>Klip sumber (upload 25 Nov 2026) — pratinjau mentah tanpa transisi:</p>
+    <div class="frame"><span class="lbl">Klip A</span><video src="transisi-uat/footage-a.mp4" playsinline muted loop controls></video></div>
+    <div class="frame"><span class="lbl">Klip B</span><video src="transisi-uat/footage-b.mp4" playsinline muted loop controls></video></div>
+  </div>
+
+  <label style="display:block;max-width:1200px;margin:0 auto 12px;font-size:.72rem;color:var(--muted)">Durasi transisi (detik)</label>
+  <input type="range" id="dur" min="0.7" max="1.8" step="0.05" value="1.15" style="max-width:1200px;margin:0 auto 18px;display:block;width:min(100%,400px)">
+
+  <div class="grid" id="grid"></div>
+
+  <p class="foot"><strong>Logika transisi</strong> sama dengan <code>editor-kegiatan/index.html</code> dan prototipe Remotion (<code>transisi-remotion/src/transisi/</code>). Lanjut: commit & build APK. Buka lewat server http dari folder <code>studio-rilis</code> agar klip dan referensi termuat.</p>
+
+  <script>
+    const W = 1080, H = 1920;
+    const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+    const smooth01 = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+    const easeInOut = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    const easeInOutQuint = t => { t = clamp(t); return t < .5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2; };
+
+    /** Satu frame cover utuh (W×H); clip hanya memotong irisan puzzle, bukan gambar mini per sel. */
+    function coverLayout(img, fw = W, fh = H) {
+      const sw = img.width, sh = img.height;
+      const sc = Math.max(fw / sw, fh / sh);
+      const iw = sw * sc, ih = sh * sc;
+      return { ox: (fw - iw) / 2, oy: (fh - ih) / 2, iw, ih };
+    }
+    function drawCoverSlice(x, img, clipX, clipY, clipW, clipH, offX = 0, offY = 0) {
+      const { ox, oy, iw, ih } = coverLayout(img);
+      x.save();
+      x.beginPath();
+      x.rect(clipX, clipY, clipW, clipH);
+      x.clip();
+      x.drawImage(img, ox + offX, oy + offY, iw, ih);
+      x.restore();
+    }
+    function drawCoverRect(x, img, dx, dy, dw, dh) {
+      drawCoverSlice(x, img, dx, dy, dw, dh);
+    }
+
+    const BLUR_GRID = { cols: 4, rows: 5 };
+    let BLUR_CELLS = null;
+    function blurCells() {
+      if (BLUR_CELLS) return BLUR_CELLS;
+      const { cols, rows } = BLUR_GRID, cells = [];
+      for (let r = 0; r < rows; r++)
+        for (let c = 0; c < cols; c++) {
+          cells.push({ r, c });
+        }
+      BLUR_CELLS = cells;
+      return cells;
+    }
+    /** Progress per sel: atas lebih dulu, bawah tertunda + sedikit geser kolom (tidak serentak). */
+    function blurCellLocal(p, r, c) {
+      const { cols, rows } = BLUR_GRID;
+      const py = easeInOutQuint(clamp(p));
+      const rowLag = (r / Math.max(1, rows - 1)) * 0.48;
+      const colLag = (c / Math.max(1, cols - 1)) * 0.14;
+      const jitter = (((c * 13 + r * 29) % 5) / 5) * 0.06;
+      return smooth01(clamp((py - rowLag - colLag - jitter) / 0.32, 0, 1));
+    }
+
+    /** Posisi garis 0→1: kiri ke kanan; singgah halus di 50% (lebih lama & landai). */
+    function splitEdgeFrac(p) {
+      p = clamp(p);
+      const tHalf = 0.34;
+      const leaveHalf = 0.66;
+      if (p < tHalf) return easeInOutQuint(p / tHalf) * 0.5;
+      if (p < leaveHalf) return 0.5;
+      return 0.5 + easeInOutQuint((p - leaveHalf) / (1 - leaveHalf)) * 0.5;
+    }
+
+    /* Geser buram: puzzle 4×5 — irisan satu frame; atas/tengah/bawah tidak sama waktu */
+    function mixBlurWipe(x, p, A, B) {
+      const cells = blurCells();
+      const { cols, rows } = BLUR_GRID;
+      const cw = W / cols, ch = H / rows;
+      const seam = 3;
+      drawCoverRect(x, B, 0, 0, W, H);
+      cells.forEach((cell) => {
+        const local = blurCellLocal(p, cell.r, cell.c);
+        if (local > 0.999) return;
+        const dx = cell.c * cw, dy = cell.r * ch;
+        const cw2 = cw + seam, ch2 = ch + seam;
+        x.save();
+        x.beginPath();
+        x.rect(dx, dy, cw2, ch2);
+        x.clip();
+        if (local < 0.001) {
+          drawCoverSlice(x, A, dx, dy, cw2, ch2);
+        } else {
+          const t = local;
+          const rowW = cell.r / Math.max(1, rows - 1);
+          const slideX = cw * (0.12 + 0.22 * rowW) * t;
+          const slideY = ch * 0.08 * t * (cell.c % 2 ? 1 : -1);
+          const blurPeak = Math.sin(Math.PI * t);
+          const blur = 3 + blurPeak * 11;
+          const edgeFade = Math.min(t, 1 - t) * 0.35 + 0.08;
+          x.filter = `blur(${blur}px)`;
+          x.globalAlpha = (1 - t) * (1 - edgeFade * 0.3);
+          drawCoverSlice(x, A, dx, dy, cw2, ch2, -slideX, slideY);
+          x.filter = `blur(${blur * 0.45}px)`;
+          x.globalAlpha = t * (1 - edgeFade * 0.3);
+          drawCoverSlice(x, B, dx, dy, cw2, ch2, slideX * 0.35, -slideY * 0.35);
+          x.filter = 'none';
+          x.globalCompositeOperation = 'screen';
+          x.globalAlpha = 0.06 + 0.26 * blurPeak;
+          x.fillStyle = 'rgba(110,185,255,0.72)';
+          x.fillRect(dx, dy, cw, ch);
+          x.globalCompositeOperation = 'lighter';
+          x.globalAlpha = 0.05 * blurPeak;
+          const vx = dx + cw * (0.28 + 0.38 * t);
+          const gw = cw * 0.26 * blurPeak;
+          const g = x.createLinearGradient(vx - gw, dy, vx + gw, dy + ch);
+          g.addColorStop(0, 'rgba(255,255,255,0)');
+          g.addColorStop(0.45, 'rgba(220,240,255,0.4)');
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          x.fillStyle = g;
+          x.fillRect(dx, dy, cw, ch);
+        }
+        x.globalAlpha = 1;
+        x.globalCompositeOperation = 'source-over';
+        x.filter = 'none';
+        x.restore();
+      });
+    }
+
+  /* Belah vertikal: garis geser kiri→kanan; B dari kiri, A di kanan; garis putih (tanpa pita blur) */
+    function mixSplit(x, p, A, B) {
+      const f = splitEdgeFrac(clamp(p));
+      const edge = W * f;
+      if (f <= 0.001) { drawCoverRect(x, A, 0, 0, W, H); return; }
+      if (f >= 0.999) { drawCoverRect(x, B, 0, 0, W, H); return; }
+      drawCoverRect(x, B, 0, 0, edge, H);
+      drawCoverRect(x, A, edge, 0, W - edge, H);
+      const midDist = Math.abs(f - 0.5);
+      const lw = 2 + 2 * (1 - Math.min(1, midDist / 0.06));
+      x.fillStyle = '#fff';
+      x.fillRect(edge - lw / 2, 0, lw, H);
+    }
+
+    const FOOTAGE = { a: 'transisi-uat/klip-a-916.jpg', b: 'transisi-uat/klip-b-916.jpg' };
+    const SCENES = [
+      { id: 'blurwipe', title: 'Geser buram', note: 'Referensi vs uji (footage A→B)',
+        ref: 'transisi-uat/ref-geser-buram.mp4',
+        a: FOOTAGE.a, b: FOOTAGE.b, mix: mixBlurWipe },
+      { id: 'split', title: 'Belah vertikal', note: 'Referensi vs uji (footage A→B)',
+        ref: 'transisi-uat/ref-belah-vertikal.mp4',
+        a: FOOTAGE.a, b: FOOTAGE.b, mix: mixSplit }
+    ];
+
+    function loadImg(url) {
+      return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+    }
+
+    const grid = document.getElementById('grid');
+    const durEl = document.getElementById('dur');
+
+    async function init() {
+      for (const sc of SCENES) {
+        const A = await loadImg(sc.a);
+        const B = await loadImg(sc.b);
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-hd">${sc.title}<span>${sc.note}</span></div>
+          <div class="duo">
+            <div class="frame"><span class="lbl">Referensi folder Transisi</span><video class="vref" src="${sc.ref}" playsinline muted loop></video></div>
+            <div class="frame"><span class="lbl">Uji A→B (footage Anda)</span><canvas width="${W}" height="${H}"></canvas></div>
+          </div>
+          <div class="ctrl">
+            <label>Progres transisi <span class="pv">50%</span></label>
+            <input type="range" class="prog" min="0" max="1000" value="500">
+            <div class="row">
+              <button type="button" class="play">Putar ulang</button>
+              <button type="button" class="old">Banding: versi lama (salah)</button>
+            </div>
+          </div>`;
+        grid.appendChild(card);
+        const ctx = card.querySelector('canvas').getContext('2d');
+        const vid = card.querySelector('video');
+        const prog = card.querySelector('.prog');
+        const pv = card.querySelector('.pv');
+        const btnPlay = card.querySelector('.play');
+        const btnOld = card.querySelector('.old');
+        let useOld = false, playing = false, raf = 0, t0 = 0;
+
+        function drawOld(x, p, id, A, B) {
+          const e = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) * (1 - p);
+          if (id === 'split') {
+            const edge = W * e;
+            if (edge <= 1) x.drawImage(A, 0, 0);
+            else if (edge >= W - 1) x.drawImage(B, 0, 0);
+            else {
+              x.drawImage(A, 0, 0, edge, H, 0, 0, edge, H);
+              x.drawImage(B, edge, 0, W - edge, H, edge, 0, W - edge, H);
+              x.fillStyle = 'rgba(255,255,255,.96)';
+              x.fillRect(edge - 1, 0, 2, H);
+            }
+          } else {
+            const edge = W * (1 - e), bw = W * .09;
+            x.drawImage(A, 0, 0);
+            x.save(); x.beginPath(); x.rect(edge, 0, W - edge, H); x.clip(); x.drawImage(B, 0, 0); x.restore();
+            if (edge < W - 2) {
+              x.globalCompositeOperation = 'screen';
+              x.globalAlpha = .35;
+              x.fillStyle = 'rgba(130,190,255,.7)';
+              x.fillRect(edge - bw, 0, bw * 1.4, H);
+              x.globalAlpha = 1;
+              x.globalCompositeOperation = 'source-over';
+            }
+          }
+        }
+
+        function render(p) {
+          ctx.clearRect(0, 0, W, H);
+          if (useOld) drawOld(ctx, p, sc.id, A, B); else sc.mix(ctx, p, A, B);
+          prog.value = Math.round(p * 1000);
+          pv.textContent = Math.round(p * 100) + '%';
+          const vr = card.querySelector('.vref');
+          if (vr && !playing) vr.style.opacity = p < 0.92 ? '1' : '0.35';
+        }
+
+        prog.addEventListener('input', () => { playing = false; cancelAnimationFrame(raf); render(+prog.value / 1000); });
+        btnPlay.addEventListener('click', () => {
+          playing = true;
+          t0 = performance.now();
+          vid.currentTime = 0;
+          vid.play().catch(() => {});
+          cancelAnimationFrame(raf);
+          render(0);
+          (function tick(now) {
+            if (!playing) return;
+            const d = +durEl.value * 1000;
+            const u = Math.min(1, (now - t0) / d);
+            render(u);
+            if (u >= 1) {
+              playing = false;
+              pv.textContent = '100% · akhir B';
+              return;
+            }
+            raf = requestAnimationFrame(tick);
+          })(t0);
+        });
+        btnOld.addEventListener('click', () => {
+          useOld = !useOld;
+          btnOld.classList.toggle('on', useOld);
+          btnOld.textContent = useOld ? 'Kembali: versi baru' : 'Banding: versi lama (salah)';
+          render(+prog.value / 1000);
+        });
+        render(0);
+      }
+    }
+    init().catch(() => {
+      document.body.insertAdjacentHTML('beforeend', '<p style="color:#f88;padding:1rem">Gagal muat aset. Buka lewat https dari folder studio-rilis.</p>');
+    });
+  </script>
+</body>
+</html>

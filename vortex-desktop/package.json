@@ -1,0 +1,39 @@
+{
+  "name": "vortex-desktop",
+  "productName": "Vortex",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Vortex - Editor Video Kegiatan (versi laptop Windows). Dibangun oleh .github/workflows/desktop.yml",
+  "author": "Studio Rilis Disbunnak Kalsel",
+  "main": "main.js",
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "id.my.studiorilis.vortex",
+    "productName": "Vortex",
+    "copyright": "Studio Rilis Disbunnak Kalsel",
+    "files": ["main.js", "preload.js", "app/**/*", "node_modules/ffmpeg-static/**/*"],
+    "asarUnpack": ["node_modules/ffmpeg-static/**/*"],
+    "directories": { "output": "dist" },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "app/assets/app-icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Vortex",
+      "uninstallDisplayName": "Vortex - Editor Video Kegiatan",
+      "installerLanguages": ["id_ID", "en_US"],
+      "language": "1057"
+    }
+  }
+}

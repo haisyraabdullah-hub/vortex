@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Uji coba desain — Lensa Sepekan</title>
+<link rel="icon" href="../assets/logos/kalsel.webp">
+<link rel="stylesheet" href="../css/fonts.css">
+<style>
+  :root { --navy: #0B2A5B; --blue: #1F6FD6; --line: #DFE6F0; --muted: #66758A; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 Inter, system-ui, sans-serif; color: #14223A; background: #F2F5F9; }
+  header { background: var(--navy); color: #fff; padding: 16px 20px; }
+  header h1 { margin: 0; font: 800 18px Montserrat, sans-serif; }
+  header p { margin: 4px 0 0; opacity: .75; font-size: 13px; }
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--line); }
+  .bar select { max-width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font: inherit; }
+  .bar label { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+  .bar .file { padding: 8px 12px; border: 1px dashed #A9BCD8; border-radius: 10px; cursor: pointer; color: var(--blue); font-weight: 600; }
+  .bar .file input { display: none; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 22px; padding: 22px 20px 40px; max-width: 1280px; margin: 0 auto; }
+  .card { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+  .card canvas { width: 100%; height: auto; display: block; border-radius: 10px; background: #1B2430; }
+  figcaption { padding: 10px 4px 2px; display: flex; flex-direction: column; gap: 2px; }
+  figcaption strong { font: 800 15px Montserrat, sans-serif; color: var(--navy); }
+  figcaption span { color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) {
+    #grid { grid-auto-flow: column; grid-template-columns: none; grid-auto-columns: 82%; overflow-x: auto; scroll-snap-type: x mandatory; padding: 16px; gap: 14px; }
+    .card { scroll-snap-align: center; }
+  }
+  .grp { display: inline-flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 14px; }
+  .acts { display: flex; gap: 8px; margin-top: 10px; }
+  .acts .pakai { margin-top: 0; flex: 1; }
+  .hapus { padding: 11px 14px; border: 1px solid #F1C7C2; border-radius: 10px; background: #FFF5F4; color: #B3261E; font: 700 14px Inter, sans-serif; cursor: pointer; }
+  .hapus:disabled { opacity: .4; cursor: not-allowed; }
+  .card[hidden] { display: none; }
+  .restore-wrap { max-width: 1280px; margin: 0 auto; padding: 14px 20px 0; }
+  .restore { padding: 10px 14px; border: 1px dashed #A9BCD8; border-radius: 10px; background: #fff; color: var(--blue); font: 600 14px Inter, sans-serif; cursor: pointer; }
+  .pakai { width: 100%; margin-top: 10px; padding: 11px; border: 0; border-radius: 10px; background: var(--blue); color: #fff; font: 700 14px Inter, sans-serif; cursor: pointer; }
+  .pakai:disabled { background: #E3F6EA; color: #17723B; cursor: default; }
+  .card.chosen { border-color: #3BB273; box-shadow: 0 0 0 3px rgba(59,178,115,.18); }
+  .saved { max-width: 1280px; margin: 14px auto 0; padding: 12px 16px; border-radius: 12px; background: #E3F6EA; color: #17723B; font-weight: 600; }
+  .saved a { color: inherit; }
+  .bar a.back { margin-left: auto; color: var(--blue); font-weight: 600; text-decoration: none; }
+  .note { max-width: 1280px; margin: 0 auto; padding: 0 20px 30px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Uji coba desain — warna sesuai contoh</h1>
+  <p>Halaman percobaan — tidak mengubah template asli. Bandingkan, lalu pilih yang disukai.</p>
+</header>
+<div class="bar">
+  <span class="grp"><b>Tampilkan:</b> <label><input type="radio" name="adegan" value="berita" checked> Berita</label> <label><input type="radio" name="adegan" value="intro"> Opening</label> <label><input type="radio" name="adegan" value="outro"> Penutup</label></span>
+  <select id="berita" aria-label="Contoh berita"></select>
+  <span class="grp"><b>Header:</b> <label><input type="radio" name="header" value="side"> Logo kiri + tanggal kanan</label> <label><input type="radio" name="header" value="center"> Logo tengah (tanggal di panel bawah)</label></span>
+  <label><input type="radio" name="latar" value="bright" checked> Latar terang</label>
+  <label><input type="radio" name="latar" value="dark"> Latar gelap</label>
+  <label><input type="radio" name="latar" value="media" id="latarMedia" disabled> Foto/video saya</label>
+  <label class="file">Pilih foto/video<input type="file" id="file" accept="image/*,video/*"></label>
+  <a class="back" href="../">← Aplikasi utama</a>
+</div>
+<p id="saved" class="saved" hidden>✓ Desain tersimpan. <a href="../">Buka aplikasi utama</a> (muat ulang bila sudah terbuka) — desain baru langsung dipakai. Bisa juga diganti di tab Pengaturan.</p>
+<div class="restore-wrap"><button id="restore" class="restore" type="button" hidden></button></div>
+<div id="grid"></div>
+<p class="note">Di HP, geser ke samping untuk melihat semua pilihan. Pilih header di atas; setiap kartu menampilkan pilihan panel bawah dengan kombinasi warna dari gambar contoh.</p>
+<script type="module" src="lab.js"></script>
+</body>
+</html>
