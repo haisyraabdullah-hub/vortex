@@ -556,6 +556,23 @@ body.tab .aud .mh,body.tab .mk .rz,body.tab .mk .rzl{width:22px}
 
 body.tab .tlbar button,body.tab #tlBar button{min-width:40px;min-height:40px}
 body.tab .tplus{transform:scale(1.25)}
+/* Timeline desktop/tablet DIRAMPINGKAN (15 Des 2026, foto tablet pengguna: "timeline terlalu tinggi, perbesar layar preview"): ukuran jalur
+   mengikuti versi HP (penggaris 24, klip 48, teks 44, musik 28) supaya kartu pratinjau mendapat ±70 px lebih tinggi. */
+body.dsk .tlbar{height:36px;margin-top:6px}body.tab .tlbar{height:42px}
+body.tab .tlbar button,body.tab #tlBar button{min-width:36px;min-height:36px}
+body.dsk .tlw{height:160px}body.dsk .tlw.hasx{height:188px}
+body.dsk .ruler{height:24px;font-size:11px}body.dsk .ruler span{top:5px}body.dsk .ruler i{top:11px}
+body.dsk .tv,body.dsk .ro{top:28px;height:48px}body.dsk .seg{height:48px}
+body.dsk .seg .fxbd{font-size:9px;padding:1px 6px;bottom:2px}
+body.dsk .ro div{width:42px;height:42px}
+body.dsk .jn{top:10px;width:22px;height:28px;margin-left:-11px}body.dsk .jn svg{width:14px;height:14px}
+body.dsk .add{top:34px;width:36px;height:36px}body.dsk .add svg{width:22px;height:22px}
+body.dsk .to{top:80px;height:44px}
+body.dsk .mk{height:20px;font-size:11px}body.dsk .mk.cap{top:23px}
+body.dsk .ta{top:127px;height:28px}body.dsk .aud{height:28px;font-size:12px}
+body.dsk .mk.vo{top:4px;height:20px}body.dsk .tqk .mk.vo,body.dsk .mk.vo.ext{top:1px;height:22px}
+body.dsk .phd{top:20px;bottom:6px}
+
 body.tab .bit [data-ba]{min-width:34px;min-height:34px}
 body.tab .pgc .ck,body.tab .pgc .more{opacity:1!important}   /* HP: geser hanya setelah dipilih */
 .mk{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:absolute;top:0;height:22px;border-radius:5px;font-size:11px;font-weight:700;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden;cursor:pointer;color:#fff}
@@ -3712,7 +3729,7 @@ function drawTL() {
   // kutipan narasumber di jalur sendiri (tidak menumpuk di musik), audio ekstrak di jalur sendiri di bawahnya
   const hq = (S.vos || []).some(v => !v.ext), hx = (S.vos || []).some(v => v.ext), tw = $('tlw');
   $('tq').innerHTML = hq ? voBars(X) : ''; $('tx').innerHTML = hx ? voBars(X, true) : '';
-  tw.classList.remove('hasx'); tw.style.height = ''; const base = tw.offsetHeight, lh = MOBILE ? 24 : 30; let y = ta.offsetTop + ta.offsetHeight + 6;
+  tw.classList.remove('hasx'); tw.style.height = ''; const base = tw.offsetHeight, lh = MOBILE || dskOn ? 24 : 30; let y = ta.offsetTop + ta.offsetHeight + 6;
   [['tq', hq], ['tx', hx]].forEach(([k, on]) => { const el = $(k); el.style.display = on ? 'block' : 'none'; const hd = document.querySelector(`#tlHead [data-th="${k}"]`); if (hd) hd.style.display = on ? 'flex' : 'none'; if (on) { el.style.top = y + 'px'; el.style.height = lh + 'px'; y += lh + 6; } });
   tw.classList.toggle('hasx', hq || hx); if (hq || hx) tw.style.height = Math.max(base, y + 4) + 'px';
   $('tcTot').textContent = dskOn ? tcF(TOTAL) : mmss(TOTAL);
