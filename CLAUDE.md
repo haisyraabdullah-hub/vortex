@@ -20,7 +20,7 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
 - **Repo pindah (14 Des 2026):** repo aktif sekarang **haisyraabdullah-hub/vortex** (akun lama raufashari/studio-rilis kena blokir tagihan Actions;
   riwayat commit lama tetap di sana, repo baru mulai dari satu commit). Nomor build melanjutkan akun lama: APK `N = run_number + 225`,
   installer laptop `N = run_number + 108`. `deploy.yml` (FTP) di repo baru hanya jalan bila Variable `FTP_ON = 1`.
-  Secrets harus diisi ulang di repo baru: `APK_KEYSTORE_B64`, `APK_KEYSTORE_PASSWORD`, `FTP_*`, `WA_CALLMEBOT_*`.
+  Secrets harus diisi ulang di repo baru: `APK_KEYSTORE_B64`, `APK_KEYSTORE_PASSWORD`, `APK_KEY_ALIAS` (nama kunci, kosong = `editor`; kunci tablet = `vortex`), `FTP_*`, `WA_CALLMEBOT_*`.
 - Versi terakhir saat catatan ini diperbarui: **Vortex-v1.0.0.87** (6 Desember 2026).
 
 ## Arsitektur editor (`editor-kegiatan/index.html`)

@@ -90,7 +90,9 @@ jobs:
         env:
           KS_B64: ${{ secrets.APK_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
         run: |
+          echo "KS_ALIAS=${KS_ALIAS:-editor}" >> "$GITHUB_ENV"
           KS="$RUNNER_TEMP/editor-kegiatan.keystore"
           if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
             echo "$KS_B64" | base64 -d > "$KS"
@@ -102,6 +104,7 @@ jobs:
             keytool -genkeypair -keystore "$KS" -alias editor -keyalg RSA -keysize 2048 -validity 3650 \
               -storepass "$TMP_PASS" -keypass "$TMP_PASS" -dname "CN=Sementara" >/dev/null
             echo "KS_PASS=$TMP_PASS" >> "$GITHUB_ENV"
+            echo "KS_ALIAS=editor" >> "$GITHUB_ENV"
             echo "SIGNED=sementara" >> "$GITHUB_ENV"
           fi
           echo "KS=$KS" >> "$GITHUB_ENV"
@@ -116,7 +119,7 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           IN=app/build/outputs/apk/release/app-release-unsigned.apk
           "$BT/zipalign" -p -f 4 "$IN" aligned.apk
-          "$BT/apksigner" sign --ks "$KS" --ks-pass env:KS_PASS --ks-key-alias editor --key-pass env:KS_PASS \
+          "$BT/apksigner" sign --ks "$KS" --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --key-pass env:KS_PASS \
             --min-sdk-version 22 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
             --out app-signed.apk aligned.apk
           "$BT/apksigner" verify --verbose app-signed.apk | head -8
