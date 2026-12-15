@@ -149,6 +149,9 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   bukan timeline; file yang dilepas tepat di atas timeline langsung disisipkan di titik lepas. Tombol + di Media memindah playhead ke akhir klip baru
   supaya klik + berikutnya menyambung berurutan. **Mouse:** klik klip selalu memilih; geser-urut dimulai saat diseret >8 px (bukan ditahan 250 ms,
   yang dulu menelan klik lambat). Sentuh tetap tekan lama 380 ms. Uji: `test/clk.js`.
+  **Status impor di panel Media** (15 Des 2026, permintaan pengguna): bilah `#binSt` di bawah kepala Media (`binStat(msg, frac)`): "Memeriksa video i dari n"
+  (`fixVids(list, st)`, 0–50%) lalu "Membuat thumbnail i dari n" (`binPump`, `binTN/binTD`, 50–100%), "Selesai · n footage siap" lalu hilang 1,5 dtk. Kartu
+  tanpa thumbnail berputar (`.im.wait`; gagal → `m.tfail`). `binThumb` menunda pompa 1 tugas supaya satu impor dihitung sekaligus. Uji: `test/binstat.js`.
   **Playhead ke akhir klip baru juga di APK** (15 Des 2026, foto tablet pengguna: playhead tetap di 0 setelah menambah video): di APK (`OPFS_OK`) `addFiles`
   asinkron (salin ke OPFS dulu), jadi `add` dulu tidak menemukan klip baru dan berhenti. Kini `add` memakai callback `addFiles(…, follow)` lalu mengikuti akhir
   klip tiap 0,3 dtk (`add.iv`) sampai durasi terbaca & posisi stabil (maks 20 dtk; berhenti bila pengguna memindah playhead/memutar). Uji: `test/addend.js ['&opfs=1']`.

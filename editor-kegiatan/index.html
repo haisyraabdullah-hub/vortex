@@ -326,6 +326,12 @@ body.dsk.lb #side>#insp .insp-t{display:none!important}
 body.dsk.lb #side .bin-g{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .tpnone{margin-bottom:4px}.tpnone .tnone{aspect-ratio:1/1;width:100%;display:grid;place-items:center;background:#14161a;border-radius:8px;color:var(--mute)}
 .tpnone .tnone svg{width:34px;height:34px;stroke-width:1.6}.tpnone button.on .tnone{color:#fff}
+.bin-st{display:none;grid-template-columns:18px 1fr;gap:4px 10px;align-items:center;padding:9px 12px 10px;border-bottom:1px solid var(--line);background:rgba(46,166,255,.08);flex:none}
+.bin-st.on{display:grid}.bin-st .spn{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.18);border-top-color:var(--cy,#2ea6ff);animation:binspin .8s linear infinite}
+.bin-st .tx{display:flex;gap:8px;align-items:baseline;min-width:0}.bin-st b{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bin-st em{font-style:normal;font-size:12px;color:var(--mute);margin-left:auto;flex:none}
+.bin-st i{grid-column:1/-1;display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}.bin-st u{display:block;height:100%;width:0;background:var(--cy,#2ea6ff);transition:width .25s}
+.bit .im.wait::after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid rgba(255,255,255,.15);border-top-color:rgba(255,255,255,.7);animation:binspin .8s linear infinite}
+@keyframes binspin{to{transform:rotate(360deg)}}
 #srcPv{display:none}
 body.dsk.lb #srcPv.on{left:14px!important;right:4px!important;bottom:14px!important}
 body.dsk #srcPv.on{display:flex;flex-direction:column;position:absolute;top:5px;bottom:5px;left:calc(21px + var(--bw,0px));right:calc(var(--iw,0px) + 21px);z-index:30;background:#0b0c0f;border-radius:11px;overflow:hidden}
@@ -1258,7 +1264,7 @@ setTimeout(function chk() { var h = document.getElementById('home'); if (!h || !
   </header>
 
   <div class="stage" id="stage">
-    <aside class="bin" id="bin"><div class="bin-tabs" id="binTabs"><button class="bt-media on" id="binTab"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Media</button></div><div class="bin-h"><b>Media</b><small id="binN"></small><button class="bin-imp" id="binImp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Impor</button></div><div class="bin-g" id="binG"></div></aside>
+    <aside class="bin" id="bin"><div class="bin-tabs" id="binTabs"><button class="bt-media on" id="binTab"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/></svg>Media</button></div><div class="bin-h"><b>Media</b><small id="binN"></small><button class="bin-imp" id="binImp"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Impor</button></div><div class="bin-st" id="binSt"><span class="spn"></span><div class="tx"><b></b><em></em></div><i><u></u></i></div><div class="bin-g" id="binG"></div></aside>
     <aside class="bin insp" id="insp"><div class="bin-tabs insp-h" id="inspH"><b class="insp-t">Properti</b></div><div class="insp-b" id="inspB"></div></aside>
     <div class="mon" id="mon"><canvas id="cv" width="1080" height="1920"></canvas><div class="ltsel" id="ltSel" hidden><button data-o="del" aria-label="Hapus narasumber"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button data-o="edit" aria-label="Edit narasumber"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button><button data-o="reset" aria-label="Kembalikan ke posisi awal" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></button></div></div>
     <div class="fsbar" id="fsBar"><i id="fsFill"></i></div>
@@ -4769,9 +4775,15 @@ async function vidOk(f) {
     v.onerror = () => fin(false); setTimeout(() => fin(false), 7000); v.src = u;
   });
 }
-async function fixVids(list) {   // daftar file → daftar file yang gambarnya bisa dibaca (HEVC diubah ke H.264 di aplikasi laptop)
-  const out = [], VN = window.vortexNative;
-  for (const f of [...list]) {
+/* Status impor di panel Media (15 Des 2026, permintaan pengguna "status keterangan saat mengimpor video ke Media"): bilah di bawah kepala panel
+   "Memeriksa video 3 dari 12" (fixVids, mode st) lalu "Membuat thumbnail 5 dari 12" (binPump) + persen + bilah biru; kartu tanpa thumbnail berputar. */
+function binStat(msg, frac) { const b = $('binSt'); if (!b) return; if (msg == null) { b.classList.remove('on'); return; }
+  b.classList.add('on'); b.querySelector('b').textContent = msg; b.querySelector('em').textContent = frac == null ? '' : Math.floor(Math.min(1, frac) * 100) + '%'; b.querySelector('u').style.width = (frac == null ? 0 : Math.min(1, frac) * 100) + '%'; }
+async function fixVids(list, st) {   // daftar file → daftar file yang gambarnya bisa dibaca (HEVC diubah ke H.264 di aplikasi laptop); st = tampilkan status di panel Media
+  const out = [], VN = window.vortexNative, L = [...list], nv = L.filter(f => /^video\//.test(f.type)).length; let k = 0;
+  if (st && !MOBILE && L.length) binStat(nv ? 'Memeriksa video 1 dari ' + nv : 'Mengimpor ' + L.length + ' file', 0);
+  try { for (const f of L) {
+    if (st && !MOBILE && /^video\//.test(f.type)) { k++; binStat('Memeriksa video ' + k + ' dari ' + nv, (k - 1) / nv / 2); binB0 = .5; }
     if (await vidOk(f)) { out.push(f); continue; }
     if (VN && VN.toH264 && VN.pathOf && VN.pathOf(f)) {
       try { toast('Menyiapkan ' + f.name + ' (format HEVC iPhone) · 0%');
@@ -4782,12 +4794,12 @@ async function fixVids(list) {   // daftar file → daftar file yang gambarnya b
     }
     toast('Gambar video ' + f.name + ' (HEVC iPhone) tidak bisa dibaca di sini, hanya suaranya. Pakai aplikasi Vortex laptop, atau di iPhone: Pengaturan › Kamera › Format › Paling Kompatibel', 0, 9000);
     out.push(f);
-  }
+  } } finally { if (st) setTimeout(() => { if (!binTB && !binTQ.length) { binStat(null); binB0 = 0; } }, 0); }   // ditunda: binAdd sesudah fixVids memulai tahap thumbnail
   return out;
 }
 const binWanted = () => !MOBILE && !!$('bin') && (dskOn || innerWidth >= 1100);   // desktop: footage yang diimpor masuk panel Media dulu, belum ke timeline
 function importToBin(list) { const fs = [...list]; fs.filter(f => f.type.startsWith('audio/')).slice(0, 1).forEach(loadMusic); const n = binAdd(fs, true); if (n) toast(n + ' footage masuk ke Media · seret ke timeline atau klik + untuk memakainya'); }
-$('inClips').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; const v = await fixVids(fs); if (binWanted()) importToBin(v); else addFiles(v); };
+$('inClips').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; const v = await fixVids(fs, binWanted()); if (binWanted()) importToBin(v); else addFiles(v); };
 $('inMusic').onchange = e => { if (e.target.files[0]) loadMusic(e.target.files[0]); e.target.value = ''; };
 $('inClose').onchange = e => { const f = e.target.files[0]; if (f) { ASSET.close = f; autosave(); setClosing(URL.createObjectURL(f), f.name); toast('Video penutup diganti'); if (tool) setTimeout(renderSheet, 300); } e.target.value = ''; };
 $('inLtLogo').onchange = e => { const f = e.target.files[0]; if (f) { ASSET.ltLogo = f; autosave(); const im = new Image(); im.onload = () => { LTCUST = trimCanvas(im); S.ltLogo = 'custom'; save(); tcache = new Map(); draw(); if (tool) renderSheet(); commit(); toast('Logo lower third dipasang'); }; im.src = URL.createObjectURL(f); } e.target.value = ''; };
@@ -4827,7 +4839,7 @@ document.addEventListener('drop', e => {
   shBody.querySelectorAll('.sell .dsdrag').forEach(x => x.classList.remove('dsdrag'));
   selGantiSatu(selgId, +row.dataset.slot, m);
 }, true);
-document.addEventListener('drop', async e => { e.preventDefault(); drop.classList.remove('on'); if (!(e.dataTransfer && e.dataTransfer.files.length)) return; const fs0 = [...e.dataTransfer.files], tr = $('tlw').getBoundingClientRect(), onTl = e.clientY >= tr.top && e.clientY <= tr.bottom, toBin = inBin(e) || binWanted(); let tAt = null; if (binWanted() && onTl) { if (playing) pause(true); tAt = clamp((scroller.scrollLeft + e.clientX - scroller.getBoundingClientRect().left - half()) / PPS, 0, TOTAL); } const fs = await fixVids(fs0); if (tAt != null) { T = tAt; addFiles(fs); } else if (toBin) importToBin(fs); else addFiles(fs); });
+document.addEventListener('drop', async e => { e.preventDefault(); drop.classList.remove('on'); if (!(e.dataTransfer && e.dataTransfer.files.length)) return; const fs0 = [...e.dataTransfer.files], tr = $('tlw').getBoundingClientRect(), onTl = e.clientY >= tr.top && e.clientY <= tr.bottom, toBin = inBin(e) || binWanted(); let tAt = null; if (binWanted() && onTl) { if (playing) pause(true); tAt = clamp((scroller.scrollLeft + e.clientX - scroller.getBoundingClientRect().left - half()) / PPS, 0, TOTAL); } const fs = await fixVids(fs0, toBin && tAt == null); if (tAt != null) { T = tAt; addFiles(fs); } else if (toBin) importToBin(fs); else addFiles(fs); });
 
 /* ---- panel Media (desktop, seperti CapCut) ----
    Footage diimpor ke panel dulu, belum masuk timeline. Tombol + / klik dua kali = sisipkan di playhead,
@@ -4846,11 +4858,12 @@ function binAdd(list, quiet) {
   if (n && !quiet) toast(n + ' footage masuk ke Media · seret ke timeline atau klik +');
   if (n) binRender(true); return n;
 }
-const binTQ = []; let binTB = false;
-function binThumb(m) { binTQ.push(m); if (!binTB) binPump(); }
+const binTQ = []; let binTB = false, binTN = 0, binTD = 0, binB0 = 0;   // binB0: bilah mulai dari 50% bila tahap Memeriksa video sudah dijalani
+function binThumb(m) { binTQ.push(m); binTN++; if (!binTB) { binTB = true; setTimeout(binPump, 0); } }   // ditunda 1 tugas: satu impor dihitung sekaligus ("1 dari 5", bukan "1 dari 1")
 async function binPump() {
   binTB = true;
   while (binTQ.length) {
+    if (binTN > 0) binStat('Membuat thumbnail ' + Math.min(binTN, binTD + 1) + ' dari ' + binTN, binB0 + (1 - binB0) * binTD / binTN);
     const m = binTQ.shift(), url = URL.createObjectURL(m.file);
     await new Promise(res => {
       const draw = (src, w, h) => { try { const k = Math.min(1, 240 / w), t = mk(w * k, h * k); t.getContext('2d').drawImage(src, 0, 0, t.width, t.height); m.thumb = t.toDataURL('image/jpeg', .72); } catch (e) {} };
@@ -4862,18 +4875,19 @@ async function binPump() {
       v.onseeked = () => { draw(v, v.videoWidth, v.videoHeight); v.removeAttribute('src'); v.load(); end(); };
       v.onerror = end; v.src = url;
     });
-    binRender(true);
+    if (!m.thumb) m.tfail = 1; binTD++; binRender(true);
   }
   binTB = false;
+  if (binTN) { binStat('Selesai · ' + binTN + ' footage siap', 1); binTN = binTD = 0; binB0 = 0; setTimeout(() => { if (!binTB && !binTN) binStat(null); }, 1500); }
 }
 function binSync() { clearTimeout(binT); binT = setTimeout(() => binRender(), 250); }
 function binRender(force) {
   const box = $('binG'); if (!box || MOBILE) return;
   binAdd(clips.filter(c => c.file && !c.col && !c.missing).map(c => c.file), true);   // footage proyek ikut tampil di Media
-  const sig = MEDIA.map(m => m.key + (m.thumb ? 1 : 0) + ':' + binUsed(m)).join(',');
+  const sig = MEDIA.map(m => m.key + (m.thumb ? 1 : m.tfail ? 2 : 0) + ':' + binUsed(m)).join(',');
   if (!force && sig === binSig) return; binSig = sig;
   $('binN').textContent = MEDIA.length ? MEDIA.length + ' footage' : '';
-  box.innerHTML = MEDIA.length ? MEDIA.map((m, i) => { const u = binUsed(m); return `<div class="bit" draggable="true" data-bi="${i}" title="${esc(m.name)} · seret ke timeline atau klik +"><div class="im" style="${m.thumb ? `background-image:url(${m.thumb})` : ''}">${u ? '<i class="ad">Dipakai</i>' : ''}${m.type === 'video' && m.dur ? `<i class="du">${fmt(m.dur)}</i>` : m.type === 'image' ? '<i class="du">Foto</i>' : ''}<button class="pl" data-ba="add" aria-label="Tambahkan ke timeline" title="Tambahkan di playhead"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>${u ? '' : '<button class="rm" data-ba="rm" aria-label="Hapus dari Media" title="Hapus dari Media"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'}</div><span>${esc(m.name)}</span></div>`; }).join('')
+  box.innerHTML = MEDIA.length ? MEDIA.map((m, i) => { const u = binUsed(m); return `<div class="bit" draggable="true" data-bi="${i}" title="${esc(m.name)} · seret ke timeline atau klik +"><div class="im${m.thumb || m.tfail ? '' : ' wait'}" style="${m.thumb ? `background-image:url(${m.thumb})` : ''}">${u ? '<i class="ad">Dipakai</i>' : ''}${m.type === 'video' && m.dur ? `<i class="du">${fmt(m.dur)}</i>` : m.type === 'image' ? '<i class="du">Foto</i>' : ''}<button class="pl" data-ba="add" aria-label="Tambahkan ke timeline" title="Tambahkan di playhead"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>${u ? '' : '<button class="rm" data-ba="rm" aria-label="Hapus dari Media" title="Hapus dari Media"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'}</div><span>${esc(m.name)}</span></div>`; }).join('')
     : '<div class="bin-e" data-ba="imp"><b>Impor footage</b>Klik di sini atau seret video / foto dari folder ke panel ini.<br>Setelah itu seret ke timeline atau klik tombol +.</div>';
 }
 var dskOn = false;
@@ -5398,7 +5412,7 @@ if (!MOBILE) {
     if (b.id !== 'binTab' && sheet.classList.contains('on') && sheet.parentNode.id === 'bin' && !b.dataset.tool) closeSheet();
   }, true);
   new MutationObserver(() => inspRender()).observe($('ctxbar'), { attributes: true, attributeFilter: ['hidden'], childList: true });
-  $('inBin').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; binAdd(await fixVids(fs)); };
+  $('inBin').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; binAdd(await fixVids(fs, true)); };
   const g = $('binG'), add = (m, atT) => { if (!m) return; if (playing) pause(true); if (atT != null) T = clamp(atT, 0, TOTAL);
     /* Playhead pindah ke AKHIR klip baru (klik + berikutnya menyambung di belakangnya). 15 Des 2026 (foto tablet pengguna: playhead tetap di 0):
        di APK klip baru masuk timeline SESUDAH disalin ke OPFS (addFiles asinkron), jadi dulu klip belum ada dan playhead tidak dipindah sama sekali;
