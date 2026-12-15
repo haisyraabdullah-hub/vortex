@@ -224,7 +224,7 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   batal pilih / ikon menu kiri → Media; titik biru di tab Properti bila ada item terpilih. `pvUkur` memakai `--bw/--iw` 0 saat lb. Proyek **16:9 tetap tata
   letak lama** (pratinjau lebar butuh lebar, bukan tinggi). Jendela sempit/HP: lb mati, `#bin`/`#insp` dikembalikan ke `.stage`, `#railL` ke `#bin`.
   **Karena `#railL` kini bisa di luar `#bin`:** pendengar penutup halaman musik dipasang di `document` (dulu `$('bin')`), dan `dskZone` menganggap klik
-  `#railL` sebagai zona `bin`. Terukur 1280×800: pratinjau 254×452 → 362×644; 1920×1080 → 520×924. Uji: `test/lb.js [WxH]`, `test/lb3.js`, `test/lb4.js`,
+  `#railL` sebagai zona `bin`. Terukur 1280×800: pratinjau 254×452 → 384×682 (rev. 15 Des sore, "lebih lebar": bingkai dirapatkan, `#mon` tinggi 100%−80 px, kontrol 44 px, `lbCol` (h−80)·9/16+30); 1920×1080 → 541×962. Uji: `test/lb.js [WxH]`, `test/lb3.js`, `test/lb4.js`,
   `test/lbtab.js` (tablet sentuh); **kontrol putar di bawah pratinjau B tanpa kode waktu** (15 Des 2026, contoh pengguna: hanya tombol putar di tengah + layar penuh di kanan; `.ctrl .tc` disembunyikan khusus `body.lb`); `test/tlock.js` kini menggulir timeline ke item sebelum menyeret (timeline lebih sempit). `test/pvfit.js` 9:16 kini
   melaporkan sela kiri/kanan negatif (panel tidak lagi di samping pratinjau) — yang penting `dalam:true` & `jarakKontrol` ≥ 16.
 - **Bar atas desktop dirampingkan** (15 Des 2026, pengguna: "tulisan Export masih besar, memakan ruang atas"): `body.dsk .top` padding 4 px, logo 24 px, nama
