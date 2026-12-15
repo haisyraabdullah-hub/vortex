@@ -1403,6 +1403,9 @@ const S = Object.assign({}, DEF);
 try { Object.assign(S, JSON.parse(localStorage.getItem('editor-kegiatan-v1') || '{}')); } catch (e) {}
 if (!S.ordPick) { S.order = 'pick'; S.ordPick = 1; }
 if (S.fxApplyAll == null) S.fxApplyAll = true;
+/* Template Judul berpita (Pita Miring, Kapsul Tengah, Pita Bertumpuk, Garis Kiri) DIHAPUS 15 Des 2026 atas permintaan pengguna; proyek lama yang memakainya pindah ke Aksi Besar. */
+function dropPita() { if (/^pjPt/.test(S.opStyle || '')) S.opStyle = 'pjAnt'; }
+dropPita();
 if (!S.jtMig) { S.jtMig = 1; if (!['pjAnt', 'pjOsw', 'pjBeb', 'pjEdk', 'pjPsn', 'pjRtm', 'pdDuo', 'pdTT'].includes(S.opStyle)) S.opStyle = 'pjAnt'; }   // the approved title templates replace the old ones   // footage keeps the order it was picked/imported in: first picked = first in the video
 function migrateRow(o) {
   if ((o.hdV || 0) < 1) { o.bdStyle = 'mini'; o.hdV = 1; }   // one default header for everyone; the style picker is gone
@@ -2631,7 +2634,7 @@ function applyCase(t, isName) { const m = S.ltCase; t = t || ''; return m === 'l
 function onAcc() { return '#000000'; }   // teks di dalam blok sorotan — hitam (preset oranye/biru/merah cukup terang)
 function ensureThemeBase() { S.pri = THEME_BASE; S.ftCol = THEME_BASE; }
 /* Template menu: Judul (gaya pembuka) dan Tema warna (dasar hitam + preset paket) */
-const TSTYLES = [{ st: 'pjAnt', n: 'Aksi Besar', g: 'Judul panjang' }, { st: 'pjOsw', n: 'Oswald', g: 'Judul panjang' }, { st: 'pjBeb', n: 'Bebas', g: 'Judul panjang' }, { st: 'pjEdk', n: 'Editorial Kiri', g: 'Judul panjang' }, { st: 'pjPsn', n: 'Pesan Besar', g: 'Judul panjang' }, { st: 'pjRtm', n: 'Ritme Tipis-Tebal', g: 'Judul panjang' }, { st: 'pjPtMir', n: 'Pita Miring', g: 'Judul berpita' }, { st: 'pjPtKap', n: 'Kapsul Tengah', g: 'Judul berpita' }, { st: 'pjPtTum', n: 'Pita Bertumpuk', g: 'Judul berpita' }, { st: 'pjPtGar', n: 'Garis Kiri', g: 'Judul berpita' }, { st: 'pdDuo', n: 'Dua Warna', g: 'Judul pendek' }, { st: 'pdTT', n: 'Tipis + Tebal', g: 'Judul pendek' }];
+const TSTYLES = [{ st: 'pjAnt', n: 'Aksi Besar', g: 'Judul panjang' }, { st: 'pjOsw', n: 'Oswald', g: 'Judul panjang' }, { st: 'pjBeb', n: 'Bebas', g: 'Judul panjang' }, { st: 'pjEdk', n: 'Editorial Kiri', g: 'Judul panjang' }, { st: 'pjPsn', n: 'Pesan Besar', g: 'Judul panjang' }, { st: 'pjRtm', n: 'Ritme Tipis-Tebal', g: 'Judul panjang' }, { st: 'pdDuo', n: 'Dua Warna', g: 'Judul pendek' }, { st: 'pdTT', n: 'Tipis + Tebal', g: 'Judul pendek' }];
 let tplTab = 'judul', txTab = 'judul';
 /* Kartu template teks di menu Teks (desktop) = kotak PERSEGI berisi teksnya saja, tanpa gambar klip (permintaan pengguna 14 Des 2026,
    "seperti kartu Motion"). Teks digambar di kanvas bening selebar layar, lalu bagian yang terang dipotong & diletakkan di tengah kotak. */
@@ -6032,7 +6035,7 @@ let hist = [], fut = [], ctimer, musicKeep = null;
 function commit() { clearTimeout(ctimer); ctimer = setTimeout(() => { autosave(); const s = snap(); if (hist[hist.length - 1] !== s) { hist.push(s); if (hist.length > 80) hist.shift(); fut = []; } if (music) musicKeep = music; undoUI(); }, 350); }
 function undoUI() { $('undoBtn').disabled = hist.length < 2; $('redoBtn').disabled = !fut.length; }
 function apply(s) {
-  const o = JSON.parse(s); Object.assign(S, o.S); save();
+  const o = JSON.parse(s); Object.assign(S, o.S); dropPita(); save();
   clips = o.order.map((id, i) => { const c = reg.get(id); CK.forEach((k, j) => c[k] = o.props[i][j]); return c; });
   music = o.music ? (music || musicKeep) : null;
   if (sel && !clips.includes(sel)) sel = null;
@@ -6157,7 +6160,7 @@ async function openProject(id) {
   opening = true; closeModal(); prepShow(p.name);
   try {
     const d = p.data || {}; resetProject();
-    Object.assign(S, DEF, d.S || {}); migrateRow(S); ensureThemeBase(); reparseTitle(); applyMode(); save();
+    Object.assign(S, DEF, d.S || {}); dropPita(); migrateRow(S); ensureThemeBase(); reparseTitle(); applyMode(); save();
     curProj = { id: p.id, name: p.name, auto: !!p.auto, noMedia: !!p.noMedia, created: p.created }; lastSaved = p.updated;
     buildColorFields(); buildGlow(); tcache = new Map(); setResLbl();
     const lf = await loadFile(d.logo); ASSET.logo = lf; if (lf) setLogo(URL.createObjectURL(lf), lf.name); else { EMB = null; buildWM(); setCover(); }

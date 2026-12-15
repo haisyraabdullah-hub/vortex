@@ -519,6 +519,9 @@ Menu **Template** punya tab **Judul** dan **Tema warna**. Tab Judul dibagi dua b
 | Judul pendek | Dua Warna | `pdDuo` | dua baris Antonio Bold, baris kedua emas |
 | Judul pendek | Tipis + Tebal | `pdTT` | kata pertama Antonio Light, sisanya Bold |
 
+**Judul berpita DIHAPUS (15 Des 2026, permintaan pengguna):** 4 template Pita Miring/Kapsul Tengah/Pita Bertumpuk/Garis Kiri dikeluarkan dari `TSTYLES` (menu kini
+hanya Judul panjang 6 + Judul pendek 2). `dropPita()` memindah proyek lama ber-`pjPt*` ke `pjAnt` (saat boot, `openProject`, impor). Fungsi gambarnya (`jtPita`,
+`OP_STYLES.pjPt*`) masih ada tetapi tidak terjangkau. Uji: `test/pitagone.js`. Uraian di bawah hanya sejarah.
 **Judul berpita** (11 Des 2026, ditiru dari contoh desain pengguna — **pengecualian disetujui** dari aturan "tanpa tulisan di pita"; tanpa grafis tepi
 layar & **tanpa kuning**): `jtPita(x, t, out, kind)` + `ptSplit()` (Atas · Subjek · Judul · pita = Bawah judul s.d. kata sambung pertama · penutup =
 sisanya + label/tanggal bila ditulis). Judul satu kalimat (terpecah di koma ke op2/op3): Atas = kata sebelum kata kerja di op2, Judul = 2 kata pertama op3.
