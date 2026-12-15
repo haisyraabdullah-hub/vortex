@@ -238,6 +238,10 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   kanvas `canvas.sq` 240×240 di sheet `txtpl` (Judul/Caption/Lower third). `sqThumb(dst, draw)` menggambar teks di kanvas bening W×H, mencari kotak bagian
   terang (skala 1/8, kecerahan×alfa > 70), lalu meletakkannya di tengah kotak berlatar `#14161a` (warna kartu Motion). Judul memakai `drawOpening(y, TT)`
   (tanpa `render`, jadi T tidak disentuh). Menu Template HP (`tool === 'tpl'`) tetap kartu bergambar 9:16. Uji: `test/txsq.js`.
+- **Hapus judul pembuka** (15 Des 2026, permintaan pengguna "fitur menghapus template judul"): `judulHapus()` = `S.opOn = false` (teks judul tetap tersimpan, bisa
+  diurungkan Ctrl+Z). Jalan: kartu **Tanpa judul** (`data-a="tplNone"`, ikon ⊘, menyala bila judul mati) paling atas di Teks › Judul; memilih kartu template
+  apa pun menghidupkan judul lagi (`S.opOn = true` di handler `tpl`, toast "Judul ditampilkan lagi"); judul dipilih di timeline → tombol **Hapus judul** di bar
+  Properti (`opdel`, sudah ada), tombol **Delete/Backspace**, atau ikon tong sampah `#tlbDel`. Kartu template hanya bertanda `on` bila judul hidup. Uji: `test/judulhapus.js`.
 - **Menu Template dihapus di desktop** (14 Des 2026, disetujui pengguna: "sederhanakan fitur"): tab Judul-nya dobel dengan menu Teks › Judul, jadi ikon
   `#tools [data-tool="tpl"]` disembunyikan di `body.dsk` (HP tetap punya menu Template karena Teks di HP masih submenu lama). **Tema warna** pindah ke
   menu Teks sebagai tab ke-4 **Warna** (`txTab === 'warna'` → `themeColorUI()`, `cPreset` seperti dulu). Uji: `test/tplgone.js`.
