@@ -411,6 +411,11 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   `decodeSupported` mengembalikan `null` untuk `hvc1/hev1` di laptop/web (bukan HP/APK) → kolase & export membaca HEVC lewat pemutar `<video>`;
   plus uji 1 dtk pertama di `colRender`: gambar decoder tidak berganti → pindah ke pemutar (`colVid`). `vidOk` tidak mengonversi HEVC itu karena
   Windows punya dekoder HEVC perangkat keras (video bisa diputar).
+- **Video diam di tablet APK (15 Des 2026, rekaman pengguna, video iPhone):** tiap klip tampil 1 gambar diam sepanjang potongannya, timeline tetap jalan — bug
+  dekoder yang sama seperti laptop (frame decoder tidak berganti), kini di Android; pratinjau ringan (proxy) & pemutaran dibuat dari frame itu. `decFrozen(c)`
+  (di `decodeSupported`, sekali per file, `DEC_FROZEN`): dekode ±1,6 dtk mulai 25% durasi, sidik 12×12 tiap 6 frame; beda rata-rata < 1,5 → `null` = baca
+  lewat pemutar `<video>`. Diuji untuk SEMUA video di tablet/HP (`MOBDEV || NATIVE`), di laptop hanya HEVC. Video tripod yang benar-benar diam ikut lewat
+  pemutar (lebih lambat, tetap benar). Hasil tercatat `dlog('uji dekoder …')` (Tes perangkat). Uji: `test/decfrozen.js` (`test/diam.mp4`), `test/tabplay.js`.
 - **Video HEVC iPhone** (11 Des 2026, kolase foto+video diam, hanya suara): Chromium tanpa dekoder HEVC perangkat keras membaca suaranya saja.
   `vidOk(f)` (codec hvc1/hev1 + `VideoDecoder.isConfigSupported` + cek `<video>.videoWidth`) dan `fixVids(list)` dipanggil di semua jalur impor
   (`#inClips`, drop, `#inBin`, `#inSwap` Ganti, `#inCol` Kolase). Di **aplikasi laptop** `window.vortexNative.toH264(path, onProg)` (preload

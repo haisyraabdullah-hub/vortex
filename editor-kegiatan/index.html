@@ -6500,7 +6500,26 @@ async function decodeSupported(c) {
   if (c.dmx === undefined) { try { c.dmx = await mp4Demux(c.file); const cfg = { codec: c.dmx.codec, description: c.dmx.desc, codedWidth: c.dmx.cw, codedHeight: c.dmx.ch }; const sup = await VideoDecoder.isConfigSupported(cfg); if (!sup.supported) c.dmx = null; } catch (e) { c.dmx = null; } }
   // laptop: HEVC iPhone (mis. hvc1.2.4 = 10-bit HDR) lewat VideoDecoder menghasilkan frame yang gambarnya tidak berganti (kolase & export diam) → pakai pemutar <video>
   if (c.dmx && !MOBDEV && !NATIVE && /^(hvc1|hev1)/.test(c.dmx.codec || '')) return null;
+  // tablet/HP (15 Des 2026, laporan pengguna: tablet APK + video iPhone, "timeline berjalan tapi video diam seperti freeze"): bug yang sama terjadi di
+  // dekoder perangkat Android (rekaman pengguna: tiap klip 1 gambar diam sepanjang potongannya). Di tablet/HP SEMUA video (di laptop: HEVC) kini diuji sekali per file
+  // (decFrozen): bila gambar decoder tidak berubah selama ±1,5 dtk, file itu dibaca lewat pemutar <video> seperti di laptop.
+  if (c.dmx && (MOBDEV || NATIVE || /^(hvc1|hev1)/.test(c.dmx.codec || '')) && await decFrozen(c)) return null;
   return c.dmx;
+}
+const DEC_FROZEN = new Map();
+async function decFrozen(c) {
+  const k = c.file.name + '|' + c.file.size + '|' + (c.file.lastModified || 0); if (DEC_FROZEN.has(k)) return DEC_FROZEN.get(k);
+  const pr = (async () => {
+    const D = c.dmx, dur = D.samples.length ? D.samples[D.samples.length - 1].t : 0; if (dur < 1.2) return false;
+    const sg = mk(12, 12), gx = sg.getContext('2d', { willReadFrequently: true }), sig = img => { gx.drawImage(img, 0, 0, 12, 12); const d = gx.getImageData(0, 0, 12, 12).data, o = []; for (let i = 0; i < d.length; i += 4) o.push(d[i] + d[i + 1] + d[i + 2]); return o; };
+    const t0 = Math.min(1, dur * .25), g = decodeFrames(c, t0); let first = null, maxd = 0, n = 0, tEnd = t0;
+    try { for (; n < 60; n++) { const r = await g.next(); if (r.done) break; const f = r.value; if (n % 6 === 0) { const s2 = sig(f.img); if (!first) first = s2; else { let dd = 0; for (let i = 0; i < s2.length; i++) dd += Math.abs(s2[i] - first[i]); maxd = Math.max(maxd, dd / s2.length); } } tEnd = f.t; if (f.t - t0 > 1.6) break; } }
+    finally { try { await g.return(); } catch (e) {} }
+    const frozen = n >= 12 && maxd < 1.5;   // rata-rata selisih < 1,5 (dari 765) = gambar sama persis
+    dlog('uji dekoder ' + c.file.name + ' · ' + D.codec + ' · ' + n + ' frame ' + t0.toFixed(1) + '–' + tEnd.toFixed(1) + ' dtk · beda ' + maxd.toFixed(1) + (frozen ? ' · DIAM → pakai pemutar video' : ' · bergerak'));
+    return frozen;
+  })().catch(e => { dlog('uji dekoder gagal · ' + ((e && e.message) || e)); return false; });
+  DEC_FROZEN.set(k, pr); return pr;
 }
 const USE_DEC = () => MOBDEV || NATIVE || !!S.decTest;   // phones (and tests) read frames with the decoder
 async function* decodeFrames(c, startAt) {
@@ -8131,7 +8150,7 @@ $('modeTag').onclick = () => {
   $('mS').onclick = () => { closeModal(); enterMode('santai'); };
 };
 applyMode();
-window.__app = { get S() { return S; }, get T() { return T; }, get zoom() { return zoom; }, get playing() { return playing; }, get curProj() { return curProj; }, get music() { return music; }, musLoopOn, musMap, musPlay, musA, musB, beatGrid, DB, showHome, refreshLTS, openCapEdit, get CAPS() { return CAPS; }, voPrepare, voPicker, voLoadAll, mixAudioOffline, get VOB() { return VOB; }, duckAt, get OPBOX() { return OPBOX; }, mp4Demux, decodeFrames, decThumb, renderFast, openProject, get caps() { return CAPS; }, get lts() { return LTS; }, get TM() { return TM; }, get segs() { return segs; }, get TOTAL() { return TOTAL; }, setT: t => { T = t; draw(); }, addFiles, loadMusic, S, get clips() { return clips; }, render, players, buildTimeline, openTool, selectClip, parseTitle, hiWordGroups, hiSigNow, ASSET, tcacheReset: () => { tcache = new Map(); buildWM(); buildFooter(); draw(); } };
+window.__app = { decFrozen, DEC_FROZEN, get S() { return S; }, get T() { return T; }, get zoom() { return zoom; }, get playing() { return playing; }, get curProj() { return curProj; }, get music() { return music; }, musLoopOn, musMap, musPlay, musA, musB, beatGrid, DB, showHome, refreshLTS, openCapEdit, get CAPS() { return CAPS; }, voPrepare, voPicker, voLoadAll, mixAudioOffline, get VOB() { return VOB; }, duckAt, get OPBOX() { return OPBOX; }, mp4Demux, decodeFrames, decThumb, renderFast, openProject, get caps() { return CAPS; }, get lts() { return LTS; }, get TM() { return TM; }, get segs() { return segs; }, get TOTAL() { return TOTAL; }, setT: t => { T = t; draw(); }, addFiles, loadMusic, S, get clips() { return clips; }, render, players, buildTimeline, openTool, selectClip, parseTitle, hiWordGroups, hiSigNow, ASSET, tcacheReset: () => { tcache = new Map(); buildWM(); buildFooter(); draw(); } };
 }
 </script>
 </body>
