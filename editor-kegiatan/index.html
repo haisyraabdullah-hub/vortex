@@ -5400,9 +5400,19 @@ if (!MOBILE) {
   new MutationObserver(() => inspRender()).observe($('ctxbar'), { attributes: true, attributeFilter: ['hidden'], childList: true });
   $('inBin').onchange = async e => { const fs = [...e.target.files]; e.target.value = ''; binAdd(await fixVids(fs)); };
   const g = $('binG'), add = (m, atT) => { if (!m) return; if (playing) pause(true); if (atT != null) T = clamp(atT, 0, TOTAL);
-    const before = new Set(clips); addFiles([m.file]); const nc = clips.find(c => !before.has(c)); if (!nc) return;
-    const go = () => { const sg = segs.filter(x => x.c === nc).pop(); if (sg) { T = clamp(sg.end - .03, 0, TOTAL); syncScroll(); draw(); uiTime(); } };   // playhead pindah ke akhir klip baru: klik + berikutnya menyambung di belakangnya (urut seperti dipilih)
-    go(); (add.tm || []).forEach(clearTimeout); add.tm = [setTimeout(go, 900), setTimeout(go, 2500)]; };
+    /* Playhead pindah ke AKHIR klip baru (klik + berikutnya menyambung di belakangnya). 15 Des 2026 (foto tablet pengguna: playhead tetap di 0):
+       di APK klip baru masuk timeline SESUDAH disalin ke OPFS (addFiles asinkron), jadi dulu klip belum ada dan playhead tidak dipindah sama sekali;
+       dan panjang klip baru diketahui setelah durasinya terbaca (bisa > 2,5 dtk). Kini klip dicari lewat callback addFiles, lalu playhead diikuti
+       ke akhir klip tiap 0,3 dtk sampai durasi terbaca & posisinya tetap (maks 20 dtk); berhenti bila pengguna memindah playhead / memutar. */
+    const before = new Set(clips); let ikut = false;
+    const follow = () => { if (ikut) return; const nc = clips.find(c => !before.has(c)); if (!nc) return; ikut = true; clearInterval(add.iv);
+      let lastT = null, stabil = 0; const t0 = Date.now();
+      const go = () => { if (playing || (lastT != null && Math.abs(T - lastT) > .001) || !clips.includes(nc) || Date.now() - t0 > 20000) { clearInterval(add.iv); return; }
+        const sg = segs.filter(x => x.c === nc).pop(); if (!sg) return; const nt = clamp(sg.end - .03, 0, TOTAL);
+        if (lastT != null && Math.abs(nt - lastT) < .001 && nc.dur > 0) { if (++stabil >= 3) clearInterval(add.iv); } else stabil = 0;
+        T = nt; lastT = T; syncScroll(); draw(); uiTime(); };
+      go(); add.iv = setInterval(go, 300); };
+    addFiles([m.file], follow); follow(); };
   g.onclick = e => { const a = e.target.closest('[data-ba]'); if (!a) return; if (a.dataset.ba === 'imp') { $('inBin').click(); return; } const m = MEDIA[+a.closest('.bit').dataset.bi]; if (!m) return; if (a.dataset.ba === 'add') add(m); else { MEDIA.splice(MEDIA.indexOf(m), 1); binRender(true); } };
   g.ondblclick = e => { const it = e.target.closest('.bit'); if (it && !e.target.closest('[data-ba]')) { $('srcPv') && $('srcPv').classList.contains('on') && $('srcPv').querySelector('[data-sp="x"]')?.click(); add(MEDIA[+it.dataset.bi]); } };
   /* Pratinjau media seperti CapCut: klik kartu Media = video/foto tampil di layar pratinjau dan bisa diputar sebelum masuk timeline.

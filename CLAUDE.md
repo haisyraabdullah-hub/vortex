@@ -149,6 +149,9 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   bukan timeline; file yang dilepas tepat di atas timeline langsung disisipkan di titik lepas. Tombol + di Media memindah playhead ke akhir klip baru
   supaya klik + berikutnya menyambung berurutan. **Mouse:** klik klip selalu memilih; geser-urut dimulai saat diseret >8 px (bukan ditahan 250 ms,
   yang dulu menelan klik lambat). Sentuh tetap tekan lama 380 ms. Uji: `test/clk.js`.
+  **Playhead ke akhir klip baru juga di APK** (15 Des 2026, foto tablet pengguna: playhead tetap di 0 setelah menambah video): di APK (`OPFS_OK`) `addFiles`
+  asinkron (salin ke OPFS dulu), jadi `add` dulu tidak menemukan klip baru dan berhenti. Kini `add` memakai callback `addFiles(…, follow)` lalu mengikuti akhir
+  klip tiap 0,3 dtk (`add.iv`) sampai durasi terbaca & posisi stabil (maks 20 dtk; berhenti bila pengguna memindah playhead/memutar). Uji: `test/addend.js ['&opfs=1']`.
   **Tata letak desktop seperti CapCut** (`dskLayout`, `body.dsk`, aktif bila panel ≥ 300 px): menu fitur (`#tools`/`#mtools`) dan bar aksi
   (`#ctxbar`) dipindah ke baris tab di atas panel kiri (`#binTabs`, tab pertama **Media**), dan `#sheet` terbuka di dalam panel itu.
   Bawah layar tinggal timeline. Jendela sempit = tata letak lama (elemen dikembalikan). Uji: `test/dsk2.js`.
