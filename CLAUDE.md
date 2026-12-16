@@ -656,7 +656,8 @@ pemblokiran harus lewat `isMalas()` supaya Editor Santai tetap utuh.
   4. `assembleRelease`.
   5. Tanda tangani dengan **zipalign + apksigner** (v1/v2/v3). Jangan pakai `npx cap build`, karena
      hasilnya "Aplikasi tidak terinstal".
-- `versionCode` diambil dari `run_number`. Nama file wajib menyertakan versi: `Vortex-v1.0.0.<N>.apk`.
+- `versionCode` diambil dari `run_number`. Nama file wajib menyertakan perangkat + versi (sejak 16 Des 2026, permintaan pengguna): release APK berisi
+  **`Vortex-HP-v1.0.0.<N>.apk`** dan **`Vortex-Tablet-v1.0.0.<N>.apk`** (isi sama persis), installer laptop **`Vortex-PC-Setup-v1.0.0.<N>.exe`**.
 - **Tanda tangan:** sejak **v1.0.0.55** (5 Desember 2026) APK ditandatangani **kunci permanen** dari secret
   `APK_KEYSTORE_B64` + `APK_KEYSTORE_PASSWORD` (log build: `SIGNED: tetap`; sertifikat `CN=Vortex, O=Studio Rilis
   Disbunnak Kalsel`, SHA-256 `DC:45:41:7C:…:4D:D3`). Mulai versi itu APK baru bisa dipasang menimpa yang lama.

@@ -131,10 +131,11 @@ jobs:
       - name: Siapkan file unduhan
         run: |
           mkdir -p upload
-          # nama file selalu menyertakan versi, mis. Vortex-v1.0.0.8.apk
-          APKNAME="Vortex-v$VER.${N}.apk"
-          echo "APKNAME=$APKNAME" >> "$GITHUB_ENV"
-          cp apk/android/app-signed.apk "upload/$APKNAME"
+          # nama file menyertakan perangkat + versi (16 Des 2026, permintaan pengguna): Vortex-HP-v1.0.0.244.apk & Vortex-Tablet-v1.0.0.244.apk
+          # (isi APK sama; tata letak HP/tablet dipilih otomatis dari ukuran layar)
+          APKNAME="Vortex-HP-v$VER.${N}.apk"; APKTAB="Vortex-Tablet-v$VER.${N}.apk"
+          echo "APKNAME=$APKNAME" >> "$GITHUB_ENV"; echo "APKTAB=$APKTAB" >> "$GITHUB_ENV"
+          cp apk/android/app-signed.apk "upload/$APKNAME"; cp apk/android/app-signed.apk "upload/$APKTAB"
           SIZE=$(stat -c%s "upload/$APKNAME")
           printf '{"version":"%s.%s","file":"%s","size":%s,"date":"%s","key":"%s"}\n' "$VER" "$N" "$APKNAME" "$SIZE" "$(date -u +%Y-%m-%d)" "$SIGNED" > upload/latest.json
           cat upload/latest.json
@@ -146,12 +147,15 @@ jobs:
           tag_name: apk-v${{ env.VER }}.${{ env.N }}
           target_commitish: ${{ github.sha }}
           name: Vortex ${{ env.VER }}.${{ env.N }} (Android native)
-          files: upload/${{ env.APKNAME }}
+          files: |
+            upload/${{ env.APKNAME }}
+            upload/${{ env.APKTAB }}
           prerelease: ${{ env.SIGNED != 'tetap' }}
           body: |
             APK Android native Vortex (Editor Video Kegiatan) (Android 7.0 ke atas). Berjalan tanpa internet.
             Kunci tanda tangan: ${{ env.SIGNED }}.
-            Cara pasang: unduh ${{ env.APKNAME }} di HP, buka, lalu izinkan "Instal dari sumber ini".
+            HP: ${{ env.APKNAME }} · Tablet: ${{ env.APKTAB }} (isi sama, tata letak otomatis mengikuti layar).
+            Cara pasang: unduh APK di perangkat, buka, lalu izinkan "Instal dari sumber ini".
 
       - name: Unggah APK ke hosting
         if: env.SIGNED == 'tetap'

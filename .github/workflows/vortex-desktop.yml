@@ -2,7 +2,7 @@ name: Build Installer Laptop Vortex (Windows)
 
 # Installer Windows (.exe) Vortex untuk laptop: editor-kegiatan dibundel di dalam aplikasi Electron,
 # berjalan tanpa internet. Hasil: Releases (tag vortex-desktop-v1.0.0.<N>) dan
-#   https://studio-rilis.my.id/editor-kegiatan/download/laptop/Vortex-Setup-v1.0.0.<N>.exe
+#   https://studio-rilis.my.id/editor-kegiatan/download/laptop/Vortex-PC-Setup-v1.0.0.<N>.exe
 # - Otomatis saat editor-kegiatan/ atau vortex-desktop/ berubah di main
 # (Folder desktop/ + desktop.yml adalah milik aplikasi Lensa Sepekan, jangan dicampur.)
 # - Manual: tab Actions → "Build Installer Laptop Vortex (Windows)" → Run workflow
@@ -38,7 +38,7 @@ jobs:
           rm -rf app && cp -r ../editor-kegiatan app && rm -f app/.htaccess
           N=$((GITHUB_RUN_NUMBER + 108))  # melanjutkan versi akun lama (terakhir 108)
           echo "N=$N" >> "$GITHUB_ENV"
-          echo "EXE=Vortex-Setup-v1.0.0.$N.exe" >> "$GITHUB_ENV"
+          echo "EXE=Vortex-PC-Setup-v1.0.0.$N.exe" >> "$GITHUB_ENV"   # nama berlabel perangkat (16 Des 2026, permintaan pengguna)
           npm pkg set version="1.0.$N"
 
       - name: Pasang Electron
