@@ -6,10 +6,9 @@ name: Build Installer Laptop Vortex (Windows)
 # - Otomatis saat editor-kegiatan/ atau vortex-desktop/ berubah di main
 # (Folder desktop/ + desktop.yml adalah milik aplikasi Lensa Sepekan, jangan dicampur.)
 # - Manual: tab Actions → "Build Installer Laptop Vortex (Windows)" → Run workflow
+# HANYA dijalankan manual (16 Des 2026, permintaan pengguna: jangan build kecuali diminta, hemat kuota GitHub Actions).
+# Menjalankan: gh workflow run vortex-desktop.yml -R haisyraabdullah-hub/vortex --ref main
 on:
-  push:
-    branches: [main]
-    paths: ['editor-kegiatan/**', 'vortex-desktop/**', '.github/workflows/vortex-desktop.yml']
   workflow_dispatch:
 
 permissions:

@@ -18,10 +18,9 @@ name: Build APK Editor Kegiatan
 #   WA_CALLMEBOT_PHONE     nomor internasional tanpa + (mis. 62812…)
 #   WA_CALLMEBOT_APIKEY    API key dari callmebot.com setelah daftar WA
 # Daftar: kirim "I allow callmebot to send me messages" ke +34 684 72 95 67 lewat WA.
+# HANYA dijalankan manual (16 Des 2026, permintaan pengguna: jangan build kecuali diminta, hemat kuota GitHub Actions).
+# Menjalankan: gh workflow run apk.yml -R haisyraabdullah-hub/vortex --ref main
 on:
-  push:
-    branches: [main]
-    paths: ['editor-kegiatan/**', 'apk/**', '.github/workflows/apk.yml']
   workflow_dispatch:
 
 permissions:

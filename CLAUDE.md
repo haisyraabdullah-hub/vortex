@@ -673,6 +673,10 @@ pemblokiran harus lewat `isMalas()` supaya Editor Santai tetap utuh.
      - PowerShell: `New-Item -ItemType Directory -Force -Path E:\A1STUDIRILIS\APK`
      - `gh release download apk-v1.0.0.<N> -R raufashari/studio-rilis -p "*.apk" -D E:\A1STUDIRILIS\APK`
   4. Beri tahu pengguna **nama file** dan **path penuh**; lampirkan APK di chat jika diminta.
+- **BUILD HANYA BILA DIMINTA (16 Des 2026, pengguna: "jangan membuat file kecuali saya bilang buat, karena menghabiskan kuota Actions GitHub"):**
+  `apk.yml` dan `vortex-desktop.yml` kini HANYA `workflow_dispatch` (push ke `main` tidak lagi membangun apa pun). Saat pengguna minta APK/exe:
+  `gh workflow run apk.yml -R haisyraabdullah-hub/vortex --ref main` (atau `vortex-desktop.yml`), tunggu run selesai, unduh asetnya, kirim. Jangan
+  memicu build tanpa diminta, jangan menjalankan ulang build yang gagal tanpa bertanya bila penyebabnya bukan gangguan sementara.
 - **Alur wajib setiap selesai satu perubahan** (editor/APK): regresi/sintaks (jika `index.html` berubah) → commit → push `main`. **Sejak 15 Des 2026 (permintaan pengguna: "tidak perlu membuat exe kalau tidak saya minta") installer `.exe` dan APK TIDAK ditunggu/diunduh/dikirim kecuali pengguna memintanya** — CI tetap membuatnya otomatis di release GitHub. Tunjukkan hasil dengan screenshot saja.
 - Agent Linux terisolasi sering tidak punya `gh`; jalankan langkah di atas di PC pengguna. Alternatif API: REST `gh api` (GraphQL `gh` kadang diblokir di CI/agent).
 
