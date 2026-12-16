@@ -72,7 +72,7 @@ svg{display:block}
 #prepOv li.ok{color:rgba(255,255,255,.75)}#prepOv li.ok b{border:none;background:#1f9d55;position:relative}#prepOv li.ok b::after{content:'';position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 #prepOv .sub{margin:12px 0 0;min-height:16px;font-size:12px;color:var(--mute)}
 .sctab{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 14px}.sctab td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.06)}.sctab td:last-child{text-align:right;white-space:nowrap}.sctab kbd{display:inline-block;min-width:20px;padding:2px 7px;margin:0 2px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-bottom-width:2px;font:600 12px Montserrat,sans-serif;text-align:center}.sctab i{font-style:normal;color:var(--mute);margin:0 2px}
-body.dsk #tools [data-tool="tpl"]{display:none!important}   /* desktop: menu Template dihapus (dobel dengan Teks; Tema warna = tab Warna di menu Teks) */
+#tools [data-tool="tpl"]{display:none!important}   /* menu Template dihapus (dobel dengan Teks; Tema warna = tab Warna di menu Teks). Desktop 14 Des, HP juga 16 Des 2026 */
 *{scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{width:0;height:0;display:none;background:transparent}
 *::-webkit-scrollbar-thumb,*::-webkit-scrollbar-track{background:transparent;border:0}
@@ -757,7 +757,7 @@ body.mob .home .bar button{width:34px;height:34px}
 body.mob .home .bar svg{width:20px;height:20px}
 body.mob .trl{display:block;width:100%;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;text-align:center}
 body.mob .fxg{max-width:none}
-body.mob .tpg{gap:6px;margin-bottom:8px}
+body.mob .tpg{gap:6px;margin-bottom:8px}body.mob .tpg{grid-template-columns:repeat(3,minmax(0,1fr))}body.mob .tplus{top:7px;right:7px;transform:scale(.86)}
 body.mob .tpg button{font-size:10px;font-weight:500;color:#a8b0b8}
 body.mob .tpg button.on{color:#fff;font-weight:600}
 body.mob .tpg span{font-size:10px;line-height:1.2}
@@ -5652,7 +5652,7 @@ function openTool(t) {
 }
 function closeSheet() { sheet.classList.remove('on'); document.body.classList.remove('shon'); tool = null; document.querySelectorAll('.tools button').forEach(b => b.classList.remove('on')); if (moAnim) { cancelAnimationFrame(moAnim); moAnim = 0; } }
 $('shOk').onclick = closeSheet;
-$('tools').onclick = e => { const b = e.target.closest('[data-tool]'); if (!b) return; if (b.dataset.tool === 'text') { if (dskOn) { hideCtx(); if (playing) pause(true); openTool('txtpl'); } else showCtx('op', 'menu'); return; } if (b.dataset.tool === 'audio') { if (dskOn) { if (sheet.classList.contains('on') && sheet.parentNode.id === 'bin') closeSheet(); openMusLib(); } else showCtx('aud'); return; }
+$('tools').onclick = e => { const b = e.target.closest('[data-tool]'); if (!b) return; if (b.dataset.tool === 'text') { hideCtx(); if (playing) pause(true); openTool('txtpl'); return; }   // HP juga panel template Teks (16 Des 2026, permintaan pengguna: samakan dengan tablet) if (b.dataset.tool === 'audio') { if (dskOn) { if (sheet.classList.contains('on') && sheet.parentNode.id === 'bin') closeSheet(); openMusLib(); } else showCtx('aud'); return; }
   if (b.dataset.tool === 'mo') {   // Motion dari menu kiri: pakai klip yang sedang dipilih di timeline
     const c = sel && sel.id ? clips.find(x => x.id === sel.id) : null;
     if (!c) { toast('Pilih klip di timeline dulu', 1); return; }

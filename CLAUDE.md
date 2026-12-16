@@ -248,6 +248,10 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   diurungkan Ctrl+Z). Jalan: kartu **Tanpa judul** (`data-a="tplNone"`, ikon ⊘, menyala bila judul mati) paling atas di Teks › Judul; memilih kartu template
   apa pun menghidupkan judul lagi (`S.opOn = true` di handler `tpl`, toast "Judul ditampilkan lagi"); judul dipilih di timeline → tombol **Hapus judul** di bar
   Properti (`opdel`, sudah ada), tombol **Delete/Backspace**, atau ikon tong sampah `#tlbDel`. Kartu template hanya bertanda `on` bila judul hidup. Uji: `test/judulhapus.js`.
+- **HP disamakan dengan tablet untuk menu Teks** (16 Des 2026, permintaan pengguna): menu **Template** kini disembunyikan di SEMUA tata letak
+  (`#tools [data-tool="tpl"]`), dan ikon **Teks** di HP membuka panel template `txtpl` (tab Judul/Caption/Lower third/Warna, kartu persegi, Tanpa judul) sebagai
+  sheet bawah — dulu submenu `showCtx('op','menu')`. HP: 3 kartu sebaris (`body.mob .tpg`), tombol + diperkecil dengan `transform:scale(.86)` (JANGAN ubah
+  width/height `.tplus`: tanda + digambar dengan inset 13/8 px dan hilang bila kotaknya < 28 px). Uji: `test/hptxt.js`. (`test/fresh.js` usang: mencari kartu Malas.)
 - **Menu Template dihapus di desktop** (14 Des 2026, disetujui pengguna: "sederhanakan fitur"): tab Judul-nya dobel dengan menu Teks › Judul, jadi ikon
   `#tools [data-tool="tpl"]` disembunyikan di `body.dsk` (HP tetap punya menu Template karena Teks di HP masih submenu lama). **Tema warna** pindah ke
   menu Teks sebagai tab ke-4 **Warna** (`txTab === 'warna'` → `themeColorUI()`, `cPreset` seperti dulu). Uji: `test/tplgone.js`.
