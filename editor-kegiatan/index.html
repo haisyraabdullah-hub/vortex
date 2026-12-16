@@ -1987,6 +1987,10 @@ function opReveal(x, p, X, top, w, h, draw) {   // line slides up from behind a 
 }
 /* Bayangan latar teks bisa diatur (14 Des 2026, permintaan pengguna): S.shJ judul, S.shC caption, S.shL lower third; 0–200%, kosong = 100% (tampilan lama). */
 function shK(k) { const v = S[k]; return v == null || v === '' ? 1 : clamp(+v / 100, 0, 2); }
+/* Ukuran caption & lower third (17 Des 2026, permintaan pengguna): S.capSc / S.ltSc dalam persen (kosong = 100). Caption: ukuran huruf dikalikan di capFont
+   (baris tetap dibungkus selebar area caption). Lower third: seluruh gambar diskalakan dari titik jangkarnya (kiri, garis dasar) di drawLT + ltBox. */
+function scK(k) { const v = S[k]; return v == null || v === '' ? 1 : clamp(+v, 50, 200) / 100; }
+function szUI(k, lbl, mn, mx) { const v = Math.round(scK(k) * 100); return `<div class="jtsz shrow" style="margin:10px 0"><span>${lbl}</span><input type="range" min="${mn}" max="${mx}" step="5" value="${v}" data-shk="${k}"><em>${v}%</em></div>`; }
 function shUI(k, lbl) { const v = Math.round(shK(k) * 100); return `<div class="jtsz shrow" style="margin:10px 0"><span>${lbl}</span><input type="range" min="0" max="200" step="5" value="${v}" data-shk="${k}"><em>${v}%</em></div>`; }
 function opGrad(x, a0, y0, y1, out) {   // dark band in the brand colour, fading upward
   a0 = Math.min(1, a0 * shK('shJ')); const col = hex(S.ftCol), g = x.createLinearGradient(0, y0, 0, y1);
@@ -2766,7 +2770,9 @@ function drawLTAlt(x, lt, t0, st) {
   }
   x.restore();
 }
-function drawLT(x, lt, t0) {
+function drawLT(x, lt, t0) { const K = scK('ltSc'); if (K === 1) return drawLT0(x, lt, t0);
+  const ax = LT_X + (lt.ox || 0), ay = LT_Y + (lt.oy || 0); x.save(); x.translate(ax, ay); x.scale(K, K); x.translate(-ax, -ay); drawLT0(x, lt, t0); x.restore(); }
+function drawLT0(x, lt, t0) {
   { const st = S.ltStyle || 'label'; if (st !== 'label') return drawLTAlt(x, lt, t0, st); }
   // short lower thirds play their in/out animation faster so the name still holds on screen
   const DUR = lt.d || 7, sp = clamp(DUR / 3.4, .45, 1), ot = DUR / sp - 1.1, t = t0 / sp, X0 = 48, CY = 1480, LG = ltLogo();
@@ -2814,7 +2820,9 @@ function ltScrimAt(x, ox, oy) {   // bayangan lembut yang sama dengan SCRIM_LT, 
   for (let i = 0; i <= 8; i++) { const d = i / 8; g.addColorStop(d, `rgba(0,0,0,${((1 - d) ** 1.2 * 140 / 255).toFixed(3)})`); }
   x.fillStyle = g; x.fillRect(-1, -1, 2, 2); x.restore();
 }
-function ltBox(lt) {   // kotak lower third di kanvas 1080x1920 (sudah termasuk geseran), dihitung dengan ukuran yang sama seperti drawLT
+function ltBox(lt) { const b = ltBox0(lt), K = scK('ltSc'); if (K === 1) return b; const ax = LT_X + (lt.ox || 0), ay = LT_Y + (lt.oy || 0);
+  return { x: ax + (b.x - ax) * K, y: ay + (b.y - ay) * K, w: b.w * K, h: b.h * K }; }
+function ltBox0(lt) {   // kotak lower third di kanvas 1080x1920 (sudah termasuk geseran), dihitung dengan ukuran yang sama seperti drawLT
   if ((S.ltStyle || 'label') !== 'label') { const k = LT_S / .82; return { x: LT_X - 14 * k + (lt.ox || 0), y: LT_Y - 90 * k + (lt.oy || 0), w: 900 * k, h: 200 * k }; }
   const X0 = 48, CY = 1480, LG = ltLogo(); let lw0 = 0, lh0 = 0;
   if (LG) { const k = Math.min(132 / LG.height, 150 / LG.width); lw0 = LG.width * k; lh0 = LG.height * k; }
@@ -4120,7 +4128,7 @@ function opFontUI() {
   return `<p class="hint" style="margin-top:0">Font untuk baris judul utama. Baris lain tetap mengikuti template agar serasi.</p><div class="cfont" style="grid-template-columns:repeat(6,1fr)">${OP_FONTS.map(f => { const d = f.id ? CAP_FONTS.find(c => c.id === f.id) : null; return `<button class="${cur === f.id ? 'on' : ''}" data-a="opFont" data-v="${f.id}"><b style="${d ? `font-family:${d.fam.replace(/"/g, "'")};font-weight:${d.b}` : 'font-weight:800'}">${f.id ? 'Aa' : '★'}</b>${f.n}</button>`; }).join('')}</div>`;
 }
 function capFontDef() { return CAP_FONTS.find(f => f.id === S.capFont) || CAP_FONTS[0]; }
-function capFont(sz = 36) { const d = capFontDef(); return `${S.capItalic ? 'italic ' : ''}${S.capBold ? d.b : d.w} ${Math.round(sz * (d.k || 1))}px ${d.fam}`; }   // condensed type is set a little larger so it reads at the same size
+function capFont(sz = 36) { const d = capFontDef(); return `${S.capItalic ? 'italic ' : ''}${S.capBold ? d.b : d.w} ${Math.round(sz * (d.k || 1) * scK('capSc'))}px ${d.fam}`; }   // condensed type is set a little larger so it reads at the same size
 function capCase(t) {   // AA = all caps, Aa = sentence case (as typed; text typed in capitals is turned into a sentence), aa = all lower case
   t = t || ''; const m = S.capCase;
   if (m === 'upper') return t.toUpperCase();
@@ -4188,7 +4196,7 @@ function capStyleUI() {   // tabs under the caption text: Font | Gaya (applies t
   const body = capSub === 'gaya' && capGaya === 'bi' ? gaya : capSub === 'gaya'
     ? gaya + `<div class="f"><div class="cs">${[['upper', 'AA', 'Huruf kapital semua (UPPERCASE)'], ['asis', 'Aa', 'Seperti kalimat biasa (Sentence case)'], ['lower', 'aa', 'Huruf kecil semua (lowercase)']].map(([v, ic, tip]) => `<button class="${cur === v ? 'on' : ''}" data-a="capCase" data-v="${v}" title="${tip}" aria-label="${tip}">${ic}</button>`).join('')}</div></div>`
     : `<div class="cfont">${CAP_FONTS.map(f => `<button class="${fid === f.id ? 'on' : ''}" data-a="capFont" data-v="${f.id}"><b style="font-family:${f.fam.replace(/"/g, "'")};font-weight:${f.w}">Aa</b><span>${f.n}</span></button>`).join('')}</div>`;
-  return `<div class="capsty">${tabs}${body}${shUI('shC', 'Bayangan latar')}</div>`;
+  return `<div class="capsty">${tabs}${body}${szUI('capSc', 'Ukuran teks', 70, 150)}${shUI('shC', 'Bayangan latar')}</div>`;
 }
 
 function autoCaps(list) {   // spread a list of captions after the title, away from lower thirds
@@ -5855,14 +5863,14 @@ function renderSheet() {
       <div class="f">Nama<input type="text" id="ltNewName" placeholder="Nama, mis. Budi Santoso" autocomplete="off"></div>
       <div class="f">Jabatan<input type="text" id="ltNewTitle" placeholder="Jabatan, mis. Kepala Dinas" autocomplete="off"></div>
       <button class="btn pri btn-main" data-a="ltAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON.plus}</svg><span>Tambahkan di posisi playhead</span></button>
-      ${shUI('shL', 'Bayangan latar')}
+      ${szUI('ltSc', 'Ukuran', 60, 140)}${shUI('shL', 'Bayangan latar')}
       <button class="btn" style="width:100%;margin-top:10px" data-a="ltAll">Desain lower third (logo, huruf, warna)</button>`;
   } else if (tool === 'ltdesign') {
     h = `
       <div class="f">Logo<select data-s="ltLogo" data-re="1"><option value="default" ${S.ltLogo === 'default' ? 'selected' : ''}>Logo Provinsi Kalsel (bawaan)</option><option value="main" ${S.ltLogo === 'main' ? 'selected' : ''}>Logo utama (yang diunggah)</option>${LTCUST ? `<option value="custom" ${S.ltLogo === 'custom' ? 'selected' : ''}>Logo lower third sendiri</option>` : ''}<option value="none" ${S.ltLogo === 'none' ? 'selected' : ''}>Tanpa logo</option></select></div>
       <div class="row" style="margin:-4px 0 14px"><button class="btn" data-a="ltLogoUp">Unggah logo lower third</button><button class="btn" data-a="ltPreview">Lihat contoh</button></div>
       ${ltCaseUI()}
-      ${shUI('shL', 'Bayangan latar')}
+      ${szUI('ltSc', 'Ukuran', 60, 140)}${shUI('shL', 'Bayangan latar')}
       <p class="hint">Warna lower third mengikuti ${dskOn ? 'tab Warna di menu Teks' : 'tab Tema warna di menu Template'} (teks aksen & blok).</p>`;
   } else if (tool === 'fx') {
     const fxClip = !S.fxApplyAll && fxTarget && clips.some(c => c.id === fxTarget) ? clips.find(c => c.id === fxTarget) : (!S.fxApplyAll && sel && clips.includes(sel) ? sel : null);
@@ -5937,7 +5945,7 @@ function renderSheet() {
 shBody.addEventListener('input', e => {
   const sv = e.target.closest('[data-csnd]');
   if (sv) { const c = clips.find(x => x.id === csndId); if (c && c.snd) { const v = +sv.value / 100, k = sv.dataset.csnd; clipSndSet(c, k === 'vol' ? { vol: v } : { duck: v }, true); const em = sv.parentNode.querySelector('em'); if (em) em.textContent = sv.value + '%'; } return; }
-  const shk = e.target.closest('[data-shk]'); if (shk) { const k = shk.dataset.shk; S[k] = +shk.value; document.querySelectorAll(`[data-shk="${k}"]`).forEach(r => { if (r !== shk) r.value = shk.value; const em = r.parentNode.querySelector('em'); if (em) em.textContent = shk.value + '%'; }); save(); tcache = new Map(); if (!playing) { if (k === 'shJ' && T > 3.4) T = 2.4; else if (k !== 'shJ') { const L = k === 'shC' ? CAPS : LTS; if (L.length && !L.some(x => T >= x.t && T < x.t + x.d)) { const it = L.reduce((m, x) => !m || Math.abs(x.t - T) < Math.abs(m.t - T) ? x : m, null); T = Math.min(it.t + (k === 'shC' ? 1 : 2), TM - .05); syncScroll(); uiTime(); } } draw(); } clearTimeout(shkT); shkT = setTimeout(commit, 400); return; }
+  const shk = e.target.closest('[data-shk]'); if (shk) { const k = shk.dataset.shk; S[k] = +shk.value; document.querySelectorAll(`[data-shk="${k}"]`).forEach(r => { if (r !== shk) r.value = shk.value; const em = r.parentNode.querySelector('em'); if (em) em.textContent = shk.value + '%'; }); save(); tcache = new Map(); if (!playing) { if (k === 'shJ' && T > 3.4) T = 2.4; else if (k !== 'shJ') { const L = (k === 'shC' || k === 'capSc') ? CAPS : LTS; if (L.length && !L.some(x => T >= x.t && T < x.t + x.d)) { const it = L.reduce((m, x) => !m || Math.abs(x.t - T) < Math.abs(m.t - T) ? x : m, null); T = Math.min(it.t + (k === 'shC' ? 1 : 2), TM - .05); syncScroll(); uiTime(); } } draw(); } clearTimeout(shkT); shkT = setTimeout(commit, 400); return; }
   const osh = e.target.closest('[data-opimgsh]'); if (osh) { S.opImgSh = +osh.value; const em = osh.parentNode.querySelector('em'); if (em) em.textContent = S.opImgSh + '%'; save(); commit(); if (!playing) { T = Math.min(T, 3); draw(); } return; }
   const oi = e.target.closest('[data-opimgsc]'); if (oi) { S.opImgSc = +oi.value; const em = oi.parentNode.querySelector('em'); if (em) em.textContent = S.opImgSc + '%'; save(); if (!playing) { T = Math.min(T, 3); draw(); } return; }
   const bt = e.target.closest('[data-opbgtol]'); if (bt) { S.opBg = { ...(S.opBg || {}), on: true, tol: +bt.value }; const em = bt.parentNode.querySelector('em'); if (em) em.textContent = bt.value; opBgRefresh(); return; }

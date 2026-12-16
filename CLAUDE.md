@@ -221,6 +221,10 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
 - **Tombol + di kartu template caption/lower third tidak memindah playhead** (14 Des 2026, rekaman pengguna: playhead 00:37 → 00:06 saat klik + Tambah
   caption): `txAdd` mengklik kartunya dulu (`capSt`/`ltSt`), dan `capSt` dulu melompat ke caption PERTAMA untuk pratinjau gaya. Kini `txAddNow` mematikan lompatan
   itu; klik kartu biasa hanya pindah bila di playhead tidak ada item, dan ke item TERDEKAT. Uji: `test/capplus.js` (versi lama 8,24 → 2,00 dtk).
+- **Ukuran caption & lower third** (17 Des 2026, permintaan pengguna): slider **Ukuran teks** (caption, 70–150%, di panel caption atas Bayangan latar) dan
+  **Ukuran** (lower third, 60–140%, panel tambah + Desain lower third) — `szUI(k)` memakai mekanisme `[data-shk]` yang sama (playhead ke item terdekat).
+  `S.capSc` → dikalikan di `capFont` (huruf membesar, baris tetap dibungkus di lebar caption, semua gaya caption). `S.ltSc` → `drawLT` membungkus `drawLT0`
+  dengan skala di titik jangkar (`LT_X + ox`, `LT_Y + oy`), `ltBox` ikut (`ltBox0`). Uji: `test/txsize.js`, `test/txsize2.js` (→ `/tmp/sz_*.jpg`).
 - **Slider "Bayangan latar" untuk judul, caption, lower third** (14 Des 2026, permintaan pengguna): `S.shJ` / `S.shC` / `S.shL` 0–200% (kosong = 100% =
   tampilan lama), dibaca `shK(k)`, slider `shUI(k, label)` (`[data-shk]`, semua slider kunci sama ikut sinkron) di Edit judul › Text, Tambah/Edit caption
   (di bawah Font/Gaya), Lower third (panel tambah + Desain lower third). Yang dikalikan: `opGrad` (pita gelap judul), oval caption `aksen` + kotak caption
@@ -452,9 +456,9 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   Video yang SUDAH diimpor sebelum versi ini tetap HDR — harus diimpor ulang.
   **Laptop juga kena** (pengguna: "hasil render di laptop cerah banget"; Chrome headless Linux benar, Electron Windows tidak): `mp4Demux` kini mengembalikan
   `hdr` ('hlg' dari `colr` nclx/nclc transfer 18, 'pq' = 16, 'dv' = dvcC/dvvC); `fixVids` di aplikasi laptop mengubah file HDR lewat `toH264(src, prog, {hdr:true})`
-  WALAU `vidOk` bisa membacanya. ffmpeg: `scale=in_color_matrix=bt2020:out_color_matrix=bt709,eq=saturation=1.15` + tag bt709 — HLG dibaca apa adanya sebagai
-  SDR (HLG dirancang kompatibel), dari 4 pilihan (clip 203 nit / hable / mobius / ini) ini paling alami (kuning tetap kuning, langit-langit berdetail) dan
-  tanpa zscale (belum pasti ada di ffmpeg-static Windows). Uji: `test/hdrdet.js`, `test/hdrlaptop.js` (tiruan vortexNative), file uji `test/iphone_hlg.mp4`
+  WALAU `vidOk` bisa membacanya. **Pilihan B (17 Des 2026, dipilih pengguna dari `pilihan_warna.jpg`, video iPhone 15 HLG+DV8.4):** `main.js` `HDR_B` =
+  `zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv` (warna benar, tanpa bagian terbakar); bila ffmpeg
+  gagal (mis. tanpa zscale) → `HDR_A` cara lama `scale=…bt2020→bt709,eq=saturation=1.15` (pucat) + catatan di `vortex-log.txt`. Uji asap CI mencetak `FFMPEG zscale … tonemap …`. Uji: `test/hdrdet.js`, `test/hdrlaptop.js` (tiruan vortexNative), file uji `test/iphone_hlg.mp4`
   TIDAK disimpan di repo (milik pengguna). Tablet (Media3) tetap tone mapping OpenGL.
 - **Video HEVC iPhone** (11 Des 2026, kolase foto+video diam, hanya suara): Chromium tanpa dekoder HEVC perangkat keras membaca suaranya saja.
   `vidOk(f)` (codec hvc1/hev1 + `VideoDecoder.isConfigSupported` + cek `<video>.videoWidth`) dan `fixVids(list)` dipanggil di semua jalur impor

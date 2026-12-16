@@ -26,17 +26,24 @@ ipcMain.handle('toH264', (ev, src, id, opt) => new Promise((resolve, reject) => 
   if (!src || !fs.existsSync(src)) return reject(new Error('file tidak ditemukan'));
   fs.mkdirSync(TMP, { recursive: true });
   const name = Date.now() + '-' + path.basename(src).replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_') + '.mp4', out = path.join(TMP, name), part = out + '.part.mp4';
-  // HDR iPhone (HLG BT.2020) → SDR BT.709: HLG memang dirancang tampil wajar sebagai video biasa; matriks warna diganti + saturasi 1,15 (16 Des 2026)
-  const hdr = opt && opt.hdr ? ['-vf', 'scale=in_color_matrix=bt2020:out_color_matrix=bt709:in_range=tv:out_range=tv,eq=saturation=1.15,format=yuv420p',
-    '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709'] : [];
-  const p = spawn(ff, ['-y', '-hide_banner', '-i', src, '-map', '0:v:0', '-map', '0:a:0?', ...hdr, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
-    '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', part], { windowsHide: true });
-  let dur = 0, err = '';
-  p.stderr.on('data', d => { const s = d.toString(); err = (err + s).slice(-2000);
-    const m = /Duration: (\d+):(\d+):([\d.]+)/.exec(s); if (m) dur = +m[1] * 3600 + +m[2] * 60 + +m[3];
-    const t = /time=(\d+):(\d+):([\d.]+)/.exec(s); if (t && dur) ev.sender.send('h264prog', { id, q: Math.min(1, (+t[1] * 3600 + +t[2] * 60 + +t[3]) / dur) }); });
-  p.on('error', reject);
-  p.on('close', code => { if (code === 0) { fs.renameSync(part, out); resolve('app://vortex/__tmp/' + name); } else { try { fs.unlinkSync(part); } catch (e) {} reject(new Error('ffmpeg ' + code + ': ' + err.split('\n').filter(Boolean).slice(-1)[0])); } });
+  // HDR iPhone (HLG/PQ BT.2020) → SDR BT.709. Pilihan B (17 Des 2026, disetujui pengguna): konversi warna benar via zscale (linear, primer BT.2020→709) + tone map
+  // Hable tanpa desaturasi — warna paling setia & bagian terang tidak terbakar. Bila ffmpeg tidak punya zscale/tonemap → cara lama (HLG dibaca langsung).
+  const tag = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709'];
+  const HDR_B = ['-vf', 'zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=yuv420p', ...tag];
+  const HDR_A = ['-vf', 'scale=in_color_matrix=bt2020:out_color_matrix=bt709:in_range=tv:out_range=tv,eq=saturation=1.15,format=yuv420p', ...tag];
+  const run = vf => new Promise((ok, no) => {
+    const p = spawn(ff, ['-y', '-hide_banner', '-i', src, '-map', '0:v:0', '-map', '0:a:0?', ...vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
+      '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', part], { windowsHide: true });
+    let dur = 0, err = '';
+    p.stderr.on('data', d => { const s = d.toString(); err = (err + s).slice(-2000);
+      const m = /Duration: (\d+):(\d+):([\d.]+)/.exec(s); if (m) dur = +m[1] * 3600 + +m[2] * 60 + +m[3];
+      const t = /time=(\d+):(\d+):([\d.]+)/.exec(s); if (t && dur) ev.sender.send('h264prog', { id, q: Math.min(1, (+t[1] * 3600 + +t[2] * 60 + +t[3]) / dur) }); });
+    p.on('error', no);
+    p.on('close', code => { if (code === 0) ok(); else { try { fs.unlinkSync(part); } catch (e) {} no(new Error('ffmpeg ' + code + ': ' + err.split('\n').filter(Boolean).slice(-1)[0])); } });
+  });
+  const done = () => { fs.renameSync(part, out); resolve('app://vortex/__tmp/' + name); };
+  if (opt && opt.hdr) run(HDR_B).then(done, e => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'vortex-log.txt'), new Date().toISOString() + ' HDR cara B gagal, pakai cara lama: ' + e.message + '\n'); } catch (x) {} run(HDR_A).then(done, reject); });
+  else run([]).then(done, reject);
 }));
 
 function serve(req) {
@@ -120,7 +127,7 @@ app.whenReady().then(() => {
       const r = await win.webContents.executeJavaScript(`JSON.stringify({ app: !!window.__app, home: !!document.querySelector('#home.on'), homeKids: document.getElementById('home').children.length, homeCls: document.getElementById('home').className, bootErr: window.__bootErr, webcodecs: typeof VideoEncoder === 'function', native: !!(window.vortexNative && window.vortexNative.toH264), opfs: !!(navigator.storage && navigator.storage.getDirectory) })`).catch(e => String(e));
       console.log('SMOKE', r, 'errors', JSON.stringify(errs));
       const o = (() => { try { return JSON.parse(r); } catch (e) { return {}; } })();
-      const ff = ffmpegPath(); console.log('FFMPEG', ff, ff && fs.existsSync(ff));
+      const ff = ffmpegPath(); console.log('FFMPEG', ff, ff && fs.existsSync(ff)); try { const fl = require('child_process').execFileSync(ff, ['-hide_banner', '-filters']).toString(); console.log('FFMPEG zscale', /\bzscale\b/.test(fl), 'tonemap', /\btonemap\b/.test(fl)); } catch (e) { console.log('FFMPEG filters?', e.message); }
       app.exit(o.app && o.home && o.homeKids > 0 && o.webcodecs && o.native && ff && fs.existsSync(ff) && !errs.length ? 0 : 1);
     }, 4000));
     setTimeout(() => { console.log('SMOKE timeout'); app.exit(2); }, 40000);
