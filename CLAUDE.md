@@ -416,6 +416,15 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   (di `decodeSupported`, sekali per file, `DEC_FROZEN`): dekode ±1,6 dtk mulai 25% durasi, sidik 12×12 tiap 6 frame; beda rata-rata < 1,5 → `null` = baca
   lewat pemutar `<video>`. Diuji untuk SEMUA video di tablet/HP (`MOBDEV || NATIVE`), di laptop hanya HEVC. Video tripod yang benar-benar diam ikut lewat
   pemutar (lebih lambat, tetap benar). Hasil tercatat `dlog('uji dekoder …')` (Tes perangkat). Uji: `test/decfrozen.js` (`test/diam.mp4`), `test/tabplay.js`.
+- **Hasil terlalu terang dari video HDR iPhone di tablet (16 Des 2026, foto + file pengguna):** file iPhone = HEVC Main10, **HLG** (arib-std-b67), BT.2020,
+  Dolby Vision 8.4, rotasi −90. Chrome desktop men-tone-map HLG dengan benar saat `drawImage` (uji `test/hlgprobe.js` + `test/hlg.webm`: 0% piksel terpotong),
+  tetapi WebView Android MEMOTONG bagian terang (cocok persis dengan simulasi "HLG linear, putih acuan 203 nit, clip"). Koreksi kurva sesudahnya tidak
+  bisa (detail terang sudah hilang). Perbaikan: **APK mengubah video HDR ke SDR saat impor** — `MediaImportPlugin.isHdr` (MediaExtractor
+  `KEY_COLOR_TRANSFER` HLG/ST2084 atau `video/dolby-vision`) → `toSdr` = **Media3 Transformer 1.4.1** (`HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL`, H.264,
+  audio apa adanya, API ≥ 29), event progress `phase:'hdr'` ("Menyesuaikan warna video HDR i dari n"), hasil `{hdr:'sdr'}` / `{hdrErr}` (gagal = file asli).
+  Dependensi ditambah lewat `sed` di `apk.yml` (`media3-transformer/effect/common`, `annotation-experimental`); kelas plugin `@OptIn(UnstableApi)`.
+  **Impor panel Media di APK kini lewat `nativePick`** (`binImport` → `importAll` → `binAdd`), dulu `<input>` WebView (tidak lewat konversi).
+  Video yang SUDAH diimpor sebelum versi ini tetap HDR — harus diimpor ulang. Laptop tidak diubah (Chrome desktop sudah benar).
 - **Video HEVC iPhone** (11 Des 2026, kolase foto+video diam, hanya suara): Chromium tanpa dekoder HEVC perangkat keras membaca suaranya saja.
   `vidOk(f)` (codec hvc1/hev1 + `VideoDecoder.isConfigSupported` + cek `<video>.videoWidth`) dan `fixVids(list)` dipanggil di semua jalur impor
   (`#inClips`, drop, `#inBin`, `#inSwap` Ganti, `#inCol` Kolase). Di **aplikasi laptop** `window.vortexNative.toH264(path, onProg)` (preload

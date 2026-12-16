@@ -4572,12 +4572,16 @@ const NPICK = () => NATIVE && window.Capacitor && window.Capacitor.Plugins && wi
 async function nativePick() {
   const P = NPICK(), box = $('impBox'); let h = null;
   try {
-    h = await P.addListener('progress', e => { const pct = e.size > 0 ? Math.min(100, (e.i + e.done / e.size) / e.n * 100) : e.i / e.n * 100; box.classList.add('on'); box.querySelector('b').textContent = 'Menyalin dari Galeri ' + (e.i + 1) + ' dari ' + e.n; box.querySelector('span').textContent = Math.floor(pct) + '%'; box.querySelector('i').style.width = pct + '%'; });
+    h = await P.addListener('progress', e => { const hp = e.phase === 'hdr', pct = hp ? Math.min(100, (e.i + (e.pct || 0) / 100) / e.n * 100) : e.size > 0 ? Math.min(100, (e.i + e.done / e.size) / e.n * 100) : e.i / e.n * 100; box.classList.add('on'); box.querySelector('b').textContent = (hp ? 'Menyesuaikan warna video HDR ' : 'Menyalin dari Galeri ') + (e.i + 1) + ' dari ' + e.n; box.querySelector('span').textContent = Math.floor(pct) + '%'; box.querySelector('i').style.width = pct + '%'; });
     const r = await P.pick(), out = [];
     for (const f of (r && r.files) || []) {
       if (f.error) { dlog('impor gagal · ' + f.name + ' · ' + f.error); continue; }
       out.push({ npath: f.path, name: f.name, size: f.size, type: f.mime || 'video/mp4', lastModified: f.lastModified || Date.now() });
+      if (f.hdr) dlog('HDR → SDR · ' + f.name); if (f.hdrErr) dlog('HDR → SDR gagal · ' + f.name + ' · ' + f.hdrErr);
     }
+    const nh = ((r && r.files) || []).filter(f => f.hdr).length, nhe = ((r && r.files) || []).filter(f => f.hdrErr).length;
+    if (nh) toast(nh + ' video HDR (iPhone) disesuaikan warnanya supaya tidak terlalu terang');
+    if (nhe) toast(nhe + ' video HDR gagal disesuaikan warnanya · dipakai apa adanya', 0, 6000);
     const bad = ((r && r.files) || []).length - out.length;
     if (bad) toast(bad + ' file gagal disalin dari Galeri');
     return out;
@@ -5396,7 +5400,11 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.k
 if (!MOBILE) {
   new MutationObserver(() => irailRender()).observe($('sheet'), { attributes: true, attributeFilter: ['class'] });
   new ResizeObserver(binFit).observe($('stage')); new ResizeObserver(binFit).observe($('mon'));
-  $('binImp').onclick = () => $('inBin').click();
+  /* APK: Impor di panel Media lewat pemilih native (16 Des 2026): video HDR iPhone diubah ke SDR di sana (Media3), lalu disalin ke OPFS */
+  const binImport = async () => { if (!NPICK()) { $('inBin').click(); return; }
+    const fs = await nativePick(); if (!fs.length) { nClean(); return; }
+    const out = []; await importAll(fs, (f, name) => { Object.defineProperty(f, '_opfs', { value: name }); out.push(f); }); nClean(); binAdd(await fixVids(out, true)); };
+  $('binImp').onclick = binImport;
   $('binTab').onclick = () => { if (sheet.classList.contains('on') && sheet.parentNode.id === 'bin') closeSheet(); const cb = $('ctxbar'); if (!cb.hidden && cb.parentNode.id === 'binTabs') cb.querySelector('[data-c="back"]')?.click(); };
   const railHi = () => { const ml = $('mlp') && $('mlp').classList.contains('on') && dskOn, sh = sheet.classList.contains('on') && sheet.parentNode.id === 'bin';   // satu menu aktif saja di deret kiri
     const cb = $('ctxbar'), tx = dskOn && !ml && ((!cb.hidden && cb.parentNode.id === 'binTabs' && selItem && selItem.kind === 'op') || (sh && ['txtpl', 'text', 'lt', 'capone', 'ltone'].includes(tool)));
@@ -5427,7 +5435,7 @@ if (!MOBILE) {
         T = nt; lastT = T; syncScroll(); draw(); uiTime(); };
       go(); add.iv = setInterval(go, 300); };
     addFiles([m.file], follow); follow(); };
-  g.onclick = e => { const a = e.target.closest('[data-ba]'); if (!a) return; if (a.dataset.ba === 'imp') { $('inBin').click(); return; } const m = MEDIA[+a.closest('.bit').dataset.bi]; if (!m) return; if (a.dataset.ba === 'add') add(m); else { MEDIA.splice(MEDIA.indexOf(m), 1); binRender(true); } };
+  g.onclick = e => { const a = e.target.closest('[data-ba]'); if (!a) return; if (a.dataset.ba === 'imp') { $('binImp').click(); return; } const m = MEDIA[+a.closest('.bit').dataset.bi]; if (!m) return; if (a.dataset.ba === 'add') add(m); else { MEDIA.splice(MEDIA.indexOf(m), 1); binRender(true); } };
   g.ondblclick = e => { const it = e.target.closest('.bit'); if (it && !e.target.closest('[data-ba]')) { $('srcPv') && $('srcPv').classList.contains('on') && $('srcPv').querySelector('[data-sp="x"]')?.click(); add(MEDIA[+it.dataset.bi]); } };
   /* Pratinjau media seperti CapCut: klik kartu Media = video/foto tampil di layar pratinjau dan bisa diputar sebelum masuk timeline.
      Ditutup lewat X, Esc, Tambahkan, klik timeline, atau tombol Putar utama. */

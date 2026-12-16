@@ -77,6 +77,9 @@ jobs:
           sed -i 's/<application/<application android:largeHeap="true"/' android/app/src/main/AndroidManifest.xml
           # plugin native: simpan hasil export langsung ke Galeri (Movies/Vortex)
           cp native/*.java android/app/src/main/java/id/my/studiorilis/editorkegiatan/
+          # Media3 Transformer: video HDR iPhone diubah ke SDR dengan tone mapping saat impor (MediaImportPlugin.toSdr)
+          sed -i "/^dependencies {/a\\    implementation 'androidx.media3:media3-transformer:1.4.1'\n    implementation 'androidx.media3:media3-effect:1.4.1'\n    implementation 'androidx.media3:media3-common:1.4.1'\n    implementation 'androidx.annotation:annotation-experimental:1.4.1'" android/app/build.gradle
+          grep -n "media3\|annotation-experimental" android/app/build.gradle
           sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <application#' android/app/src/main/AndroidManifest.xml
           ls android/app/src/main/java/id/my/studiorilis/editorkegiatan/
           # nyatakan dukungan HEVC/HDR agar Android tidak mengonversi video kamera saat dibaca (penyebab impor gagal)
