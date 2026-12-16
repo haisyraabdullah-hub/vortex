@@ -72,7 +72,7 @@ svg{display:block}
 #prepOv li.ok{color:rgba(255,255,255,.75)}#prepOv li.ok b{border:none;background:#1f9d55;position:relative}#prepOv li.ok b::after{content:'';position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 #prepOv .sub{margin:12px 0 0;min-height:16px;font-size:12px;color:var(--mute)}
 .sctab{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 14px}.sctab td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.06)}.sctab td:last-child{text-align:right;white-space:nowrap}.sctab kbd{display:inline-block;min-width:20px;padding:2px 7px;margin:0 2px;border-radius:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-bottom-width:2px;font:600 12px Montserrat,sans-serif;text-align:center}.sctab i{font-style:normal;color:var(--mute);margin:0 2px}
-#tools [data-tool="tpl"]{display:none!important}   /* menu Template dihapus (dobel dengan Teks; Tema warna = tab Warna di menu Teks). Desktop 14 Des, HP juga 16 Des 2026 */
+#tools [data-tool="tpl"],#tools [data-tool="fx"]{display:none!important}   /* menu Template dihapus (dobel dengan Teks; Tema warna = tab Warna di menu Teks). Desktop 14 Des, HP juga 16 Des 2026 */
 *{scrollbar-width:none;-ms-overflow-style:none}
 *::-webkit-scrollbar{width:0;height:0;display:none;background:transparent}
 *::-webkit-scrollbar-thumb,*::-webkit-scrollbar-track{background:transparent;border:0}
@@ -3032,6 +3032,7 @@ function beatGrid() {
 }
 /* ---------- timeline ---------- */
 function buildTimeline() {
+  fxMig();
   const g = beatGrid();
   const B = g ? g.beats : [], bAt = k => k < B.length ? B[k] : (B.length ? B[B.length - 1] : 0) + (k - B.length + 1) * g.P;
   const lb = x => { let lo = 0, hi = B.length; while (lo < hi) { const m = (lo + hi) >> 1; if (B[m] < x - 1e-6) lo = m + 1; else hi = m; } if (lo === B.length && B.length) { while (bAt(lo) < x - 1e-6) lo++; } return lo; };
@@ -3212,6 +3213,7 @@ function tfVals(t) {   // c.tf lama {s,x,y} atau baru {sx,sy,x,y,r}
 const MOTION = [
   ['zoomIn', 'Zoom in', 'Membesar sampai 130%', 'visual'],
   ['zoomOut', 'Zoom out', 'Mulai 130% lalu mengecil', 'visual'],
+  ['zoomSlow', 'Zoom pelan', 'Membesar perlahan sampai 110% sepanjang klip', 'visual'],
   ['pulse', 'Pulse', 'Membesar 120% lalu kembali', 'visual'],
   ['shake', 'Shake', 'Getar meredup', 'visual'],
   ['float', 'Float', 'Mengambang naik-turun pelan', 'visual'],
@@ -3228,13 +3230,13 @@ const MOTION = [
    sedikit. Suara asli klip TIDAK diputar selama slow motion (akan tidak sinkron). Klip wajah narasumber (c.vo, vr 'n') tidak
    pernah diperlambat supaya bibir tetap sinkron dengan kutipan. Fungsi deklarasi (hoisted) supaya aman dipakai saat boot. */
 function moRate(c) { return c && c.mo && c.mo.id === 'slow' && !(c.vo && c.vr === 'n') ? Math.min(.9, Math.max(.2, +c.mo.sp || .5)) : 1; }
-const MO_ZOOM = 1.3, MO_PULSE = 1.2, MO_SWING = 8, MO_PAN = .10, MO_FLOAT_Y = .03, MO_FLOAT_X = .01;
+const MO_ZSLOW = .10, MO_ZOOM = 1.3, MO_PULSE = 1.2, MO_SWING = 8, MO_PAN = .10, MO_FLOAT_Y = .03, MO_FLOAT_X = .01;
 const MO_SHAKE = .015, MO_SHAKE_HZ = 14, MO_SHAKE_MIN = 6, MO_SHAKE_MAX = 30;
 
 /* Panel Motion di Properti: pilih efek, lihat pratinjau kecil beranimasi, atur durasinya.
    Tanpa efek, Transform tetap dipakai seperti biasa (Motion hanya menumpang di atasnya). */
 function moDurAwal(id) {   // durasi bawaan mengikuti ccut
-  const d = { zoomIn: 3, zoomOut: 3, pulse: .4, shake: .6, float: 4, swing: 1.2 }[id];
+  const d = { zoomIn: 3, zoomOut: 3, zoomSlow: 4, pulse: .4, shake: .6, float: 4, swing: 1.2 }[id];
   return d == null ? 3 : d;
 }
 function moUI(c) {
@@ -3310,6 +3312,7 @@ function motionAt(c, tSeg, len) {
   switch (id) {
     case 'zoomIn': { const k = 1 + (MO_ZOOM - 1) * easeIO; out.sx = out.sy = k; break; }
     case 'zoomOut': { const k = MO_ZOOM - (MO_ZOOM - 1) * easeIO; out.sx = out.sy = k; break; }
+    case 'zoomSlow': { const k = 1 + MO_ZSLOW * lin; out.sx = out.sy = k; break; }   // Ken Burns: linear, tanpa percepatan
     case 'pulse': {   // 0 -> 1,2 (pada 30%) -> 1
       const k = u <= .3 ? 1 + (MO_PULSE - 1) * moEase(u / .3, 'out') : MO_PULSE + (1 - MO_PULSE) * moEase((u - .3) / .7, 'io');
       out.sx = out.sy = k; break; }
@@ -3360,7 +3363,14 @@ const TRICON = {   // little previews: blue = clip before, orange = clip after
 };
 
 const FXOPTS = [['none', 'Tanpa efek'], ['zoom', 'Zoom pelan'], ['grade', 'Warna cerah']];
-function fxOf(c) { if (!c) return 'none'; if (c.fx === 'cine') return 'none'; if (c.fx) return c.fx; if (S.zoom) return 'zoom'; if (S.grade) return 'grade'; return 'none'; }
+/* Menu Efek DIHAPUS (16 Des 2026, permintaan pengguna): tidak ada lagi efek warna/zoom tersembunyi. "Zoom pelan" pindah ke Motion
+   (zoomSlow). fxMig: klip lama ber-efek zoom (c.fx 'zoom' atau S.zoom global) otomatis memakai Motion Zoom pelan bila belum punya motion. */
+function fxOf(c) { return 'none'; }
+function fxMig() {
+  if (!clips.length) return;
+  clips.forEach(c => { const z = c.fx === 'zoom' || (!c.fx && S.zoom); if (z && !c.mo && c.type !== 'image') c.mo = { id: 'zoomSlow' }; if (c.fx) c.fx = null; });
+  if (S.zoom || S.grade) { S.zoom = false; S.grade = false; save(); }
+}
 function fxLabel(c) { const k = fxOf(c); if (k === 'none') return ''; const o = FXOPTS.find(f => f[0] === k); return o ? o[1] : ''; }
 function judulBarLabel() { return S.opOn ? 'Edit judul' : 'Tambah judul'; }
 function fxNow(t) { const sg = segs[segAt(clamp(t, 0, TM - 1e-6))]; return sg && sg.c ? fxOf(sg.c) : 'none'; }
@@ -5556,7 +5566,7 @@ function showCtx(kind, id) {
   selItem = { kind, id }; if (kind !== 'clip' && sel) selectClip(-1);
   if (sheet.classList.contains('on') && !(kind === 'cap' && tool === 'capone') && !(kind === 'lt' && tool === 'ltone')) closeSheet();
   $('ctxbar').innerHTML = B('back', '<path d="M15 6l-6 6 6 6"/>', 'Kembali')
-    + (kind === 'clip' && it.col ? B('coled', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', 'Ubah kolase') + (isMalas() ? '' : B('fx', '<path d="M12 3l2.8 6 6.2.5-4.7 4.1 1.5 6.4L12 16.6 6.2 20l1.5-6.4L3 9.5 9.2 9z"/>', 'Efek')) : kind === 'clip' ? B('swap', '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', 'Ganti') + (it.type === 'video' ? B('slide', '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12M15 6v12M6.5 12h-2M19.5 12h-2"/>', 'Geser') + B('cdur', '<path d="M4 12h16M4 8v8M20 8v8M8 10l-2 2 2 2M16 10l2 2-2 2"/>', 'Durasi') + B('snd', '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>', (clips.find(x => x.id === it.id) || {}).snd ? 'Suara aktif' : 'Suara asli') + B('cext', '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 8v8M13.5 13.5 16 16l2.5-2.5"/>', 'Ekstrak audio') : '') + (isMalas() ? '' : B('ctf', '<rect x="5" y="5" width="14" height="14" rx="1.5" stroke-dasharray="3 2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', 'Posisi')) + (isMalas() ? '' : B('fx', '<path d="M12 3l2.8 6 6.2.5-4.7 4.1 1.5 6.4L12 16.6 6.2 20l1.5-6.4L3 9.5 9.2 9z"/>', 'Efek')) : B('edit', '<path d="M2.5 20L8 5.5L13.5 20M4.8 14h6.4"/><path d="M15 20.5l.6-2.6 5.2-5.2 2 2-5.2 5.2z"/>', 'Ubah'))
+    + (kind === 'clip' && it.col ? B('coled', '<path d="M4 20h4L19 9l-4-4L4 16z"/>', 'Ubah kolase') + '' : kind === 'clip' ? B('swap', '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', 'Ganti') + (it.type === 'video' ? B('slide', '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12M15 6v12M6.5 12h-2M19.5 12h-2"/>', 'Geser') + B('cdur', '<path d="M4 12h16M4 8v8M20 8v8M8 10l-2 2 2 2M16 10l2 2-2 2"/>', 'Durasi') + B('snd', '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>', (clips.find(x => x.id === it.id) || {}).snd ? 'Suara aktif' : 'Suara asli') + B('cext', '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 8v8M13.5 13.5 16 16l2.5-2.5"/>', 'Ekstrak audio') : '') + (isMalas() ? '' : B('ctf', '<rect x="5" y="5" width="14" height="14" rx="1.5" stroke-dasharray="3 2"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/>', 'Posisi')) + '' : B('edit', '<path d="M2.5 20L8 5.5L13.5 20M4.8 14h6.4"/><path d="M15 20.5l.6-2.6 5.2-5.2 2 2-5.2 5.2z"/>', 'Ubah'))
     + ((kind === 'vo' && it.face) || (kind === 'clip' && it.vo && (S.vos || []).some(v => v.id === it.vo && v.face)) ? B('selg', ICON_SELG, 'Selingan') : '')
     + B('del', '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>', 'Hapus', 'del');
   $('tools').hidden = true; $('ctxbar').hidden = false; drawTL();
@@ -5703,7 +5713,6 @@ function renderSheet() {
         + `<div class="grid2">${c.type === 'video' ? `<div class="f">Jumlah potongan<input type="number" data-c="pieces" min="1" max="20" value="${c.pieces}"></div>` : ''}
            <div class="f">Durasi per potongan (detik)<input type="number" data-c="len" min="0.5" max="30" step="0.1" placeholder="ikut ritme" value="${c.len}"></div></div>
           <label class="sw-row"><span>Light leak saat masuk klip ini</span><input type="checkbox" data-c="leak" ${c.leak ? 'checked' : ''}></label>
-          <div class="f">Efek klip ini<select data-c="fx">${FXOPTS.map(([k, n]) => `<option value="${k}" ${fxOf(c) === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
           <div class="row" style="margin-top:14px">
             <button class="btn" data-a="left" ${i === 0 ? 'disabled' : ''}><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>Geser</button>
             <button class="btn" data-a="right" ${i === clips.length - 1 ? 'disabled' : ''}>Geser<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
