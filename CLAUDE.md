@@ -91,6 +91,11 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   (gambar `contain`), kotak centang kiri atas (muncul saat diarahkan), ··· kanan atas (menu lama Ganti nama/Duplikat/Hapus), label rasio kiri bawah,
   durasi kanan bawah, nama + "Dibuat <tanggal>". Klik kartu = buka proyek. **Tidak ada lagi pilihan mode editor.** HP tetap beranda lama.
   Uji: `test/pghome.js`, `test/onemode.js`, `test/rswitch.js` (keduanya kini lewat Proyek baru). `__app.DB`, `__app.showHome` untuk uji.
+- **Beranda HP rancangan A** (16 Des 2026, dipilih pengguna dari `rancangan-beranda-hp.png`: "lebih minimalis dan profesional"): hero biru + slogan, pemilih
+  rasio, kartu Proyek baru, dan tombol Buka proyek DIBUANG. Kini `#home.hm2`: bar logo + "Vortex", label PROYEK BARU + dua kartu **Video tegak** / **Video
+  landscape** (`data-pnew` → `pgNew(r)`, rasio lain = muat ulang lewat `ek-open='newp'`), PROYEK TERBARU + **Lihat semua** (`data-h="all"`), 5 baris `homeRow2`
+  (thumbnail 88×50 hitam `contain`, tanggal · durasi, ···). CSS blok `body .home.hm2` di `</style>` TERAKHIR (di `</style>` pertama kalah oleh aturan lama).
+  Hanya berlaku bila `pgOn()` palsu (HP / jendela < 900 px). Uji: `test/hmhp.js`.
 - Audio:
   - Ekstrak suara dari video, dan halaman Musik berisi librari Corporate dan Religi Islami
     (`MUSLIB`, file di `assets/`). Ditambah **Heroic** (`assets/musik/heroic.mp3`, 56 dtk, ±110 BPM, dari video kiriman pengguna 10 Des 2026; uji `test/heroic.js <id> <nama>`). Juga **Heroic Victory** (`heroicv`, `assets/musik/heroic-victory.mp3`, 1:56) dan **Victory** (`victory`, `assets/musik/victory.mp3`, 2:11), MP3 192 kbps kiriman pengguna.

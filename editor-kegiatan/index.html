@@ -1233,6 +1233,22 @@ body.mob .trg button{font-size:11.5px}
 body.mob .tpg button{font-size:11.5px}
 body.mob .ctrl .tc,body.mob .tc{font-size:13px}
 body.mob .tools button{font-size:11px}
+/* beranda HP rancangan A (16 Des 2026) */
+.home.hm2{padding:calc(env(safe-area-inset-top) + 18px) 18px calc(20px + env(safe-area-inset-bottom))}
+body .home.hm2 .hm-top{display:flex;align-items:center;gap:10px;margin-bottom:26px}body .home.hm2 .hm-top img{width:30px;height:30px}body .home.hm2 .hm-top b{font-size:18px;font-weight:700;color:#fff}
+body .home.hm2 .hm-h{font-size:12px;font-weight:600;color:#8b9099;letter-spacing:1px;text-transform:uppercase;margin:0 0 12px}
+body .home.hm2 .hm-h2{display:flex;justify-content:space-between;align-items:center}body .home.hm2 .hm-h2 button{all:unset;cursor:pointer;color:#2ea6ff;font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+body .home.hm2 .hm-new{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:30px}
+body .home.hm2 .hm-new button{all:unset;cursor:pointer;background:#1a1c21;border:1px solid #262930;border-radius:16px;padding:18px 14px 16px;display:flex;flex-direction:column;gap:12px;color:#fff;-webkit-tap-highlight-color:transparent}
+body .home.hm2 .hm-new button:active{background:#22252b}
+body .home.hm2 .hm-ic{width:40px;height:40px;border-radius:11px;background:#2ea6ff;display:grid;place-items:center}
+body .home.hm2 .hm-ic i{display:block;border:2px solid #fff;border-radius:3px}body .home.hm2 .hm-ic .r9{width:13px;height:21px}body .home.hm2 .hm-ic .r16{width:22px;height:13px}
+body .home.hm2 .hm-new b{display:block;font-size:15px;font-weight:700}body .home.hm2 .hm-new small{display:block;font-size:11.5px;color:#8b9099;font-weight:500;margin-top:3px}
+body .home.hm2 .plist{padding:0}body .home.hm2 .pl{min-height:70px;border-bottom:1px solid #1d1f24}
+body .home.hm2 .pl-thumb img,body .home.hm2 .pl-ph{width:88px;height:50px;border-radius:8px;object-fit:contain;background:#000}
+body .home.hm2 .pl-body b{font-size:14.5px;font-weight:600}body .home.hm2 .pl-date{font-size:12px;color:#8b9099}
+body .home.hm2 .empty{color:#8b9099;font-size:13px;margin:6px 0}
+body .home.hm2 .pl-open{grid-template-columns:88px minmax(0,1fr);gap:12px;padding:10px 0}
 </style>
 </head>
 <body>
@@ -7867,6 +7883,7 @@ function renderProjLib(ps) {
     <div class="plib-sr${libSearchOn ? ' on' : ''}">${hsvg('search')}<input type="search" id="libQ" placeholder="Cari proyek" value="${esc(libQ)}" autocomplete="off"></div>
     <div class="plib-bar"><span><b>${list.length}</b> proyek</span></div>${body}`;
 }
+const homeRow2 = p => `<div class="pl"><button type="button" class="pl-open" data-hp="${esc(p.id)}"><span class="pl-thumb">${p.thumb ? `<img src="${p.thumb}" alt="">` : '<span class="pl-ph"></span>'}</span><span class="pl-body"><b>${esc(p.name)}</b><span class="pl-date">${fmtDateCap(p.updated)}${(d => /\d/.test(d) ? ' · ' + d : '')(projDur(p))}</span></span></button><button type="button" class="pl-more" data-hmenu="${esc(p.id)}" aria-label="Kelola proyek">···</button></div>`;
 const homeRow = p => `<div class="pl"><button type="button" class="pl-open" data-hp="${esc(p.id)}"><span class="pl-thumb">${p.thumb ? `<img src="${p.thumb}" alt="">` : '<span class="pl-ph"></span>'}</span><span class="pl-body"><b>${esc(p.name)}</b><span class="pl-date">${fmtDateCap(p.updated)}</span><span class="pl-stat">${HI_CUT}${fmtBytesCap(projBytes(p))} | ${projDur(p)}</span></span></button><button type="button" class="pl-more" data-hmenu="${esc(p.id)}" aria-label="Kelola proyek">···</button></div>`;
 async function duplicateStoredProject(id) {
   const p = await DB.get('projects', id); if (!p) { toast('Proyek tidak ditemukan'); return; }
@@ -7982,12 +7999,12 @@ async function showHome(view) {
   let pgOk = false; if (!view && pgOn()) { try { h.innerHTML = pgPage(ps); h.className = 'home on pg'; pgOk = true; } catch (e) { (window.__bootErr || []).push('beranda: ' + e.message); console.error(e); } }
   if (pgOk) {}
   else if (view === 'all') { h.className = 'home on plib-v'; h.innerHTML = renderProjLib(ps); }
-  else { h.className = 'home on'; h.innerHTML = `<div class="hero"><img src="assets/vortex-mark.png" alt=""><small>Vortex · Editor Video Kegiatan</small><h1>Kalau bisa dipermudah, kenapa dipersulit? <i>›</i></h1><p>Judul, caption, lower third, dan musik otomatis.</p></div>
-    <div class="rsel"><span>Rasio video baru</span><button data-ratio="916" class="${L169 ? '' : 'on'}"><i class="r9"></i><span>9:16<small>Tegak · Reels, TikTok</small></span></button><button data-ratio="169" class="${L169 ? 'on' : ''}"><i class="r16"></i><span>16:9<small>Landscape · YouTube, layar</small></span></button></div>
-    <div class="cards mc one"><button class="nv" data-h="santai"><span>${hsvg('sliders')}</span><b>Proyek baru</b><small>Masukkan video, musik, judul, caption, dan lower third. Semua alat terbuka.</small></button></div>
-    <div class="wide"><button data-h="all"><span>${hsvg('fold')}</span>Buka proyek</button></div>
-    <h4>Proyek terbaru${ps.length > 4 ? '<button data-h="all">Lihat semua</button>' : ''}</h4>`
-    + (ps.length ? `<div class="plist">${ps.slice(0, 4).map(homeRow).join('')}</div>` : '<p class="empty">Belum ada proyek. Klik Proyek baru untuk mulai.</p>'); }
+  else {   // beranda HP rancangan A (16 Des 2026, disetujui pengguna): bar logo, dua kartu Proyek baru per rasio, daftar proyek terbaru
+    h.className = 'home on hm2'; h.innerHTML = `<div class="hm-top"><img src="assets/vortex-mark.png" alt=""><b>Vortex</b></div>
+    <h5 class="hm-h">Proyek baru</h5>
+    <div class="hm-new"><button type="button" data-pnew="916"><span class="hm-ic"><i class="r9"></i></span><span><b>Video tegak</b><small>9:16 · Reels, TikTok</small></span></button><button type="button" data-pnew="169"><span class="hm-ic"><i class="r16"></i></span><span><b>Video landscape</b><small>16:9 · YouTube</small></span></button></div>
+    <div class="hm-h hm-h2"><span>Proyek terbaru</span>${ps.length ? '<button type="button" data-h="all">Lihat semua</button>' : ''}</div>`
+    + (ps.length ? `<div class="plist">${ps.slice(0, 5).map(homeRow2).join('')}</div>` : '<p class="empty">Belum ada proyek. Pilih Video tegak atau Video landscape untuk mulai.</p>'); }
   closeHomeSheet(); h.classList.add('on'); h.scrollTop = 0;
 }
 function leaveHome() { $('home').classList.remove('on'); try { history.pushState({ ed: 1 }, ''); } catch (e) {} }
@@ -8048,6 +8065,7 @@ $('home').addEventListener('click', async e => {
     return;
   }
   const p = e.target.closest('[data-hp]'); if (p) { if (libPick) return; leaveHome(); if (!curProj || curProj.id !== p.dataset.hp) openProject(p.dataset.hp); return; }
+  const pn = e.target.closest('[data-pnew]'); if (pn) { pgNew(pn.dataset.pnew); return; }   // beranda HP: kartu rasio = langsung proyek baru
   const rb = e.target.closest('[data-ratio]'); if (rb) { if (rb.dataset.ratio !== RATIO) { S.ratio = rb.dataset.ratio; save(); location.reload(); } return; }   // rasio proyek baru: kanvas dibuat ulang
   const b = e.target.closest('[data-h]'); if (!b) return;
   if (b.dataset.h === 'malas' || b.dataset.h === 'santai' || b.dataset.h === 'manual') { enterMode(b.dataset.h); freshProject(); leaveHome(); }   // editor terbuka kosong; video ditambah sendiri lewat tombol +
