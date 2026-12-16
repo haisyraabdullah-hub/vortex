@@ -5017,7 +5017,7 @@ function lbLabel() {   // tab kiri bernama menu yang sedang terbuka di panel (Me
   const pb = sd.querySelector('[data-sdt="p"]'); pb.innerHTML = 'Properti' + (selItem && lbTab !== 'p' ? '<i></i>' : '');
 }
 function lbApply() {
-  const on = dskOn && !L169 && !MOBILE;
+  const on = dskOn && !L169 && TABLET;   // tata letak B hanya tablet (16 Des 2026, pengguna: PC harus tata letak PC 3 kolom)
   const was = document.body.classList.contains('lb');
   document.body.classList.toggle('lb', on);
   if (on) { const sd = lbSide(); if ($('bin').parentNode !== sd) sd.append($('railL'), $('bin'), $('insp')); lbSet(lbTab); lbCol(); }

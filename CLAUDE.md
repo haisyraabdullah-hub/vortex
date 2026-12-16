@@ -238,6 +238,8 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   `#railL` sebagai zona `bin`. Terukur 1280×800: pratinjau 254×452 → 384×682 (rev. 15 Des sore, "lebih lebar": bingkai dirapatkan, `#mon` tinggi 100%−80 px, kontrol 44 px, `lbCol` (h−80)·9/16+30); 1920×1080 → 541×962. Uji: `test/lb.js [WxH]`, `test/lb3.js`, `test/lb4.js`,
   `test/lbtab.js` (tablet sentuh); **kontrol putar di bawah pratinjau B tanpa kode waktu** (15 Des 2026, contoh pengguna: hanya tombol putar di tengah + layar penuh di kanan; `.ctrl .tc` disembunyikan khusus `body.lb`); `test/tlock.js` kini menggulir timeline ke item sebelum menyeret (timeline lebih sempit). `test/pvfit.js` 9:16 kini
   melaporkan sela kiri/kanan negatif (panel tidak lagi di samping pratinjau) — yang penting `dalam:true` & `jarakKontrol` ≥ 16.
+- **Tata letak B kini HANYA TABLET** (16 Des 2026, pengguna: exe "tampilan versi tablet bukan versi PC"): `lbApply` = `dskOn && !L169 && TABLET`. PC/laptop
+  (juga proyek 9:16) kembali 3 kolom: Media kiri, pratinjau tengah, Properti kanan. Uji: `test/pc916.js` (lb false), `test/lbtab.js` (tablet tetap lb).
 - **Bar atas desktop dirampingkan** (15 Des 2026, pengguna: "tulisan Export masih besar, memakan ruang atas"): `body.dsk .top` padding 4 px, logo 24 px, nama
   proyek 14 px, `#expBtn` 30 px / 13,5 px → bar 52 → 38 px; padding `6px 14px 2px` + logo `margin-left:0` supaya logo lurus tepi kiri panel Media dan Export lurus tepi kanan panel Properti (14 px), Export di tengah ruang 0–42 px (uji `test/expos.js`); pratinjau 9:16 di 1280×800 kini 452 px tinggi.
 - **Pratinjau media sebelum masuk timeline** (14 Des 2026, permintaan pengguna dari tablet, seperti CapCut): klik/ketuk kartu di panel Media (`.bit`, bukan
