@@ -424,7 +424,13 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   audio apa adanya, API ≥ 29), event progress `phase:'hdr'` ("Menyesuaikan warna video HDR i dari n"), hasil `{hdr:'sdr'}` / `{hdrErr}` (gagal = file asli).
   Dependensi ditambah lewat `sed` di `apk.yml` (`media3-transformer/effect/common`, `annotation-experimental`); kelas plugin `@OptIn(UnstableApi)`.
   **Impor panel Media di APK kini lewat `nativePick`** (`binImport` → `importAll` → `binAdd`), dulu `<input>` WebView (tidak lewat konversi).
-  Video yang SUDAH diimpor sebelum versi ini tetap HDR — harus diimpor ulang. Laptop tidak diubah (Chrome desktop sudah benar).
+  Video yang SUDAH diimpor sebelum versi ini tetap HDR — harus diimpor ulang.
+  **Laptop juga kena** (pengguna: "hasil render di laptop cerah banget"; Chrome headless Linux benar, Electron Windows tidak): `mp4Demux` kini mengembalikan
+  `hdr` ('hlg' dari `colr` nclx/nclc transfer 18, 'pq' = 16, 'dv' = dvcC/dvvC); `fixVids` di aplikasi laptop mengubah file HDR lewat `toH264(src, prog, {hdr:true})`
+  WALAU `vidOk` bisa membacanya. ffmpeg: `scale=in_color_matrix=bt2020:out_color_matrix=bt709,eq=saturation=1.15` + tag bt709 — HLG dibaca apa adanya sebagai
+  SDR (HLG dirancang kompatibel), dari 4 pilihan (clip 203 nit / hable / mobius / ini) ini paling alami (kuning tetap kuning, langit-langit berdetail) dan
+  tanpa zscale (belum pasti ada di ffmpeg-static Windows). Uji: `test/hdrdet.js`, `test/hdrlaptop.js` (tiruan vortexNative), file uji `test/iphone_hlg.mp4`
+  TIDAK disimpan di repo (milik pengguna). Tablet (Media3) tetap tone mapping OpenGL.
 - **Video HEVC iPhone** (11 Des 2026, kolase foto+video diam, hanya suara): Chromium tanpa dekoder HEVC perangkat keras membaca suaranya saja.
   `vidOk(f)` (codec hvc1/hev1 + `VideoDecoder.isConfigSupported` + cek `<video>.videoWidth`) dan `fixVids(list)` dipanggil di semua jalur impor
   (`#inClips`, drop, `#inBin`, `#inSwap` Ganti, `#inCol` Kolase). Di **aplikasi laptop** `window.vortexNative.toH264(path, onProg)` (preload

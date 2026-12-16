@@ -3,10 +3,10 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 let seq = 0;
 contextBridge.exposeInMainWorld('vortexNative', {
   pathOf: f => { try { return webUtils.getPathForFile(f) || ''; } catch (e) { return ''; } },
-  toH264: (src, onProg) => {   // → URL app://vortex/__tmp/<nama>.mp4 hasil ubahan
+  toH264: (src, onProg, opt) => {   // → URL app://vortex/__tmp/<nama>.mp4 hasil ubahan; opt.hdr = video HDR → SDR
     const id = ++seq, h = (e, m) => { if (m.id === id && onProg) onProg(m.q); };
     ipcRenderer.on('h264prog', h);
-    return ipcRenderer.invoke('toH264', src, id).finally(() => ipcRenderer.removeListener('h264prog', h));
+    return ipcRenderer.invoke('toH264', src, id, opt || {}).finally(() => ipcRenderer.removeListener('h264prog', h));
   },
   // Tombol X jendela = kembali ke Dashboard, bukan menutup aplikasi (lihat main.js)
   onKembaliBeranda: cb => { ipcRenderer.on('kembali-beranda', () => { try { cb(); } catch (e) {} }); },

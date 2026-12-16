@@ -21,12 +21,15 @@ const TMP = path.join(app.getPath('temp'), 'vortex-h264');
 function ffmpegPath() {
   try { return require('ffmpeg-static').replace('app.asar', 'app.asar.unpacked'); } catch (e) { return null; }
 }
-ipcMain.handle('toH264', (ev, src, id) => new Promise((resolve, reject) => {
+ipcMain.handle('toH264', (ev, src, id, opt) => new Promise((resolve, reject) => {
   const ff = ffmpegPath(); if (!ff || !fs.existsSync(ff)) return reject(new Error('ffmpeg tidak tersedia'));
   if (!src || !fs.existsSync(src)) return reject(new Error('file tidak ditemukan'));
   fs.mkdirSync(TMP, { recursive: true });
   const name = Date.now() + '-' + path.basename(src).replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_') + '.mp4', out = path.join(TMP, name), part = out + '.part.mp4';
-  const p = spawn(ff, ['-y', '-hide_banner', '-i', src, '-map', '0:v:0', '-map', '0:a:0?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
+  // HDR iPhone (HLG BT.2020) → SDR BT.709: HLG memang dirancang tampil wajar sebagai video biasa; matriks warna diganti + saturasi 1,15 (16 Des 2026)
+  const hdr = opt && opt.hdr ? ['-vf', 'scale=in_color_matrix=bt2020:out_color_matrix=bt709:in_range=tv:out_range=tv,eq=saturation=1.15,format=yuv420p',
+    '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709'] : [];
+  const p = spawn(ff, ['-y', '-hide_banner', '-i', src, '-map', '0:v:0', '-map', '0:a:0?', ...hdr, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
     '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', part], { windowsHide: true });
   let dur = 0, err = '';
   p.stderr.on('data', d => { const s = d.toString(); err = (err + s).slice(-2000);

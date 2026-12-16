@@ -4788,10 +4788,14 @@ async function fixVids(list, st) {   // daftar file → daftar file yang gambarn
   if (st && !MOBILE && L.length) binStat(nv ? 'Memeriksa video 1 dari ' + nv : 'Mengimpor ' + L.length + ' file', 0);
   try { for (const f of L) {
     if (st && !MOBILE && /^video\//.test(f.type)) { k++; binStat('Memeriksa video ' + k + ' dari ' + nv, (k - 1) / nv / 2); binB0 = .5; }
-    if (await vidOk(f)) { out.push(f); continue; }
+    /* aplikasi laptop (16 Des 2026, laporan pengguna "hasil render di laptop cerah banget"): video HDR iPhone (HLG) ikut diubah ffmpeg ke SDR
+       (HLG dibaca sebagai video biasa BT.709 + saturasi 1,15 — tampilan paling alami dari uji), walau gambarnya bisa dibaca */
+    let hdr = ''; if (VN && VN.toH264 && /^video\//.test(f.type)) { try { hdr = (await mp4Demux(f)).hdr || ''; } catch (e) {} }
+    if (!hdr && await vidOk(f)) { out.push(f); continue; }
     if (VN && VN.toH264 && VN.pathOf && VN.pathOf(f)) {
-      try { toast('Menyiapkan ' + f.name + ' (format HEVC iPhone) · 0%');
-        const url = await VN.toH264(VN.pathOf(f), q => toast('Menyiapkan ' + f.name + ' (format HEVC iPhone) · ' + Math.round(q * 100) + '%'));
+      const lbl = hdr ? 'Menyesuaikan warna video HDR ' : 'Menyiapkan ', lbl2 = hdr ? '' : ' (format HEVC iPhone)';
+      try { toast(lbl + f.name + lbl2 + ' · 0%'); if (st) binStat(lbl + f.name, (k - 1) / Math.max(1, nv) / 2);
+        const url = await VN.toH264(VN.pathOf(f), q => { toast(lbl + f.name + lbl2 + ' · ' + Math.round(q * 100) + '%'); if (st) binStat(lbl + f.name, (k - 1 + q) / Math.max(1, nv) / 2); }, { hdr: !!hdr });
         const b = await (await fetch(url)).blob(), nf = new File([b], f.name.replace(/\.[^.]+$/, '') + '.mp4', { type: 'video/mp4', lastModified: f.lastModified || Date.now() });
         out.push(nf); toast(f.name + ' siap dipakai'); continue;
       } catch (e) { dlog('ubah HEVC gagal · ' + ((e && e.message) || e)); toast('Video ' + f.name + ' gagal diubah: ' + ((e && e.message) || e)); out.push(f); continue; }
@@ -6470,6 +6474,10 @@ async function mp4Demux(file) {
     const ent = kids(dv, stsd.a + 8, stsd.b)[0], fourcc = ent.ty, cw = dv.getUint16(ent.a + 24), ch = dv.getUint16(ent.a + 26);
     const cfgBox = kids(dv, ent.a + 78, ent.b).find(x => x.ty === 'avcC' || x.ty === 'hvcC'); if (!cfgBox) throw new Error('codec ' + fourcc + ' tidak didukung');
     const desc = new Uint8Array(dv.buffer, dv.byteOffset + cfgBox.a, cfgBox.b - cfgBox.a).slice();
+    // HDR (16 Des 2026): colr nclx transfer 18 = HLG, 16 = PQ; dvcC/dvvC = Dolby Vision (iPhone)
+    const ek = kids(dv, ent.a + 78, ent.b), colr = ek.find(x => x.ty === 'colr'); let trc = 0;
+    if (colr && colr.b - colr.a >= 10 && String.fromCharCode(dv.getUint8(colr.a), dv.getUint8(colr.a + 1), dv.getUint8(colr.a + 2), dv.getUint8(colr.a + 3)).startsWith('ncl')) trc = dv.getUint16(colr.a + 6);
+    const hdr = trc === 18 ? 'hlg' : trc === 16 ? 'pq' : ek.some(x => x.ty === 'dvcC' || x.ty === 'dvvC') ? 'dv' : '';
     let codec;
     if (cfgBox.ty === 'avcC') codec = 'avc1.' + [desc[1], desc[2], desc[3]].map(x => x.toString(16).padStart(2, '0')).join('');
     else {   // hvcC → hvc1.<space><profile>.<compat reversed>.<tier><level>.<constraints>
@@ -6499,7 +6507,7 @@ async function mp4Demux(file) {
     if (ctts) { const v = dv.getUint8(ctts.a), n = dv.getUint32(ctts.a + 4); k = 0; for (let e = 0; e < n; e++) { const cnt = dv.getUint32(ctts.a + 8 + e * 8), o = v === 1 ? dv.getInt32(ctts.a + 12 + e * 8) : dv.getUint32(ctts.a + 12 + e * 8); for (let j = 0; j < cnt && k < N; j++, k++) S[k].cts = S[k].dts + o; } }
     if (stss) { const n = dv.getUint32(stss.a + 4); for (let e = 0; e < n; e++) { const i = dv.getUint32(stss.a + 8 + e * 4) - 1; if (S[i]) S[i].key = true; } }
     for (const x of S) x.t = (x.cts - shift) / ts;
-    return { codec, desc, cw, ch, rot, ts, samples: S };
+    return { codec, desc, cw, ch, rot, ts, samples: S, hdr };
   }
   throw new Error('tidak ada trek video');
 }
