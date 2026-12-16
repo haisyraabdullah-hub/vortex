@@ -357,8 +357,8 @@ body.dsk #srcPv.on{display:flex;flex-direction:column;position:absolute;top:5px;
 .bit .ad{position:absolute;left:5px;top:5px;font-size:10.5px;font-weight:700;font-style:normal;background:rgba(0,0,0,.65);padding:1px 6px;border-radius:4px}
 .bit .pl,.bit .rm{position:absolute;width:26px;height:26px;border-radius:50%;display:none;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .bit .pl{right:5px;top:5px;background:var(--cy)}.bit .pl svg{width:16px;height:16px;stroke:#04141a;stroke-width:2.6}
-.bit .rm{left:5px;bottom:5px;background:rgba(20,22,26,.9)}.bit .rm svg{width:13px;height:13px;stroke-width:2.4}
-.bit:hover .pl,.bit:hover .rm{display:grid}
+.bit .rm{left:5px;bottom:5px;background:rgba(20,22,26,.85);display:grid;width:24px;height:24px}.bit .rm svg{width:13px;height:13px;stroke-width:2.2}.bit .rm:hover{background:#d8443a}
+.bit:hover .pl,.bit:hover .rm,body.tab .bit .pl{display:grid}
 .bin-e{grid-column:1/-1;border:2px dashed var(--line);border-radius:12px;padding:34px 16px;text-align:center;color:var(--mute);font-size:13px;cursor:pointer;line-height:1.5}
 .bin-e b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
 .bin-e:hover{border-color:var(--cy)}
@@ -4914,6 +4914,16 @@ async function binPump() {
   binTB = false;
   if (binTN) { binStat('Selesai · ' + binTN + ' footage siap', 1); binTN = binTD = 0; binB0 = 0; setTimeout(() => { if (!binTB && !binTN) binStat(null); }, 1500); }
 }
+/* Hapus footage dari Media (16 Des 2026, permintaan pengguna): tombol tong sampah SELALU tampil di tiap kartu (dulu hanya saat diarahkan mouse & hanya
+   bila belum dipakai). Footage yang dipakai di timeline otomatis masuk Media lagi (binRender), jadi menghapusnya = juga menghapus potongannya (konfirmasi, bisa Ctrl+Z). */
+function binRemove(m) {
+  const gone = () => { const i = MEDIA.indexOf(m); if (i >= 0) MEDIA.splice(i, 1); if (window.__srcPv && __srcPv.m === m) __srcPv.close(); binRender(true); };
+  const n = binUsed(m);
+  if (!n) { gone(); toast('Footage dihapus dari Media'); return; }
+  openModal(`<h3>Hapus footage?</h3><p style="color:var(--mute);font-size:13.5px;line-height:1.5;margin:6px 0 14px">"${esc(m.name)}" dipakai di ${n} klip di timeline. Klip itu ikut dihapus dari timeline (bisa dikembalikan dengan Urungkan / Ctrl+Z).</p><div class="row" style="gap:8px;justify-content:flex-end"><button class="btn" id="bRmNo">Batal</button><button class="btn red" id="bRmYes">Hapus</button></div>`);
+  $('bRmNo').onclick = closeModal;
+  $('bRmYes').onclick = () => { closeModal(); clips = clips.filter(c => !(c.file && binKey(c.file) === m.key)); if (sel && !clips.includes(sel)) sel = null; hideCtx(); players.forEach(p => p.seg = -1); buildTimeline(); draw(); commit(); autosave(); gone(); toast('Footage & ' + n + ' klip dihapus · Ctrl+Z untuk urungkan'); };
+}
 function binSync() { clearTimeout(binT); binT = setTimeout(() => binRender(), 250); }
 function binRender(force) {
   const box = $('binG'); if (!box || MOBILE) return;
@@ -4921,7 +4931,7 @@ function binRender(force) {
   const sig = MEDIA.map(m => m.key + (m.thumb ? 1 : m.tfail ? 2 : 0) + ':' + binUsed(m)).join(',');
   if (!force && sig === binSig) return; binSig = sig;
   $('binN').textContent = MEDIA.length ? MEDIA.length + ' footage' : '';
-  box.innerHTML = MEDIA.length ? MEDIA.map((m, i) => { const u = binUsed(m); return `<div class="bit" draggable="true" data-bi="${i}" title="${esc(m.name)} · seret ke timeline atau klik +"><div class="im${m.thumb || m.tfail ? '' : ' wait'}" style="${m.thumb ? `background-image:url(${m.thumb})` : ''}">${u ? '<i class="ad">Dipakai</i>' : ''}${m.type === 'video' && m.dur ? `<i class="du">${fmt(m.dur)}</i>` : m.type === 'image' ? '<i class="du">Foto</i>' : ''}<button class="pl" data-ba="add" aria-label="Tambahkan ke timeline" title="Tambahkan di playhead"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>${u ? '' : '<button class="rm" data-ba="rm" aria-label="Hapus dari Media" title="Hapus dari Media"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'}</div><span>${esc(m.name)}</span></div>`; }).join('')
+  box.innerHTML = MEDIA.length ? MEDIA.map((m, i) => { const u = binUsed(m); return `<div class="bit" draggable="true" data-bi="${i}" title="${esc(m.name)} · seret ke timeline atau klik +"><div class="im${m.thumb || m.tfail ? '' : ' wait'}" style="${m.thumb ? `background-image:url(${m.thumb})` : ''}">${u ? '<i class="ad">Dipakai</i>' : ''}${m.type === 'video' && m.dur ? `<i class="du">${fmt(m.dur)}</i>` : m.type === 'image' ? '<i class="du">Foto</i>' : ''}<button class="pl" data-ba="add" aria-label="Tambahkan ke timeline" title="Tambahkan di playhead"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="rm" data-ba="rm" aria-label="Hapus dari Media" title="Hapus dari Media"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div><span>${esc(m.name)}</span></div>`; }).join('')
     : '<div class="bin-e" data-ba="imp"><b>Impor footage</b>Klik di sini atau seret video / foto dari folder ke panel ini.<br>Setelah itu seret ke timeline atau klik tombol +.</div>';
 }
 var dskOn = false;
@@ -5465,7 +5475,7 @@ if (!MOBILE) {
         T = nt; lastT = T; syncScroll(); draw(); uiTime(); };
       go(); add.iv = setInterval(go, 300); };
     addFiles([m.file], follow); follow(); };
-  g.onclick = e => { const a = e.target.closest('[data-ba]'); if (!a) return; if (a.dataset.ba === 'imp') { $('binImp').click(); return; } const m = MEDIA[+a.closest('.bit').dataset.bi]; if (!m) return; if (a.dataset.ba === 'add') add(m); else { MEDIA.splice(MEDIA.indexOf(m), 1); binRender(true); } };
+  g.onclick = e => { const a = e.target.closest('[data-ba]'); if (!a) return; if (a.dataset.ba === 'imp') { $('binImp').click(); return; } const m = MEDIA[+a.closest('.bit').dataset.bi]; if (!m) return; if (a.dataset.ba === 'add') add(m); else binRemove(m); };
   g.ondblclick = e => { const it = e.target.closest('.bit'); if (it && !e.target.closest('[data-ba]')) { $('srcPv') && $('srcPv').classList.contains('on') && $('srcPv').querySelector('[data-sp="x"]')?.click(); add(MEDIA[+it.dataset.bi]); } };
   /* Pratinjau media seperti CapCut: klik kartu Media = video/foto tampil di layar pratinjau dan bisa diputar sebelum masuk timeline.
      Ditutup lewat X, Esc, Tambahkan, klik timeline, atau tombol Putar utama. */
