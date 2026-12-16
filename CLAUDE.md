@@ -291,6 +291,10 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   tombol Efek di bar klip & pilihan "Efek klip ini" dibuang, `fxOf()` selalu `'none'` (tidak ada lagi Warna cerah/zoom tersembunyi). Motion item baru
   `zoomSlow` "Zoom pelan" = 100% → 110% LINEAR sepanjang klip (`MO_ZSLOW`). `fxMig()` (awal `buildTimeline`): klip lama `c.fx === 'zoom'` atau `S.zoom`
   → `c.mo = {id:'zoomSlow'}` bila belum ada motion (bukan foto), `c.fx = null`, `S.zoom/S.grade = false`. Uji: `test/zoompelan.js`.
+- **Warna klip: Kecerahan / Kontras / Saturasi** (16 Des 2026, permintaan pengguna "atur brightness, video tidak sesuai aslinya"): kartu **Warna** di bawah
+  Transform (Properti tab Ubah desktop/tablet, panel `ctf` HP) — `adjUI`, slider + angka −60..60 / −60..60 / −100..100, tombol atur ulang, **Terapkan ke semua
+  klip** (`data-adjall`, kolase dilewati). Disimpan `c.adj = {b, k, s}` (null = asli; `CK`, serializer, `addClip` preset, klip hilang). `adjOf(c)` → filter kanvas
+  `brightness/contrast/saturate` di `drawSource` (dipanggil lewat `paintSeg`, jadi pratinjau DAN export). Uji: `test/adj.js`, `test/adjexp.js` (−50 → frame 203 → 92).
 - **Slow motion di menu Motion** (14 Des 2026, permintaan pengguna "tambahkan satu item lagi di bagian motion, itu slow motion"): item ke-11 `slow` di
   `MOTION`, disimpan `c.mo = { id: 'slow', sp }` (kecepatan 0,2–0,9, bawaan 0,5; slider **Kecepatan** `[data-mosp]` menggantikan slider Durasi). Bukan
   transformasi gambar: `moRate(c)` (fungsi deklarasi, aman saat boot) dipakai di `srcTime` (inp + (t − start) × sp), `drive` (`v.playbackRate`), export
