@@ -3222,19 +3222,36 @@ function drawSource(src, sw, sh, z, tc, fx, tf, mo) {
 const ADJ = [['b', 'Kecerahan', -60, 60], ['k', 'Kontras', -60, 60], ['s', 'Saturasi', -100, 100]];
 function adjOf(c) { const a = c && c.adj; if (!a || (!a.b && !a.k && !a.s)) return null;
   return { f: `brightness(${(1 + (a.b || 0) / 100).toFixed(3)}) contrast(${(1 + (a.k || 0) / 100).toFixed(3)}) saturate(${(1 + (a.s || 0) / 100).toFixed(3)})` }; }
-function adjUI(c) { const a = c.adj || {};
-  return `<div class="tfx adjx" data-adjc="${c.id}"><div class="tfh"><b>Warna</b><button data-adjr="1" title="Kembalikan ke asli" aria-label="Kembalikan ke asli"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></button></div>`
+/* Warna grup kutipan (16 Des 2026, permintaan pengguna): di panel Selingan kutipan ada kartu Warna untuk video NARASUMBER dan untuk FOOTAGE SELINGAN.
+   Disimpan di kutipan v.adjN / v.adjS dan dipaksakan ke klip grupnya di faceSync() (klip grup dibangun ulang saat selingan disusun ulang/diganti). */
+const adjFilt = a => (a && (a.b || a.k || a.s)) ? a : null;
+function adjTgt(el) {   // wadah kartu → { val, set(a), list }
+  const ce = el.closest('[data-adjc]'), ge = el.closest('[data-adjg]');
+  if (ce) { const c = clips.find(x => x.id === +ce.dataset.adjc); if (!c) return null;
+    const gv = c.vo && (S.vos || []).find(x => x.id === c.vo && x.face); if (gv) return adjTgt({ closest: q => q === '[data-adjg]' ? { dataset: { adjg: gv.id + '|' + (c.vr === 'n' ? 'n' : 's') } } : null });   // klip grup kutipan: warna berlaku untuk seluruh perannya
+    return { c, val: c.adj, set: a => { c.adj = adjFilt(a); }, list: [c] }; }
+  if (ge) { const [vid, role] = ge.dataset.adjg.split('|'), v = (S.vos || []).find(x => String(x.id) === vid); if (!v) return null; const key = role === 'n' ? 'adjN' : 'adjS';
+    const list = clips.filter(c => c.vo === v.id && c.vr === role);
+    return { g: true, val: v[key], set: a => { v[key] = adjFilt(a) ? Object.assign({}, a) : null; list.forEach(c => c.adj = v[key] ? Object.assign({}, v[key]) : null); save(); }, list }; }
+  return null;
+}
+function adjCard(attr, a, title, all) { a = a || {};
+  return `<div class="tfx adjx" ${attr}><div class="tfh"><b>${title}</b><button data-adjr="1" title="Kembalikan ke asli" aria-label="Kembalikan ke asli"><svg class="ic" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg></button></div>`
     + ADJ.map(([k, n, mn, mx]) => { const v = a[k] || 0; return `<div class="tfscale"><span class="tlb">${n}</span><div class="tfsrow"><input class="tfrange" type="range" min="${mn}" max="${mx}" step="1" value="${v}" data-adj="${k}" style="--p:${(v - mn) / (mx - mn) * 100}%"><span class="tfbadge"><input class="tfnum" type="number" min="${mn}" max="${mx}" step="1" value="${v}" data-adj="${k}"><em></em></span></div></div>`; }).join('')
-    + `<button class="btn adjall" data-adjall="1" type="button">Terapkan ke semua klip</button></div>`; }
-function adjSet(c, k, v, fin) { const a = Object.assign({ b: 0, k: 0, s: 0 }, c.adj || {}); const d = ADJ.find(x => x[0] === k); a[k] = clamp(Math.round(+v || 0), d[2], d[3]);
-  c.adj = (a.b || a.k || a.s) ? a : null; if (playing) pause(true); const sg = segs.find(z => z.c === c); if (sg && !(T >= sg.start && T < sg.end)) T = sg.start + .05;
+    + (all ? `<button class="btn adjall" data-adjall="1" type="button">Terapkan ke semua klip</button>` : '') + `</div>`; }
+function adjUI(c) { return adjCard(`data-adjc="${c.id}"`, c.adj, 'Warna', true); }
+function adjUIg(v, role) { return adjCard(`data-adjg="${v.id}|${role}"`, role === 'n' ? v.adjN : v.adjS, role === 'n' ? 'Warna video narasumber' : 'Warna footage selingan', false); }
+function adjSet(el, k, v, fin) { const t = adjTgt(el); if (!t) return; const a = Object.assign({ b: 0, k: 0, s: 0 }, t.val || {}); const d = ADJ.find(x => x[0] === k); a[k] = clamp(Math.round(+v || 0), d[2], d[3]);
+  t.set(a); if (playing) pause(true); const c0 = t.list[0], sg = c0 && segs.find(z => z.c === c0); if (sg && !t.list.some(c => segs.some(z => z.c === c && T >= z.start && T < z.end))) T = sg.start + .05;
   draw(); if (fin) { commit(); autosave(); } }
-function adjSync(c) { document.querySelectorAll(`.adjx[data-adjc="${c.id}"] [data-adj]`).forEach(i => { if (document.activeElement === i && i.type === 'number') return; const d = ADJ.find(x => x[0] === i.dataset.adj), v = (c.adj && c.adj[i.dataset.adj]) || 0; i.value = v; if (i.type === 'range') i.style.setProperty('--p', (v - d[2]) / (d[3] - d[2]) * 100 + '%'); }); }
-document.addEventListener('input', e => { const i = e.target.closest('[data-adj]'); if (!i) return; const c = clips.find(x => x.id === +i.closest('[data-adjc]').dataset.adjc); if (!c) return; adjSet(c, i.dataset.adj, i.value); adjSync(c); });
+function adjSync(box) { const t = adjTgt(box); box.querySelectorAll('[data-adj]').forEach(i => { if (document.activeElement === i && i.type === 'number') return; const d = ADJ.find(x => x[0] === i.dataset.adj), v = (t && t.val && t.val[i.dataset.adj]) || 0; i.value = v; if (i.type === 'range') i.style.setProperty('--p', (v - d[2]) / (d[3] - d[2]) * 100 + '%'); }); }
+document.addEventListener('input', e => { const i = e.target.closest('[data-adj]'); if (!i) return; adjSet(i, i.dataset.adj, i.value); adjSync(i.closest('.adjx')); });
 document.addEventListener('change', e => { const i = e.target.closest('[data-adj]'); if (!i) return; commit(); autosave(); });
-document.addEventListener('click', e => { const r = e.target.closest('[data-adjr],[data-adjall]'); if (!r) return; const c = clips.find(x => x.id === +r.closest('[data-adjc]').dataset.adjc); if (!c) return;
-  if (r.dataset.adjr) { c.adj = null; adjSync(c); draw(); commit(); autosave(); toast('Warna klip dikembalikan ke asli'); return; }
-  const n = clips.filter(x => x.type === 'video' || x.type === 'image').length; clips.forEach(x => { if (x !== c && !x.col) x.adj = c.adj ? Object.assign({}, c.adj) : null; }); draw(); commit(); autosave(); toast('Warna diterapkan ke ' + n + ' klip'); });
+document.addEventListener('click', e => { const r = e.target.closest('[data-adjr],[data-adjall]'); if (!r || !r.closest('.adjx')) return; const box = r.closest('.adjx'), t = adjTgt(box); if (!t) return;
+  if (r.dataset.adjr) { t.set(null); adjSync(box); draw(); commit(); autosave(); toast('Warna dikembalikan ke asli'); return; }
+  const c = t.c, n = clips.filter(x => !x.col).length; clips.forEach(x => { if (x !== c && !x.col) x.adj = c.adj ? Object.assign({}, c.adj) : null; });
+  (S.vos || []).forEach(v => { if (v.face) { v.adjN = c.adj ? Object.assign({}, c.adj) : null; v.adjS = v.adjN ? Object.assign({}, v.adjN) : null; } }); save();
+  draw(); commit(); autosave(); toast('Warna diterapkan ke ' + n + ' klip'); });
 function tfVals(t) {   // c.tf lama {s,x,y} atau baru {sx,sy,x,y,r}
   t = t || {}; const s0 = +t.s > 0 ? +t.s : 1;
   return { sx: +t.sx > 0 ? +t.sx : s0, sy: +t.sy > 0 ? +t.sy : s0, x: +t.x || 0, y: +t.y || 0, r: +t.r || 0 };
@@ -5734,7 +5751,7 @@ function renderSheet() {
         <button class="btn pri txadd" data-a="selAdd" style="width:100%;margin:6px 0 8px">${adaS ? 'Ubah footage selingan' : '+ Tambah footage selingan'}</button>
         <div class="row" style="margin-bottom:12px"><button class="btn" data-a="selRe">Susun ulang otomatis</button><button class="btn" data-a="selClr">Hapus selingan</button></div>
         <div class="sell" data-seldrop="1">${gs.map(x => `<div class="${x.c.vr === 'n' ? 'n' : 's'}${Math.abs(x.start - selgT) < .05 ? ' sorot' : ''}" data-a="selGo" data-v="${x.start}" data-seg="${x.c.vr}" ${x.c.vr === 's' ? `data-slot="${x.start}"` : ''}><span style="${x.c.thumb ? `background-image:url(${x.c.thumb})` : ''}"></span><b>${x.c.vr === 'n' ? 'Narasumber' : esc(x.c.name)}</b><i>${(x.start - v.t).toFixed(1).replace('.', ',')}–${(x.end - v.t).toFixed(1).replace('.', ',')} dtk</i>${x.c.vr === 's' ? `<button class="sb" data-a="selSlotGanti" data-slot="${x.start}" title="Ganti footage potongan ini saja"><svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg></button><button class="sb" data-a="selSlotWajah" data-slot="${x.start}" title="Tampilkan wajah narasumber di potongan ini"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/></svg></button>` : `<button class="sb" data-a="selSlotSeling" data-slot="${x.start}" title="Jadikan potongan ini footage selingan"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M9 6v12M15 6v12"/></svg></button>`}</div>`).join('')}</div>
-        <p class="hint">${voPauses(v).length} jeda bicara terdeteksi.${adaS ? ' Seret footage dari panel Media ke kotak selingan untuk menukarnya, atau pakai tombol ⇄ pada satu potongan.' : ''}</p>`;
+        <p class="hint">${voPauses(v).length} jeda bicara terdeteksi.${adaS ? ' Seret footage dari panel Media ke kotak selingan untuk menukarnya, atau pakai tombol ⇄ pada satu potongan.' : ''}</p>` + adjUIg(v, 'n') + (adaS ? adjUIg(v, 's') : '');
   } else if (tool === 'txtpl') {   // desktop: menu Teks = template Judul / Caption / Lower third (tanpa daftar Media)
     const B = () => '';
     h = `<div class="tabs ctabs" style="margin-top:-2px">${[['judul', 'Judul'], ['cap', 'Caption'], ['lt', 'Lower third'], ['warna', 'Warna']].map(([v, n]) => `<button class="${txTab === v ? 'on' : ''}" data-a="txTab" data-v="${v}">${n}</button>`).join('')}</div>`
@@ -7576,6 +7593,7 @@ function faceSync() {   // kutipan berwajah mengikuti klip videonya (dipanggil s
     if (!v.face) return;
     const gs = segs.filter(x => x.c && x.c.vo === v.id); if (!gs.length) { delete v.face; return; }
     v.t = +gs[0].start.toFixed(3);
+    gs.forEach(x => { const ga = x.c.vr === 'n' ? v.adjN : v.adjS; if (ga !== undefined) x.c.adj = ga ? Object.assign({}, ga) : null; });   // warna grup (adjUIg)
     gs.forEach(x => { if (x.c.vr === 'n') { const ni = +Math.max(0, v.a + (x.start - v.t)).toFixed(3); x.c.inp = ni; x.inp = ni; } });
   });
 }
