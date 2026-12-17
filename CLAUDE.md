@@ -540,6 +540,9 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
     dipecah per frasa. Durasi satu caption bisa manual (`c.dMan`): tarik ujung kanan kotak di timeline atau slider di Edit caption.
   - Tab Font dan Gaya. **Pilihan font di desktop** (14 Des 2026, keluhan "nama font bertabrakan"): `.cfont` 5 kolom di panel kiri sempit → nama font
     saling menimpa. Kini nama di `<span>` (nowrap + ellipsis) dan `body.dsk .cfont` = `auto-fill minmax(62px,1fr)` (3 + 2 tombol, nama utuh 10,5 px). Uji: `test/capfont.js`.
+  - **Caption TIDAK dipotong otomatis lagi** (17 Des 2026, permintaan pengguna "caption tidak terpotong otomatis dan dimuat sepanjangnya"): `capChunks` langsung
+    mengembalikan seluruh teks (pemecahan lama hanya bila `S.capSplit`), jadi tambah/ubah/ganti font tidak lagi membuat caption lanjutan. `capFit`: ≤ 4 baris
+    36→30 px seperti dulu; lebih panjang boleh 5–6 baris di 30 px, lalu mengecil sampai 24 px; durasi tetap otomatis dari panjang teks (`readDur`). Uji: `test/capfull.js`.
   - **Tambah caption tidak lagi melompat ke awal video** (14 Des 2026, keluhan pengguna): `capSlot` dulu, bila sesudah playhead tidak ada ruang, menaruh
     caption di celah kosong PERTAMA dari awal video, dan playhead (`T = c.t + 1`) + timeline ikut melompat ke sana. Kini diambil celah kosong yang PALING
     DEKAT dengan playhead (boleh sebelum playhead). Uji: `test/capnear.js` (playhead 62 dtk, sesudahnya penuh → caption di 50 dtk, dulu 6,7 dtk).

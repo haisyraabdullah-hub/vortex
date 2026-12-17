@@ -4157,6 +4157,7 @@ function capCut(a, b, c) {   // how bad it is to end a caption after word a (b =
   return 1.6;   // between two words of one phrase ("kelapa | sawit")
 }
 function capChunks(text) {   // a long caption becomes several captions of at most 4 lines; all cut points are weighed together so each piece ends at a natural pause
+  if (!S.capSplit) return [(text || '').replace(/\s+/g, ' ').trim()];   // 17 Des 2026 (permintaan pengguna): caption TIDAK dipotong otomatis — satu caption memuat seluruh teks
   text = (text || '').replace(/\s+/g, ' ').trim(); if (!text || capLines(text) <= CAP_MAX) return [text];
   const w = text.split(' '), n = w.length, memo = new Map();
   const fit = (i, j) => { const k = i + ',' + j; if (!memo.has(k)) { const t = w.slice(i, j).join(' '); memo.set(k, capLines(t) <= CAP_MAX ? 0 : capLines(t, 34) <= CAP_MAX ? .9 : -1); } return memo.get(k); };   // 0 = fits at 36 px, .9 = only at 34 px (allowed to keep a phrase whole), -1 = too long
@@ -4256,7 +4257,8 @@ function capOutUI() { const n = capOut().length; return n ? `<div class="capout"
 function capFit(x, text, MW) {   // the chosen font at 36 px (never under 30); lines fill the full caption width, at most 4
   const key = 'cap|' + capFont() + '|' + text + '|' + MW; if (tcache.has(key)) return tcache.get(key);
   let res = null;
-  for (let sz = 36; sz >= 30; sz -= 2) { const f = capFont(sz), L = opWrap(x, text, f, MW, .2); if (L.length > 1 && !/\s/.test(L[L.length - 1])) { const pw = L[L.length - 2].split(' '); if (pw.length > 2) { L[L.length - 1] = pw.pop() + ' ' + L[L.length - 1]; L[L.length - 2] = pw.join(' '); } } res = { L, f }; if (L.length <= 4) break; }   // (no lone word on the last line)
+  for (let sz = 36; sz >= 24; sz -= 2) {   // ≤ 4 baris: 36→30 px seperti dulu; caption panjang (tidak dipotong lagi) boleh mengecil sampai 24 px, lebih dari itu barisnya bertambah
+    if (sz < 30 && res && res.L.length <= 6) break; const f = capFont(sz), L = opWrap(x, text, f, MW, .2); if (L.length > 1 && !/\s/.test(L[L.length - 1])) { const pw = L[L.length - 2].split(' '); if (pw.length > 2) { L[L.length - 1] = pw.pop() + ' ' + L[L.length - 1]; L[L.length - 2] = pw.join(' '); } } res = { L, f }; if (L.length <= 4) break; }   // (no lone word on the last line)
   tcache.set(key, res); return res;
 }
 
