@@ -236,7 +236,10 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   dengan skala di titik jangkar (`LT_X + ox`, `LT_Y + oy`), `ltBox` ikut (`ltBox0`). Uji: `test/txsize.js`, `test/txsize2.js` (→ `/tmp/sz_*.jpg`).
 - **Jabatan lower third: ukuran sendiri + turun baris otomatis** (17 Des 2026, permintaan pengguna): slider **Ukuran jabatan** (`S.ltJSc`, 60–160%, di samping
   Ukuran). Jabatan TIDAK lagi diperkecil bila panjang: `ltAvail(lt, k)` = lebar dari titik jangkar ke tepi kanan frame − 40 px (ikut geseran `ox` & `S.ltSc`),
-  kata yang melewatinya turun ke baris berikut (maks 3). Gaya `label`: `ltParts(…, tMax)` → `tts` (satu label oranye per baris, tinggi `rh` = 40×J, sela 6),
+  kata yang melewatinya turun ke baris berikut (maks 3).
+  **Nama lower third ikut tepi frame** (17 Des 2026, foto pengguna: Ukuran 140% → nama mepet/terpotong di tepi kanan): gaya `garis` membungkus nama ke baris 2
+  (`ltGName(x, nm, AV)`: lebar min(880, `ltAvail`), maks 2 baris di 58 px, baru mengecil sampai 36; baris tambahan naik ke ATAS, garis emas & jabatan tetap;
+  `ltBox0` ikut meninggi). Gaya `label` (nama = satu gambar `txt`) dan `kapsul` mengecilkan nama sampai muat lebar tersedia (min 26/24 px). Uji: `test/ltwrap.js`. Gaya `label`: `ltParts(…, tMax)` → `tts` (satu label oranye per baris, tinggi `rh` = 40×J, sela 6),
   garis aksen setinggi semua baris, `ltBox0` ikut. Gaya `garis`/`kapsul`: `opWrap` dengan lebar min(880/860, sisa frame), huruf ×J. Uji: `test/ltjab.js`.
 - **Slider "Bayangan latar" untuk judul, caption, lower third** (14 Des 2026, permintaan pengguna): `S.shJ` / `S.shC` / `S.shL` 0–200% (kosong = 100% =
   tampilan lama), dibaca `shK(k)`, slider `shUI(k, label)` (`[data-shk]`, semua slider kunci sama ikut sinkron) di Edit judul › Text, Tambah/Edit caption

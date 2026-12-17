@@ -2754,12 +2754,21 @@ function ltCaseUI() {   // AA = all caps, Aa = as typed, aa = all lower case (ap
    frame (dihitung dari posisi, geseran & ukuran lower third, sisa 40 px) turun ke baris berikutnya (maks 3 baris), tiap baris label sendiri. */
 function ltAvail(lt, k) { return (W - 40 - LT_X - ((lt && lt.ox) || 0)) / (k * scK('ltSc')); }   // lebar tersedia (satuan lokal) dari titik jangkar ke tepi kanan frame
 function ltWrap(words, fits) { const L = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (!cur || fits(t)) cur = t; else { L.push(cur); cur = w; } } if (cur) L.push(cur); return L; }
+/* nama gaya garis: dibungkus ke baris berikut bila melewati tepi kanan frame (17 Des 2026, permintaan pengguna: lower third diperbesar jangan mepet sudut frame);
+   maks 2 baris di 58 px, baru mengecil (min 36) bila tetap tidak muat */
+function ltGName(x, nm, AV) {
+  const mw = Math.min(880, AV), key = 'ltg|' + nm + '|' + Math.round(mw); if (tcache.has(key)) return tcache.get(key);
+  x.save(); let fs = 58, L;
+  for (; fs >= 36; fs -= 2) { x.font = `800 ${fs}px Montserrat`; L = ltWrap((nm || '').split(/\s+/).filter(Boolean), t => x.measureText(t).width <= mw);
+    if (L.length <= 2 && L.every(l => x.measureText(l).width <= mw)) break; }
+  if (fs < 36) fs = 36; x.restore(); const r = { fs, L: L && L.length ? L : [''], lh: Math.round(fs * 1.12) }; tcache.set(key, r); return r;
+}
 function ltParts(name, title, TX, tMax) {
   const mode = S.ltCase === 'asis' || S.ltCase === 'lower' ? S.ltCase : 'upper', kc = mode !== 'upper', J = scK('ltJSc'), tm = Math.round(tMax || 1e4), key = 'lt|' + name + '|' + title + '|' + TX + '|' + mode + '|' + J + '|' + tm;
   if (mode === 'lower') { name = (name || '').toLowerCase(); title = (title || '').toLowerCase(); }
   else if (mode === 'asis') { name = niceCase(name, true); title = niceCase(title, false); } if (tcache.has(key)) return tcache.get(key);
-  const MAXW = W - TX - 50; let ns = kc ? 52 : 50, nm;
-  while (true) { nm = txt(name, 800, ns, '#fff', 0, undefined, kc); if (!nm || nm.width <= MAXW || ns <= 32) break; ns -= 2; }
+  const MAXW = Math.min(W - TX - 50, tMax ? tMax + 8 : 1e4); let ns = kc ? 52 : 50, nm;
+  while (true) { nm = txt(name, 800, ns, '#fff', 0, undefined, kc); if (!nm || nm.width <= MAXW || ns <= 26) break; ns -= 2; }
   const ts = Math.round((kc ? 26 : 24) * J), tr = kc ? .4 : 2, mk1 = t => txt(t, 600, ts, '#fff', tr, undefined, kc);
   const lines = ltWrap((title || '').trim().split(/\s+/).filter(Boolean), t => { const c = mk1(t); return !c || c.width + 24 <= tm; }).slice(0, 3);
   const tts = lines.map(mk1).filter(Boolean);
@@ -2787,16 +2796,16 @@ function drawLTAlt(x, lt, t0, st) {
   /* gaya garis: bayangan MENEMPEL di huruf (17 Des 2026, pilihan C pengguna: stroke tipis + bayangan halus), bukan lagi oval gelap di belakang teks */
   x.translate(LT_X + OX + (1 - inA) * -26, LT_Y + OY); x.scale(k, k);
   if (st === 'garis') {
-    const K = shK('shL'); let fs = 58; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > 880 && fs > 36) { fs -= 2; x.font = `800 ${fs}px Montserrat`; }
+    const K = shK('shL'), GN = ltGName(x, nm, AV); x.font = `800 ${GN.fs}px Montserrat`;
     const TX = (str, X, Y, lw, fill) => { x.save(); x.lineJoin = 'round'; x.miterLimit = 2;   // slider Bayangan latar (shL): 0 = tanpa, 100% = pilihan C, 200% = lebih tegas
       if (K > 0) { x.save(); x.shadowColor = `rgba(0,0,0,${Math.min(.9, .55 * K).toFixed(3)})`; x.shadowBlur = 10 * Math.min(K, 1.5); x.shadowOffsetY = 2;
         x.strokeStyle = `rgba(0,0,0,${Math.min(.85, .45 * K).toFixed(3)})`; x.lineWidth = lw * .6 * Math.min(K, 1.6); x.strokeText(str, X, Y); x.restore(); }
       x.fillStyle = fill; x.fillText(str, X, Y); x.restore(); };
-    TX(nm, 0, -14, 6, '#fff');
+    GN.L.forEach((l, i) => TX(l, 0, -14 - (GN.L.length - 1 - i) * GN.lh, 6, '#fff'));   // baris nama tambahan naik ke atas, garis & jabatan tetap
     x.save(); if (K > 0) { x.shadowColor = `rgba(0,0,0,${Math.min(.9, .6 * K).toFixed(3)})`; x.shadowBlur = 4; x.shadowOffsetY = 2; } x.fillStyle = S.ltLine || '#e8b04a'; x.fillRect(0, 10, 150 * eo(t0 / .9), 5); x.restore();
     x.font = gF; gL.forEach((l, i) => TX(l, 0, 60 + i * 40 * J, 4.5, 'rgba(255,255,255,.96)'));
   } else {
-    const LG = ltLogo(), lw = LG ? 66 * LG.width / LG.height : 0; let fs = 46; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > 760 && fs > 30) { fs -= 2; x.font = `800 ${fs}px Montserrat`; }
+    const LG = ltLogo(), lw = LG ? 66 * LG.width / LG.height : 0; const kMax = Math.min(760, AV - (LG ? lw + 30 : 34) - 52); let fs = 46; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > kMax && fs > 24) { fs -= 2; x.font = `800 ${fs}px Montserrat`; }
     const nw = x.measureText(nm).width, cw = (LG ? lw + 30 : 34) + nw + 40;
     x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 22; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(-12, -78, cw, 96, 48); x.fill(); x.restore();
     if (LG) { x.imageSmoothingQuality = 'high'; x.drawImage(LG, 10, -63, lw, 66); }
@@ -2858,7 +2867,7 @@ function ltScrimAt(x, ox, oy) {   // bayangan lembut yang sama dengan SCRIM_LT, 
 function ltBox(lt) { const b = ltBox0(lt), K = scK('ltSc'); if (K === 1) return b; const ax = LT_X + (lt.ox || 0), ay = LT_Y + (lt.oy || 0);
   return { x: ax + (b.x - ax) * K, y: ay + (b.y - ay) * K, w: b.w * K, h: b.h * K }; }
 function ltBox0(lt) {   // kotak lower third di kanvas 1080x1920 (sudah termasuk geseran), dihitung dengan ukuran yang sama seperti drawLT
-  if ((S.ltStyle || 'label') !== 'label') { const k = LT_S / .82, J = scK('ltJSc'); return { x: LT_X - 14 * k + (lt.ox || 0), y: LT_Y - 90 * k + (lt.oy || 0), w: 900 * k, h: (130 + 130 * J) * k }; }
+  if ((S.ltStyle || 'label') !== 'label') { const k = LT_S / .82, J = scK('ltJSc'), ex = (S.ltStyle === 'garis' && lt.name) ? (() => { const g = ltGName(ctx, lt.name, ltAvail(lt, k)); return (g.L.length - 1) * g.lh; })() : 0; return { x: LT_X - 14 * k + (lt.ox || 0), y: LT_Y - (90 + ex) * k + (lt.oy || 0), w: 900 * k, h: (130 + ex + 130 * J) * k }; }
   const X0 = 48, CY = 1480, LG = ltLogo(); let lw0 = 0, lh0 = 0;
   if (LG) { const k = Math.min(132 / LG.height, 150 / LG.width); lw0 = LG.width * k; lh0 = LG.height * k; }
   const TX = LG ? X0 + lw0 + 26 : 56, { nm, tt, tts, lw, rh } = ltParts(lt.name, lt.title, TX, X0 + ltAvail(lt, LT_S) - (TX + 8));
