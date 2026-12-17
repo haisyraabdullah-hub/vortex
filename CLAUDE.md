@@ -225,6 +225,10 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   **Ukuran** (lower third, 60–140%, panel tambah + Desain lower third) — `szUI(k)` memakai mekanisme `[data-shk]` yang sama (playhead ke item terdekat).
   `S.capSc` → dikalikan di `capFont` (huruf membesar, baris tetap dibungkus di lebar caption, semua gaya caption). `S.ltSc` → `drawLT` membungkus `drawLT0`
   dengan skala di titik jangkar (`LT_X + ox`, `LT_Y + oy`), `ltBox` ikut (`ltBox0`). Uji: `test/txsize.js`, `test/txsize2.js` (→ `/tmp/sz_*.jpg`).
+- **Jabatan lower third: ukuran sendiri + turun baris otomatis** (17 Des 2026, permintaan pengguna): slider **Ukuran jabatan** (`S.ltJSc`, 60–160%, di samping
+  Ukuran). Jabatan TIDAK lagi diperkecil bila panjang: `ltAvail(lt, k)` = lebar dari titik jangkar ke tepi kanan frame − 40 px (ikut geseran `ox` & `S.ltSc`),
+  kata yang melewatinya turun ke baris berikut (maks 3). Gaya `label`: `ltParts(…, tMax)` → `tts` (satu label oranye per baris, tinggi `rh` = 40×J, sela 6),
+  garis aksen setinggi semua baris, `ltBox0` ikut. Gaya `garis`/`kapsul`: `opWrap` dengan lebar min(880/860, sisa frame), huruf ×J. Uji: `test/ltjab.js`.
 - **Slider "Bayangan latar" untuk judul, caption, lower third** (14 Des 2026, permintaan pengguna): `S.shJ` / `S.shC` / `S.shL` 0–200% (kosong = 100% =
   tampilan lama), dibaca `shK(k)`, slider `shUI(k, label)` (`[data-shk]`, semua slider kunci sama ikut sinkron) di Edit judul › Text, Tambah/Edit caption
   (di bawah Font/Gaya), Lower third (panel tambah + Desain lower third). Yang dikalikan: `opGrad` (pita gelap judul), oval caption `aksen` + kotak caption

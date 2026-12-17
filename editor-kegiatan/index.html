@@ -2720,15 +2720,20 @@ function ltCaseUI() {   // AA = all caps, Aa = as typed, aa = all lower case (ap
   const cur = S.ltCase === 'asis' || S.ltCase === 'lower' ? S.ltCase : 'upper';
   return `<div class="f">Huruf nama & jabatan<div class="cs">${[['upper', 'AA', 'Huruf kapital semua (UPPERCASE)'], ['asis', 'Aa', 'Huruf besar di awal kata (Yudhi Setiawan)'], ['lower', 'aa', 'Huruf kecil semua (lowercase)']].map(([v, ic, tip]) => `<button class="${cur === v ? 'on' : ''}" data-a="ltCase" data-v="${v}" title="${tip}" aria-label="${tip}">${ic}</button>`).join('')}</div>${cur === 'asis' ? '<p class="hint" style="margin:6px 0 0">Kata yang diketik huruf besar semua (mis. TPPKK, DPRD) tetap huruf besar. Kata yang diketik campuran (mis. dr. atau McDonald) dibiarkan apa adanya.</p>' : ''}</div>`;
 }
-function ltParts(name, title, TX) {
-  const mode = S.ltCase === 'asis' || S.ltCase === 'lower' ? S.ltCase : 'upper', kc = mode !== 'upper', key = 'lt|' + name + '|' + title + '|' + TX + '|' + mode;
+/* Jabatan lower third (17 Des 2026, permintaan pengguna): ukuran sendiri S.ltJSc (60–160%) dan TIDAK lagi diperkecil bila panjang — kata yang melewati tepi
+   frame (dihitung dari posisi, geseran & ukuran lower third, sisa 40 px) turun ke baris berikutnya (maks 3 baris), tiap baris label sendiri. */
+function ltAvail(lt, k) { return (W - 40 - LT_X - ((lt && lt.ox) || 0)) / (k * scK('ltSc')); }   // lebar tersedia (satuan lokal) dari titik jangkar ke tepi kanan frame
+function ltWrap(words, fits) { const L = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (!cur || fits(t)) cur = t; else { L.push(cur); cur = w; } } if (cur) L.push(cur); return L; }
+function ltParts(name, title, TX, tMax) {
+  const mode = S.ltCase === 'asis' || S.ltCase === 'lower' ? S.ltCase : 'upper', kc = mode !== 'upper', J = scK('ltJSc'), tm = Math.round(tMax || 1e4), key = 'lt|' + name + '|' + title + '|' + TX + '|' + mode + '|' + J + '|' + tm;
   if (mode === 'lower') { name = (name || '').toLowerCase(); title = (title || '').toLowerCase(); }
   else if (mode === 'asis') { name = niceCase(name, true); title = niceCase(title, false); } if (tcache.has(key)) return tcache.get(key);
   const MAXW = W - TX - 50; let ns = kc ? 52 : 50, nm;
   while (true) { nm = txt(name, 800, ns, '#fff', 0, undefined, kc); if (!nm || nm.width <= MAXW || ns <= 32) break; ns -= 2; }
-  let ts = kc ? 26 : 24, tt;
-  while (true) { tt = txt(title, 600, ts, '#fff', kc ? .4 : 2, undefined, kc); if (!tt || tt.width + 28 <= MAXW || ts <= 18) break; ts -= 1; }
-  const o = { nm, tt, lw: tt ? tt.width + 24 : 0 }; tcache.set(key, o); return o;
+  const ts = Math.round((kc ? 26 : 24) * J), tr = kc ? .4 : 2, mk1 = t => txt(t, 600, ts, '#fff', tr, undefined, kc);
+  const lines = ltWrap((title || '').trim().split(/\s+/).filter(Boolean), t => { const c = mk1(t); return !c || c.width + 24 <= tm; }).slice(0, 3);
+  const tts = lines.map(mk1).filter(Boolean);
+  const o = { nm, tt: tts[0] || null, tts, lw: tts.length ? Math.max(...tts.map(c => c.width)) + 24 : 0, rh: Math.round(40 * J) }; tcache.set(key, o); return o;
 }
 /* lower third logo: Kalsel shield by default, or the main logo, a custom one, or none */
 let LTDEF = null, LTCUST = null;
@@ -2745,11 +2750,13 @@ function ltLogo() { return S.ltLogo === 'none' ? null : S.ltLogo === 'main' ? EM
 const LT_STYLES = [['label', 'Label Jabatan'], ['garis', 'Garis Tipis'], ['kapsul', 'Kapsul Putih']];
 function drawLTAlt(x, lt, t0, st) {
   const DUR = lt.d || 7, inA = eo(t0 / .55), outA = 1 - eo((t0 - (DUR - .5)) / .5), a = Math.min(inA, outA); if (a <= 0) return;
-  const k = LT_S / .82, OX = lt.ox || 0, OY = lt.oy || 0, nm = lt.name || '', tt = lt.title || '';
+  const k = LT_S / .82, OX = lt.ox || 0, OY = lt.oy || 0, nm = lt.name || '', tt = lt.title || '', J = scK('ltJSc'), AV = ltAvail(lt, k);
+  const gF = `500 ${Math.round(31 * J)}px Montserrat`, gL = st === 'garis' ? opWrap(x, tt, gF, Math.min(880, AV), 0).slice(0, 3) : [];
+  const kF = `600 ${Math.round(27 * J)}px Montserrat`, kL = st !== 'garis' && tt ? opWrap(x, tt, kF, Math.max(120, Math.min(860, AV - 30 - 28 - 28)), 0).slice(0, 3) : [];
   x.save(); x.globalAlpha = a;
   if (st === 'garis') {   // bayangan lonjong lembut HANYA di belakang teks (14 Des 2026: dulu pita gelap selebar layar → di 16:9 terlihat "garis hitam panjang")
     x.save(); let fs = 58; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > 880 && fs > 36) { fs -= 2; x.font = `800 ${fs}px Montserrat`; }
-    let tw = x.measureText(nm).width; x.font = '500 31px Montserrat'; opWrap(x, tt, '500 31px Montserrat', 880, 0).slice(0, 2).forEach(l => { tw = Math.max(tw, x.measureText(l).width); }); x.restore();
+    let tw = x.measureText(nm).width; x.font = gF; gL.forEach(l => { tw = Math.max(tw, x.measureText(l).width); }); x.restore();
     const cx = LT_X + OX + tw * k / 2, cy = LT_Y + OY + 18 * k, rx = tw * k / 2 + 190 * k, ry = 150 * k;
     x.save(); x.translate(cx, cy); x.scale(rx / ry, 1); const g = x.createRadialGradient(0, 0, 0, 0, 0, ry);
     [[0, .5], [.4, .4], [.65, .22], [.85, .08], [1, 0]].forEach(([o, al]) => g.addColorStop(o, `rgba(0,0,0,${Math.min(1, al * shK('shL')).toFixed(3)})`)); x.fillStyle = g; x.fillRect(-ry * 1.05, -ry * 1.05, ry * 2.1, ry * 2.1); x.restore(); }
@@ -2757,16 +2764,16 @@ function drawLTAlt(x, lt, t0, st) {
   if (st === 'garis') {
     x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 8; let fs = 58; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > 880 && fs > 36) { fs -= 2; x.font = `800 ${fs}px Montserrat`; } x.fillText(nm, 0, -14);
     x.shadowBlur = 0; x.fillStyle = S.ltLine || '#e8b04a'; x.fillRect(0, 10, 150 * eo(t0 / .9), 5);
-    x.fillStyle = 'rgba(255,255,255,.92)'; x.shadowBlur = 6; x.font = '500 31px Montserrat'; opWrap(x, tt, '500 31px Montserrat', 880, 0).slice(0, 2).forEach((l, i) => x.fillText(l, 0, 60 + i * 40));
+    x.fillStyle = 'rgba(255,255,255,.92)'; x.shadowBlur = 6; x.font = gF; gL.forEach((l, i) => x.fillText(l, 0, 60 + i * 40 * J));
   } else {
     const LG = ltLogo(), lw = LG ? 66 * LG.width / LG.height : 0; let fs = 46; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > 760 && fs > 30) { fs -= 2; x.font = `800 ${fs}px Montserrat`; }
     const nw = x.measureText(nm).width, cw = (LG ? lw + 30 : 34) + nw + 40;
     x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 22; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(-12, -78, cw, 96, 48); x.fill(); x.restore();
     if (LG) { x.imageSmoothingQuality = 'high'; x.drawImage(LG, 10, -63, lw, 66); }
     x.fillStyle = '#14202e'; x.fillText(nm, LG ? lw + 28 : 22, -14);
-    if (tt) { x.font = '600 27px Montserrat'; const L = opWrap(x, tt, '600 27px Montserrat', 860, 0).slice(0, 2), tw = Math.max(...L.map(l => x.measureText(l).width)) + 56, th = 26 + L.length * 36, p = eo((t0 - .25) / .5);
+    if (tt) { x.font = kF; const L = kL, RH = 36 * J, tw = Math.max(...L.map(l => x.measureText(l).width)) + 56, th = 26 * J + L.length * RH, p = eo((t0 - .25) / .5);
       x.save(); x.beginPath(); x.rect(0, 0, 30 + tw * p, th + 40); x.clip(); x.fillStyle = S.ltCol && S.ltCol !== '#d35e00' ? S.ltCol : '#2ea6ff'; x.beginPath(); x.roundRect(30, 28, tw, th, th / 2 > 30 ? 26 : th / 2); x.fill();
-      x.fillStyle = '#fff'; L.forEach((l, i) => x.fillText(l, 58, 28 + 40 + i * 36)); x.restore(); }
+      x.fillStyle = '#fff'; L.forEach((l, i) => x.fillText(l, 58, 28 + 13 * J + 27 * J + i * RH)); x.restore(); }
   }
   x.restore();
 }
@@ -2786,7 +2793,7 @@ function drawLT0(x, lt, t0) {
   const py = t < ot ? eo(pr(.45, .7)) : 1 - ei(pr(ot + .3, ot + .5));
   const pl = t < ot ? eo(pr(.6, 1.05)) : 1 - ei(pr(ot + .05, ot + .45));
   const pt = t < ot ? eo(pr(.85, 1.25)) : 1 - ei(pr(ot, ot + .3));
-  const { nm, tt, lw } = ltParts(lt.name, lt.title, TX);
+  const { nm, tt, tts, rh } = ltParts(lt.name, lt.title, TX, X0 + ltAvail(lt, LT_S) - (TX + 8));
   x.save();
   const OX = lt.ox || 0, OY = lt.oy || 0;   // geseran dari posisi bawaan (px kanvas), diatur dengan menyeret di pratinjau
   { const sk = shK('shL'); for (let r = 0; r < 2 && ps > 0; r++) { const al = ps * Math.min(1, sk - r); if (al <= 0) break; x.globalAlpha = al; if (OX || OY) ltScrimAt(x, OX, OY); else x.drawImage(SCRIM_LT, 0, 0); } }
@@ -2804,13 +2811,11 @@ function drawLT0(x, lt, t0) {
     x.globalAlpha = clamp(pn * 1.4); x.drawImage(nm, TX - 2, top + (1 - pn) * h); x.restore();
   }
   if (tt) {
-    const LX = TX + 8, LY = CY + 10;
-    if (py > 0) { x.globalAlpha = 1; x.fillStyle = S.ltLine; x.fillRect(TX, LY + 20 * (1 - py), 6, 40 * py); }   // thin stripe, like the logo's outer border
-    if (pl > 0) {
-      const w = Math.max(6, lw * pl);
-      x.globalAlpha = 1; x.fillStyle = S.ltCol; rr(x, LX, LY, w, 40, 3); x.fill();
-      if (pt > 0) { x.save(); x.beginPath(); x.rect(LX, LY, w, 40); x.clip(); x.globalAlpha = pt; x.drawImage(tt, LX + 10 - 12 * (1 - pt), LY + 20 - tt.height / 2); x.restore(); }
-    }
+    const LX = TX + 8, LY = CY + 10, GAP = 6, HT = tts.length * rh + (tts.length - 1) * GAP;
+    if (py > 0) { x.globalAlpha = 1; x.fillStyle = S.ltLine; x.fillRect(TX, LY + HT / 2 * (1 - py), 6, HT * py); }   // thin stripe, like the logo's outer border
+    if (pl > 0) tts.forEach((tc, i) => { const y = LY + i * (rh + GAP), w = Math.max(6, (tc.width + 24) * pl);
+      x.globalAlpha = 1; x.fillStyle = S.ltCol; rr(x, LX, y, w, rh, 3); x.fill();
+      if (pt > 0) { x.save(); x.beginPath(); x.rect(LX, y, w, rh); x.clip(); x.globalAlpha = pt; x.drawImage(tc, LX + 10 - 12 * (1 - pt), y + rh / 2 - tc.height / 2); x.restore(); } });
   }
   x.restore();
 }
@@ -2823,13 +2828,13 @@ function ltScrimAt(x, ox, oy) {   // bayangan lembut yang sama dengan SCRIM_LT, 
 function ltBox(lt) { const b = ltBox0(lt), K = scK('ltSc'); if (K === 1) return b; const ax = LT_X + (lt.ox || 0), ay = LT_Y + (lt.oy || 0);
   return { x: ax + (b.x - ax) * K, y: ay + (b.y - ay) * K, w: b.w * K, h: b.h * K }; }
 function ltBox0(lt) {   // kotak lower third di kanvas 1080x1920 (sudah termasuk geseran), dihitung dengan ukuran yang sama seperti drawLT
-  if ((S.ltStyle || 'label') !== 'label') { const k = LT_S / .82; return { x: LT_X - 14 * k + (lt.ox || 0), y: LT_Y - 90 * k + (lt.oy || 0), w: 900 * k, h: 200 * k }; }
+  if ((S.ltStyle || 'label') !== 'label') { const k = LT_S / .82, J = scK('ltJSc'); return { x: LT_X - 14 * k + (lt.ox || 0), y: LT_Y - 90 * k + (lt.oy || 0), w: 900 * k, h: (130 + 130 * J) * k }; }
   const X0 = 48, CY = 1480, LG = ltLogo(); let lw0 = 0, lh0 = 0;
   if (LG) { const k = Math.min(132 / LG.height, 150 / LG.width); lw0 = LG.width * k; lh0 = LG.height * k; }
-  const TX = LG ? X0 + lw0 + 26 : 56, { nm, tt, lw } = ltParts(lt.name, lt.title, TX);
+  const TX = LG ? X0 + lw0 + 26 : 56, { nm, tt, tts, lw, rh } = ltParts(lt.name, lt.title, TX, X0 + ltAvail(lt, LT_S) - (TX + 8));
   let x0 = LG ? X0 : TX, x1 = TX + 8, y0 = CY - lh0 / 2, y1 = CY + lh0 / 2;
   if (nm) { x1 = Math.max(x1, TX - 2 + nm.width); y0 = Math.min(y0, CY - 10 - nm.base); y1 = Math.max(y1, CY - 10 - nm.base + nm.height); }
-  if (tt) { x1 = Math.max(x1, TX + 8 + lw); y1 = Math.max(y1, CY + 50); }
+  if (tt) { x1 = Math.max(x1, TX + 8 + lw); y1 = Math.max(y1, CY + 10 + tts.length * rh + (tts.length - 1) * 6); }
   const px = v => LT_X + (v - X0) * LT_S, py = v => LT_Y + (v - CY) * LT_S;
   return { x: px(x0) + (lt.ox || 0), y: py(y0) + (lt.oy || 0), w: (x1 - x0) * LT_S, h: (y1 - y0) * LT_S };
 }
@@ -5863,14 +5868,14 @@ function renderSheet() {
       <div class="f">Nama<input type="text" id="ltNewName" placeholder="Nama, mis. Budi Santoso" autocomplete="off"></div>
       <div class="f">Jabatan<input type="text" id="ltNewTitle" placeholder="Jabatan, mis. Kepala Dinas" autocomplete="off"></div>
       <button class="btn pri btn-main" data-a="ltAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON.plus}</svg><span>Tambahkan di posisi playhead</span></button>
-      ${szUI('ltSc', 'Ukuran', 60, 140)}${shUI('shL', 'Bayangan latar')}
+      ${szUI('ltSc', 'Ukuran', 60, 140)}${szUI('ltJSc', 'Ukuran jabatan', 60, 160)}${shUI('shL', 'Bayangan latar')}
       <button class="btn" style="width:100%;margin-top:10px" data-a="ltAll">Desain lower third (logo, huruf, warna)</button>`;
   } else if (tool === 'ltdesign') {
     h = `
       <div class="f">Logo<select data-s="ltLogo" data-re="1"><option value="default" ${S.ltLogo === 'default' ? 'selected' : ''}>Logo Provinsi Kalsel (bawaan)</option><option value="main" ${S.ltLogo === 'main' ? 'selected' : ''}>Logo utama (yang diunggah)</option>${LTCUST ? `<option value="custom" ${S.ltLogo === 'custom' ? 'selected' : ''}>Logo lower third sendiri</option>` : ''}<option value="none" ${S.ltLogo === 'none' ? 'selected' : ''}>Tanpa logo</option></select></div>
       <div class="row" style="margin:-4px 0 14px"><button class="btn" data-a="ltLogoUp">Unggah logo lower third</button><button class="btn" data-a="ltPreview">Lihat contoh</button></div>
       ${ltCaseUI()}
-      ${szUI('ltSc', 'Ukuran', 60, 140)}${shUI('shL', 'Bayangan latar')}
+      ${szUI('ltSc', 'Ukuran', 60, 140)}${szUI('ltJSc', 'Ukuran jabatan', 60, 160)}${shUI('shL', 'Bayangan latar')}
       <p class="hint">Warna lower third mengikuti ${dskOn ? 'tab Warna di menu Teks' : 'tab Tema warna di menu Template'} (teks aksen & blok).</p>`;
   } else if (tool === 'fx') {
     const fxClip = !S.fxApplyAll && fxTarget && clips.some(c => c.id === fxTarget) ? clips.find(c => c.id === fxTarget) : (!S.fxApplyAll && sel && clips.includes(sel) ? sel : null);
@@ -5945,7 +5950,7 @@ function renderSheet() {
 shBody.addEventListener('input', e => {
   const sv = e.target.closest('[data-csnd]');
   if (sv) { const c = clips.find(x => x.id === csndId); if (c && c.snd) { const v = +sv.value / 100, k = sv.dataset.csnd; clipSndSet(c, k === 'vol' ? { vol: v } : { duck: v }, true); const em = sv.parentNode.querySelector('em'); if (em) em.textContent = sv.value + '%'; } return; }
-  const shk = e.target.closest('[data-shk]'); if (shk) { const k = shk.dataset.shk; S[k] = +shk.value; document.querySelectorAll(`[data-shk="${k}"]`).forEach(r => { if (r !== shk) r.value = shk.value; const em = r.parentNode.querySelector('em'); if (em) em.textContent = shk.value + '%'; }); save(); tcache = new Map(); if (!playing) { if (k === 'shJ' && T > 3.4) T = 2.4; else if (k !== 'shJ') { const L = (k === 'shC' || k === 'capSc') ? CAPS : LTS; if (L.length && !L.some(x => T >= x.t && T < x.t + x.d)) { const it = L.reduce((m, x) => !m || Math.abs(x.t - T) < Math.abs(m.t - T) ? x : m, null); T = Math.min(it.t + (k === 'shC' ? 1 : 2), TM - .05); syncScroll(); uiTime(); } } draw(); } clearTimeout(shkT); shkT = setTimeout(commit, 400); return; }
+  const shk = e.target.closest('[data-shk]'); if (shk) { const k = shk.dataset.shk; S[k] = +shk.value; document.querySelectorAll(`[data-shk="${k}"]`).forEach(r => { if (r !== shk) r.value = shk.value; const em = r.parentNode.querySelector('em'); if (em) em.textContent = shk.value + '%'; }); save(); tcache = new Map(); if (!playing) { if (k === 'shJ' && T > 3.4) T = 2.4; else if (k !== 'shJ') { const L = (k === 'shC' || k === 'capSc') ? CAPS : LTS; if (k === 'ltSc' || k === 'ltJSc') tcache = new Map(); if (L.length && !L.some(x => T >= x.t && T < x.t + x.d)) { const it = L.reduce((m, x) => !m || Math.abs(x.t - T) < Math.abs(m.t - T) ? x : m, null); T = Math.min(it.t + (k === 'shC' ? 1 : 2), TM - .05); syncScroll(); uiTime(); } } draw(); } clearTimeout(shkT); shkT = setTimeout(commit, 400); return; }
   const osh = e.target.closest('[data-opimgsh]'); if (osh) { S.opImgSh = +osh.value; const em = osh.parentNode.querySelector('em'); if (em) em.textContent = S.opImgSh + '%'; save(); commit(); if (!playing) { T = Math.min(T, 3); draw(); } return; }
   const oi = e.target.closest('[data-opimgsc]'); if (oi) { S.opImgSc = +oi.value; const em = oi.parentNode.querySelector('em'); if (em) em.textContent = S.opImgSc + '%'; save(); if (!playing) { T = Math.min(T, 3); draw(); } return; }
   const bt = e.target.closest('[data-opbgtol]'); if (bt) { S.opBg = { ...(S.opBg || {}), on: true, tol: +bt.value }; const em = bt.parentNode.querySelector('em'); if (em) em.textContent = bt.value; opBgRefresh(); return; }
