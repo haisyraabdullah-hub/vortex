@@ -470,6 +470,11 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   klip yang memakainya (`c.file/url`, pemutar dilepas, thumbnail timeline dibuat ulang, autosave); `HDR_DONE` (kunci asli → hasil) mencegah impor ulang dikonversi
   lagi. Export (`startFastExport`, `startExport`) menunggu `hdrWait`. Video yang TIDAK bisa dibaca tetap diubah dulu (memblokir) seperti dulu. LUT 3D pengganti
   zscale sudah dicoba: hampir tidak lebih cepat (hambatan di decode) dan warna meleset → tidak dipakai. Uji: `test/hdrbg.js` (`window.__vidOkTest` = tiruan dekoder HEVC).
+  **Lanjutan (17 Des 2026, rujukan FreeCut/Shotcut, disetujui pengguna):** (1) pengguna didahulukan — `hdrBusy()` (Play / `scrub`, bukan saat export) membuat
+  `hdrPump` tidak memulai video baru (cek ulang tiap 0,7 dtk; yang sedang jalan tetap, prioritas rendah). (2) proyek dibuka lagi → `hdrScan()` (1,5 dtk sesudah
+  `prepHide` di `openProject`) memeriksa klip video yang masih HDR dan memasukkannya ke antrean; file dari proyek tersimpan tidak punya lokasi disk, jadi
+  `vortexNative.tmpFile(blob, name)` (preload → IPC `tmpOpen/tmpAppend/tmpClose` per 16 MB) menyalinnya ke folder `vortex-h264`, lalu `toH264(…, {rmSrc:true})`
+  menghapus salinan itu sesudah selesai. Hasil disimpan lewat autosave (`storedOk = false`). Uji: `test/hdrbg2.js`.
 - **Video HEVC iPhone** (11 Des 2026, kolase foto+video diam, hanya suara): Chromium tanpa dekoder HEVC perangkat keras membaca suaranya saja.
   `vidOk(f)` (codec hvc1/hev1 + `VideoDecoder.isConfigSupported` + cek `<video>.videoWidth`) dan `fixVids(list)` dipanggil di semua jalur impor
   (`#inClips`, drop, `#inBin`, `#inSwap` Ganti, `#inCol` Kolase). Di **aplikasi laptop** `window.vortexNative.toH264(path, onProg)` (preload

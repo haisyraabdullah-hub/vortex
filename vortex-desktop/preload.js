@@ -8,6 +8,13 @@ contextBridge.exposeInMainWorld('vortexNative', {
     ipcRenderer.on('h264prog', h);
     return ipcRenderer.invoke('toH264', src, id, opt || {}).finally(() => ipcRenderer.removeListener('h264prog', h));
   },
+  // File tanpa lokasi di disk (dibaca dari proyek tersimpan) → disalin ke folder sementara per 16 MB, hasilnya path untuk toH264
+  tmpFile: async (blob, name) => {
+    const id = await ipcRenderer.invoke('tmpOpen', name), N = 16 * 1048576;
+    try { for (let o = 0; o < blob.size; o += N) await ipcRenderer.invoke('tmpAppend', id, new Uint8Array(await blob.slice(o, o + N).arrayBuffer())); }
+    finally { await ipcRenderer.invoke('tmpClose', id); }
+    return id;
+  },
   // Tombol X jendela = kembali ke Dashboard, bukan menutup aplikasi (lihat main.js)
   onKembaliBeranda: cb => { ipcRenderer.on('kembali-beranda', () => { try { cb(); } catch (e) {} }); },
   laporBeranda: v => { try { ipcRenderer.send('status-beranda', !!v); } catch (e) {} },

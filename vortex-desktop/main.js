@@ -21,6 +21,11 @@ const TMP = path.join(app.getPath('temp'), 'vortex-h264');
 function ffmpegPath() {
   try { return require('ffmpeg-static').replace('app.asar', 'app.asar.unpacked'); } catch (e) { return null; }
 }
+// salinan sementara untuk file yang tidak punya lokasi di disk (lihat preload tmpFile)
+const TMPF = new Map();
+ipcMain.handle('tmpOpen', (ev, name) => { fs.mkdirSync(TMP, { recursive: true }); const p = path.join(TMP, 'src-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '-' + path.basename(String(name || 'video')).replace(/[^\w.-]+/g, '_')); TMPF.set(p, fs.openSync(p, 'w')); return p; });
+ipcMain.handle('tmpAppend', (ev, p, buf) => { const fd = TMPF.get(p); if (fd == null) throw new Error('berkas sementara tidak terbuka'); fs.writeSync(fd, Buffer.from(buf)); return true; });
+ipcMain.handle('tmpClose', (ev, p) => { const fd = TMPF.get(p); if (fd != null) { fs.closeSync(fd); TMPF.delete(p); } return true; });
 ipcMain.handle('toH264', (ev, src, id, opt) => new Promise((resolve, reject) => {
   const ff = ffmpegPath(); if (!ff || !fs.existsSync(ff)) return reject(new Error('ffmpeg tidak tersedia'));
   if (!src || !fs.existsSync(src)) return reject(new Error('file tidak ditemukan'));
@@ -42,7 +47,7 @@ ipcMain.handle('toH264', (ev, src, id, opt) => new Promise((resolve, reject) => 
     p.on('error', no);
     p.on('close', code => { if (code === 0) ok(); else { try { fs.unlinkSync(part); } catch (e) {} no(new Error('ffmpeg ' + code + ': ' + err.split('\n').filter(Boolean).slice(-1)[0])); } });
   });
-  const done = () => { fs.renameSync(part, out); resolve('app://vortex/__tmp/' + name); };
+  const done = () => { fs.renameSync(part, out); if (opt && opt.rmSrc && src.startsWith(TMP)) { try { fs.unlinkSync(src); } catch (e) {} } resolve('app://vortex/__tmp/' + name); };
   if (opt && opt.hdr) run(HDR_B).then(done, e => { try { fs.appendFileSync(path.join(app.getPath('userData'), 'vortex-log.txt'), new Date().toISOString() + ' HDR cara B gagal, pakai cara lama: ' + e.message + '\n'); } catch (x) {} run(HDR_A).then(done, reject); });
   else run([]).then(done, reject);
 }));

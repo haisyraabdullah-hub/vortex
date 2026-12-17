@@ -4872,7 +4872,12 @@ function hdrQueue(f) {
   const key = binKey(f); if (HDR_P.has(key)) return;
   let res; HDR_P.set(key, new Promise(r => res = r)); HDRQ.push({ f, key, res, q: 0 }); setTimeout(hdrPump, 0);
 }
+const hdrCan = f => { const VN = window.vortexNative; return !!(VN && VN.toH264 && ((VN.pathOf && VN.pathOf(f)) || VN.tmpFile)); };
+/* pengguna didahulukan (seperti FreeCut): selama Play / menggeser playhead antrean tidak memulai video baru (yang sedang jalan tetap, prioritas rendah);
+   saat export antrean justru jalan karena export menunggunya */
+const hdrBusy = () => !exporting && (playing || !!scrub);
 function hdrPump() {
+  if (HDRQ.length && hdrBusy()) { clearTimeout(hdrPump.t); hdrPump.t = setTimeout(hdrPump, 700); return; }
   while (HDR_RUN.size < 2 && HDRQ.length) {
     const j = HDRQ.shift(); HDR_RUN.add(j);
     hdrConv(j).finally(() => { HDR_RUN.delete(j); HDR_P.delete(j.key); j.res(); binRender(true); if (!HDR_P.size) toast('Warna semua video HDR sudah disesuaikan'); hdrPump(); });
@@ -4882,7 +4887,9 @@ function hdrBadge(key, q) { const i = MEDIA.findIndex(m => m.key === key), el = 
 async function hdrConv(j) {
   const VN = window.vortexNative;
   try {
-    const url = await VN.toH264(VN.pathOf(j.f), q => { j.q = q; hdrBadge(j.key, q); }, { hdr: true });
+    let src = VN.pathOf && VN.pathOf(j.f), rm = false;
+    if (!src) { src = await VN.tmpFile(j.f, j.f.name); rm = true; }   // file dari proyek tersimpan (tidak punya lokasi di disk): salin ke folder sementara dulu
+    const url = await VN.toH264(src, q => { j.q = q; hdrBadge(j.key, q); }, { hdr: true, rmSrc: rm });
     const b = await (await fetch(url)).blob(), nf = new File([b], j.f.name.replace(/\.[^.]+$/, '') + '.mp4', { type: 'video/mp4', lastModified: j.f.lastModified || Date.now() });
     HDR_DONE.set(j.key, nf); hdrSwap(j.key, nf);
   } catch (e) { dlog('warna HDR gagal · ' + j.f.name + ' · ' + ((e && e.message) || e)); toast('Warna video ' + j.f.name + ' gagal disesuaikan, dipakai apa adanya'); }
@@ -4901,6 +4908,19 @@ function hdrSwap(key, nf) {
   if (!playing && !exporting) draw();
   autosave();
 }
+/* proyek dibuka lagi: video yang masih HDR (aplikasi ditutup sebelum antrean selesai, atau proyek lama) dimasukkan ke antrean lagi */
+async function hdrScan() {
+  const VN = window.vortexNative; if (!VN || !VN.toH264 || !VN.tmpFile) return;
+  const seen = new Set();
+  for (const c of clips) {
+    const f = c.file; if (!f || c.col || c.missing || c.type !== 'video') continue;
+    const k = binKey(f); if (seen.has(k)) continue; seen.add(k);
+    const dn = HDR_DONE.get(k); if (dn) { hdrSwap(k, dn); continue; }
+    let hdr = ''; try { hdr = (await mp4Demux(f)).hdr || ''; } catch (e) {}
+    if (hdr) hdrQueue(f);
+  }
+  if (HDR_P.size) { binRender(true); toast(HDR_P.size + ' video HDR sedang disesuaikan warnanya di latar'); }
+}
 async function hdrWait(cancel, msg) {
   while (HDR_P.size && !(cancel && cancel())) { if (msg) msg('Menunggu warna HDR selesai disesuaikan · ' + HDR_P.size + ' video'); await Promise.race([...HDR_P.values(), new Promise(r => setTimeout(r, 500))]); }
 }
@@ -4914,7 +4934,7 @@ async function fixVids(list, st) {   // daftar file → daftar file yang gambarn
     let hdr = ''; if (VN && VN.toH264 && /^video\//.test(f.type)) { const dn = HDR_DONE.get(binKey(f)); if (dn) { out.push(dn); continue; } try { hdr = (await mp4Demux(f)).hdr || ''; } catch (e) {} }
     if (!hdr && await vidOk(f)) { out.push(f); continue; }
     /* HDR yang gambarnya bisa dibaca: langsung dipakai, warna disesuaikan di latar (seperti CapCut) — lihat hdrQueue */
-    if (hdr && VN.pathOf && VN.pathOf(f) && await vidOk(f)) { out.push(f); hdrQueue(f); continue; }
+    if (hdr && hdrCan(f) && await vidOk(f)) { out.push(f); hdrQueue(f); continue; }
     if (VN && VN.toH264 && VN.pathOf && VN.pathOf(f)) {
       const lbl = hdr ? 'Menyesuaikan warna video HDR ' : 'Menyiapkan ', lbl2 = hdr ? '' : ' (format HEVC iPhone)';
       try { toast(lbl + f.name + lbl2 + ' · 0%'); if (st) binStat(lbl + f.name, (k - 1) / Math.max(1, nv) / 2);
@@ -6351,7 +6371,7 @@ async function openProject(id) {
       await prepWait('vid', () => !probeQ.length && !probing, () => 1 - (probeQ.length + probing) / nv, 30000); buildTimeline(); }
     if (dskOn || !MOBILE) { const nt = Math.max(1, binTQ.length); await prepWait('thumb', () => !binTQ.length && !binTB, () => 1 - binTQ.length / nt, 20000); }
     await prepPlayers();
-    prepHide(); toast('Proyek "' + p.name + '" siap', 1);
+    prepHide(); toast('Proyek "' + p.name + '" siap', 1); setTimeout(hdrScan, 1500);
     if (miss) setTimeout(() => askRelink(miss), 400);
     try { localStorage.setItem('ek-last', p.id); } catch (e) {}
   } catch (e) { prepHide(true); toast('Gagal membuka proyek: ' + ((e && e.message) || e)); }
