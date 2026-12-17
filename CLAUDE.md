@@ -246,7 +246,12 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   latar di belakangnya diburamkan — `drawImage(x.canvas…)` dengan `filter blur` di koordinat layar — + gelap transparan 55%×Bayangan latar, garis aksen pendek).
   Warna aksen = `S.ltCol` (tab Warna). Nama: `ltNameW(st…)` / `LT_NW` (ukuran awal, minimum, ruang samping) → `ltGName` (≤ 2 baris, lalu mengecil);
   2 baris diseimbangkan `ltBal` (tanpa satu kata menggantung), jabatan `ltWrapBal`. `ltBox0` meninggi sesuai baris nama. Uji: `test/ltwrap2.js`
-  (env `ST=bilah,blok,kaca SC=100|140 BG=…`), `test/ltcards.js` (6 kartu di Teks › Lower third). Gaya `label`: `ltParts(…, tMax)` → `tts` (satu label oranye per baris, tinggi `rh` = 40×J, sela 6),
+  (env `ST=bilah,blok,kaca SC=100|140 BG=…`), `test/ltcards.js` (kartu di Teks › Lower third, kini 9).
+  **3 template pita biru** (17 Des 2026, dari contoh gambar pengguna; rancangan 1/2/3 disetujui dari `rancangan-lowerthird-pita.png`): `pitaL` Pita Lengkung
+  (pita putih bulat + lengkung biru tua/muda di kiri + garis biru muda di bawah, bayangan biru tua), `pitaM` Pita Miring (jajaran genjang putih, kemiringan TETAP
+  34 px supaya teks di x 150 tidak tertimpa garis miring, dua garis biru di kiri, bayangan biru muda), `pitaB` Pita Biru (pita biru tua bergradasi, teks putih,
+  lengkung biru muda di ujung kanan). Warna biru TETAP (`#0b2f6b`/`#5aa8f0`/`#9fd0ff`, tidak ikut tab Warna — pengguna belum memilih). Pita meninggi mengikuti
+  baris nama (≤ 2, `LT_NW`) & jabatan (`ltWrapBal`), muncul memanjang dari kiri lalu teks memudar masuk. Uji: `test/ltwrap2.js` (`ST=pitaL,pitaM,pitaB`). Gaya `label`: `ltParts(…, tMax)` → `tts` (satu label oranye per baris, tinggi `rh` = 40×J, sela 6),
   garis aksen setinggi semua baris, `ltBox0` ikut. Gaya `garis`/`kapsul`: `opWrap` dengan lebar min(880/860, sisa frame), huruf ×J. Uji: `test/ltjab.js`.
 - **Slider "Bayangan latar" untuk judul, caption, lower third** (14 Des 2026, permintaan pengguna): `S.shJ` / `S.shC` / `S.shL` 0–200% (kosong = 100% =
   tampilan lama), dibaca `shK(k)`, slider `shUI(k, label)` (`[data-shk]`, semua slider kunci sama ikut sinkron) di Edit judul › Text, Tambah/Edit caption
