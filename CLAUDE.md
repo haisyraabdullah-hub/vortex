@@ -210,6 +210,9 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   gelap SELEBAR LAYAR (`fillRect(0, …, W, 360k)`) — di 1920 px terlihat sebagai garis hitam dari ujung ke ujung. Kini bayangan lonjong radial hanya di
   belakang teks (lebar = teks + 190k). Bayangan lonjong caption `aksen` di 16:9 diringkas (+170/+110 px, 9:16 tetap +300/+170). Jangan kembali ke pita
   selebar layar. Uji: `test/ltband.js [test/gray.jpg|test/bright.jpg]` → `band_lt_*.jpg`, `band_cap_*.jpg`.
+  **Gaya `garis` kini TANPA oval gelap** (17 Des 2026, pilihan C pengguna dari `pilihan_bayangan_lt.jpg`): bayangan menempel di huruf — `strokeText` tipis
+  hitam 45% (lebar 0,6×lw) + bayangan halus (blur 10, turun 2 px, 55%) untuk nama & jabatan, garis emas diberi bayangan kecil. Kuatnya ikut slider
+  Bayangan latar lower third (`shK('shL')`: 0 = polos, 200% = lebih tegas). Uji: `test/ltband.js test/grass.jpg`, `test/shbg.js`.
 - **Menu Teks desktop = panel template** (12 Des 2026, disetujui): ikon Teks di `#railL` membuka sheet `txtpl` (bukan submenu di atas grid Media) dengan tab
   **Judul** (tombol Edit teks judul + kisi template judul `data-a="tpl"`), **Caption** (+ Tambah caption + 3 template `S.capStyle`: `aksen` Garis Aksen bawaan,
   `kotak` Kotak Gelap per baris, `sorot` kapital bergaris hitam + 1–2 kata terpanjang emas), **Lower third** (+ Tambah lower third + 3 template `S.ltStyle`:

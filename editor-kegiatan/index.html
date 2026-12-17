@@ -2755,17 +2755,17 @@ function drawLTAlt(x, lt, t0, st) {
   const gF = `500 ${Math.round(31 * J)}px Montserrat`, gL = st === 'garis' ? opWrap(x, tt, gF, Math.min(880, AV), 0).slice(0, 3) : [];
   const kF = `600 ${Math.round(27 * J)}px Montserrat`, kL = st !== 'garis' && tt ? opWrap(x, tt, kF, Math.max(120, Math.min(860, AV - 30 - 28 - 28)), 0).slice(0, 3) : [];
   x.save(); x.globalAlpha = a;
-  if (st === 'garis') {   // bayangan lonjong lembut HANYA di belakang teks (14 Des 2026: dulu pita gelap selebar layar → di 16:9 terlihat "garis hitam panjang")
-    x.save(); let fs = 58; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > 880 && fs > 36) { fs -= 2; x.font = `800 ${fs}px Montserrat`; }
-    let tw = x.measureText(nm).width; x.font = gF; gL.forEach(l => { tw = Math.max(tw, x.measureText(l).width); }); x.restore();
-    const cx = LT_X + OX + tw * k / 2, cy = LT_Y + OY + 18 * k, rx = tw * k / 2 + 190 * k, ry = 150 * k;
-    x.save(); x.translate(cx, cy); x.scale(rx / ry, 1); const g = x.createRadialGradient(0, 0, 0, 0, 0, ry);
-    [[0, .5], [.4, .4], [.65, .22], [.85, .08], [1, 0]].forEach(([o, al]) => g.addColorStop(o, `rgba(0,0,0,${Math.min(1, al * shK('shL')).toFixed(3)})`)); x.fillStyle = g; x.fillRect(-ry * 1.05, -ry * 1.05, ry * 2.1, ry * 2.1); x.restore(); }
+  /* gaya garis: bayangan MENEMPEL di huruf (17 Des 2026, pilihan C pengguna: stroke tipis + bayangan halus), bukan lagi oval gelap di belakang teks */
   x.translate(LT_X + OX + (1 - inA) * -26, LT_Y + OY); x.scale(k, k);
   if (st === 'garis') {
-    x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 8; let fs = 58; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > 880 && fs > 36) { fs -= 2; x.font = `800 ${fs}px Montserrat`; } x.fillText(nm, 0, -14);
-    x.shadowBlur = 0; x.fillStyle = S.ltLine || '#e8b04a'; x.fillRect(0, 10, 150 * eo(t0 / .9), 5);
-    x.fillStyle = 'rgba(255,255,255,.92)'; x.shadowBlur = 6; x.font = gF; gL.forEach((l, i) => x.fillText(l, 0, 60 + i * 40 * J));
+    const K = shK('shL'); let fs = 58; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > 880 && fs > 36) { fs -= 2; x.font = `800 ${fs}px Montserrat`; }
+    const TX = (str, X, Y, lw, fill) => { x.save(); x.lineJoin = 'round'; x.miterLimit = 2;   // slider Bayangan latar (shL): 0 = tanpa, 100% = pilihan C, 200% = lebih tegas
+      if (K > 0) { x.save(); x.shadowColor = `rgba(0,0,0,${Math.min(.9, .55 * K).toFixed(3)})`; x.shadowBlur = 10 * Math.min(K, 1.5); x.shadowOffsetY = 2;
+        x.strokeStyle = `rgba(0,0,0,${Math.min(.85, .45 * K).toFixed(3)})`; x.lineWidth = lw * .6 * Math.min(K, 1.6); x.strokeText(str, X, Y); x.restore(); }
+      x.fillStyle = fill; x.fillText(str, X, Y); x.restore(); };
+    TX(nm, 0, -14, 6, '#fff');
+    x.save(); if (K > 0) { x.shadowColor = `rgba(0,0,0,${Math.min(.9, .6 * K).toFixed(3)})`; x.shadowBlur = 4; x.shadowOffsetY = 2; } x.fillStyle = S.ltLine || '#e8b04a'; x.fillRect(0, 10, 150 * eo(t0 / .9), 5); x.restore();
+    x.font = gF; gL.forEach((l, i) => TX(l, 0, 60 + i * 40 * J, 4.5, 'rgba(255,255,255,.96)'));
   } else {
     const LG = ltLogo(), lw = LG ? 66 * LG.width / LG.height : 0; let fs = 46; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > 760 && fs > 30) { fs -= 2; x.font = `800 ${fs}px Montserrat`; }
     const nw = x.measureText(nm).width, cw = (LG ? lw + 30 : 34) + nw + 40;
