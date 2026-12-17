@@ -354,6 +354,7 @@ body.dsk #srcPv.on{display:flex;flex-direction:column;position:absolute;top:5px;
 .bit:hover .im{border-color:var(--cy)}
 .bit span{display:block;margin-top:5px;font-size:11.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bit .du{position:absolute;right:5px;bottom:5px;font-size:11px;font-weight:600;font-style:normal;background:rgba(0,0,0,.65);padding:1px 5px;border-radius:4px;font-variant-numeric:tabular-nums}
+.bit .hq{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;font-size:10.5px;font-weight:700;font-style:normal;color:#fff;background:rgba(0,0,0,.72);padding:3px 8px;border-radius:10px;pointer-events:none}
 .bit .ad{position:absolute;left:5px;top:5px;font-size:10.5px;font-weight:700;font-style:normal;background:rgba(0,0,0,.65);padding:1px 6px;border-radius:4px}
 .bit .pl,.bit .rm{position:absolute;width:26px;height:26px;border-radius:50%;display:none;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.5)}
 .bit .pl{right:5px;top:5px;background:var(--cy)}.bit .pl svg{width:16px;height:16px;stroke:#04141a;stroke-width:2.6}
@@ -4829,6 +4830,7 @@ function refresh() { buildTimeline(); draw(); if (tool === 'edit') renderSheet()
    suaranya terbaca, gambarnya tidak (kolase diam, hanya suara). Di aplikasi laptop (Electron) video seperti itu
    otomatis diubah ke H.264 lewat ffmpeg bawaan (window.vortexNative); di browser biasa muncul petunjuk. */
 async function vidOk(f) {
+  if (window.__vidOkTest) return window.__vidOkTest(f);   // uji: meniru laptop Windows yang punya dekoder HEVC
   if (!f || !(/^video\//.test(f.type) || /\.(mov|mp4|m4v|3gp)$/i.test(f.name))) return true;
   let d; try { d = await mp4Demux(f); } catch (e) { return true; }
   if (!/^(hvc1|hev1)/.test(d.codec)) return true;
@@ -4861,6 +4863,47 @@ async function vidOk(f) {
    "Memeriksa video 3 dari 12" (fixVids, mode st) lalu "Membuat thumbnail 5 dari 12" (binPump) + persen + bilah biru; kartu tanpa thumbnail berputar. */
 function binStat(msg, frac) { const b = $('binSt'); if (!b) return; if (msg == null) { b.classList.remove('on'); return; }
   b.classList.add('on'); b.querySelector('b').textContent = msg; b.querySelector('em').textContent = frac == null ? '' : Math.floor(Math.min(1, frac) * 100) + '%'; b.querySelector('u').style.width = (frac == null ? 0 : Math.min(1, frac) * 100) + '%'; }
+/* Warna HDR di latar (17 Des 2026, keluhan pengguna "tiap impor harus menunggu, bagaimana kalau 100 footage"; meniru CapCut): video HDR iPhone yang
+   bisa dibaca langsung masuk Media/timeline, ffmpeg mengubahnya ke SDR di antrean latar (2 sekaligus, label "Warna HDR n%" di kartu Media). Selesai =
+   file diganti di Media & semua klip (posisi, potongan, pengaturan tetap). Export menunggu antrean (hdrWait). HDR_DONE: asli → hasil (impor ulang tidak diubah lagi). */
+const HDRQ = [], HDR_P = new Map(), HDR_DONE = new Map(), HDR_RUN = new Set();
+const hdrJob = key => [...HDR_RUN].find(j => j.key === key);
+function hdrQueue(f) {
+  const key = binKey(f); if (HDR_P.has(key)) return;
+  let res; HDR_P.set(key, new Promise(r => res = r)); HDRQ.push({ f, key, res, q: 0 }); setTimeout(hdrPump, 0);
+}
+function hdrPump() {
+  while (HDR_RUN.size < 2 && HDRQ.length) {
+    const j = HDRQ.shift(); HDR_RUN.add(j);
+    hdrConv(j).finally(() => { HDR_RUN.delete(j); HDR_P.delete(j.key); j.res(); binRender(true); if (!HDR_P.size) toast('Warna semua video HDR sudah disesuaikan'); hdrPump(); });
+  }
+}
+function hdrBadge(key, q) { const i = MEDIA.findIndex(m => m.key === key), el = i >= 0 && document.querySelector('.bit[data-bi="' + i + '"] .hq'); if (el) el.textContent = 'Warna HDR ' + Math.round(q * 100) + '%'; }
+async function hdrConv(j) {
+  const VN = window.vortexNative;
+  try {
+    const url = await VN.toH264(VN.pathOf(j.f), q => { j.q = q; hdrBadge(j.key, q); }, { hdr: true });
+    const b = await (await fetch(url)).blob(), nf = new File([b], j.f.name.replace(/\.[^.]+$/, '') + '.mp4', { type: 'video/mp4', lastModified: j.f.lastModified || Date.now() });
+    HDR_DONE.set(j.key, nf); hdrSwap(j.key, nf);
+  } catch (e) { dlog('warna HDR gagal · ' + j.f.name + ' · ' + ((e && e.message) || e)); toast('Warna video ' + j.f.name + ' gagal disesuaikan, dipakai apa adanya'); }
+}
+function hdrSwap(key, nf) {
+  const m = MEDIA.find(x => x.key === key); if (m) { m.file = nf; m.key = binKey(nf); }
+  const cs = clips.filter(c => c.file && binKey(c.file) === key); if (!cs.length) return;
+  const url = URL.createObjectURL(nf);
+  cs.forEach(c => { c.file = nf; c.url = url; c.storedOk = false; c.proxy = null; });
+  players.forEach(q => { unloadV(q.v); q.url = ''; q.seg = -1; });
+  const v = attachV(document.createElement('video')); v.muted = true; v.preload = 'auto';   // thumbnail timeline dengan warna baru
+  const end = () => { v.removeAttribute('src'); v.load(); v.remove(); };
+  v.onloadedmetadata = () => { try { v.currentTime = Math.min((cs[0].dur || 3) / 2, 1.5); } catch (e) { end(); } };
+  v.onseeked = () => { try { cs.forEach(x => setThumb(x, v, v.videoWidth, v.videoHeight)); } catch (e) {} end(); };
+  v.onerror = end; v.src = url;
+  if (!playing && !exporting) draw();
+  autosave();
+}
+async function hdrWait(cancel, msg) {
+  while (HDR_P.size && !(cancel && cancel())) { if (msg) msg('Menunggu warna HDR selesai disesuaikan · ' + HDR_P.size + ' video'); await Promise.race([...HDR_P.values(), new Promise(r => setTimeout(r, 500))]); }
+}
 async function fixVids(list, st) {   // daftar file → daftar file yang gambarnya bisa dibaca (HEVC diubah ke H.264 di aplikasi laptop); st = tampilkan status di panel Media
   const out = [], VN = window.vortexNative, L = [...list], nv = L.filter(f => /^video\//.test(f.type)).length; let k = 0;
   if (st && !MOBILE && L.length) binStat(nv ? 'Memeriksa video 1 dari ' + nv : 'Mengimpor ' + L.length + ' file', 0);
@@ -4868,8 +4911,10 @@ async function fixVids(list, st) {   // daftar file → daftar file yang gambarn
     if (st && !MOBILE && /^video\//.test(f.type)) { k++; binStat('Memeriksa video ' + k + ' dari ' + nv, (k - 1) / nv / 2); binB0 = .5; }
     /* aplikasi laptop (16 Des 2026, laporan pengguna "hasil render di laptop cerah banget"): video HDR iPhone (HLG) ikut diubah ffmpeg ke SDR
        (HLG dibaca sebagai video biasa BT.709 + saturasi 1,15 — tampilan paling alami dari uji), walau gambarnya bisa dibaca */
-    let hdr = ''; if (VN && VN.toH264 && /^video\//.test(f.type)) { try { hdr = (await mp4Demux(f)).hdr || ''; } catch (e) {} }
+    let hdr = ''; if (VN && VN.toH264 && /^video\//.test(f.type)) { const dn = HDR_DONE.get(binKey(f)); if (dn) { out.push(dn); continue; } try { hdr = (await mp4Demux(f)).hdr || ''; } catch (e) {} }
     if (!hdr && await vidOk(f)) { out.push(f); continue; }
+    /* HDR yang gambarnya bisa dibaca: langsung dipakai, warna disesuaikan di latar (seperti CapCut) — lihat hdrQueue */
+    if (hdr && VN.pathOf && VN.pathOf(f) && await vidOk(f)) { out.push(f); hdrQueue(f); continue; }
     if (VN && VN.toH264 && VN.pathOf && VN.pathOf(f)) {
       const lbl = hdr ? 'Menyesuaikan warna video HDR ' : 'Menyiapkan ', lbl2 = hdr ? '' : ' (format HEVC iPhone)';
       try { toast(lbl + f.name + lbl2 + ' · 0%'); if (st) binStat(lbl + f.name, (k - 1) / Math.max(1, nv) / 2);
@@ -4983,7 +5028,7 @@ function binRender(force) {
   const sig = MEDIA.map(m => m.key + (m.thumb ? 1 : m.tfail ? 2 : 0) + ':' + binUsed(m)).join(',');
   if (!force && sig === binSig) return; binSig = sig;
   $('binN').textContent = MEDIA.length ? MEDIA.length + ' footage' : '';
-  box.innerHTML = MEDIA.length ? MEDIA.map((m, i) => { const u = binUsed(m); return `<div class="bit" draggable="true" data-bi="${i}" title="${esc(m.name)} · seret ke timeline atau klik +"><div class="im${m.thumb || m.tfail ? '' : ' wait'}" style="${m.thumb ? `background-image:url(${m.thumb})` : ''}">${u ? '<i class="ad">Dipakai</i>' : ''}${m.type === 'video' && m.dur ? `<i class="du">${fmt(m.dur)}</i>` : m.type === 'image' ? '<i class="du">Foto</i>' : ''}<button class="pl" data-ba="add" aria-label="Tambahkan ke timeline" title="Tambahkan di playhead"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="rm" data-ba="rm" aria-label="Hapus dari Media" title="Hapus dari Media"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div><span>${esc(m.name)}</span></div>`; }).join('')
+  box.innerHTML = MEDIA.length ? MEDIA.map((m, i) => { const u = binUsed(m); return `<div class="bit" draggable="true" data-bi="${i}" title="${esc(m.name)} · seret ke timeline atau klik +"><div class="im${m.thumb || m.tfail ? '' : ' wait'}" style="${m.thumb ? `background-image:url(${m.thumb})` : ''}">${u ? '<i class="ad">Dipakai</i>' : ''}${HDR_P.has(m.key) ? `<i class="hq">Warna HDR ${Math.round(((HDRQ.find(j => j.key === m.key) || hdrJob(m.key) || {}).q || 0) * 100)}%</i>` : ''}${m.type === 'video' && m.dur ? `<i class="du">${fmt(m.dur)}</i>` : m.type === 'image' ? '<i class="du">Foto</i>' : ''}<button class="pl" data-ba="add" aria-label="Tambahkan ke timeline" title="Tambahkan di playhead"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button class="rm" data-ba="rm" aria-label="Hapus dari Media" title="Hapus dari Media"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></div><span>${esc(m.name)}</span></div>`; }).join('')
     : '<div class="bin-e" data-ba="imp"><b>Impor footage</b>Klik di sini atau seret video / foto dari folder ke panel ini.<br>Setelah itu seret ke timeline atau klik tombol +.</div>';
 }
 var dskOn = false;
@@ -6960,6 +7005,7 @@ async function startFastExport() {
   $('mStop').onclick = () => { cancel = true; };
   try {
     await new Promise(r => setTimeout(r, 50));
+    await hdrWait(() => cancel, m => { $('ptxt').textContent = m; }); if (cancel) throw new Error('dibatalkan');
     const blob = await renderFast((p, m) => { $('pbar').style.width = (p * 100).toFixed(1) + '%'; $('ptxt').textContent = m; }, () => cancel);
     exporting = null; showResult(blob, 'MP4'); queueProxies();
   } catch (e) {
@@ -7004,6 +7050,7 @@ async function waitReady() {
 async function startExport(mime, ext, monitor) {
   ensureCtx();
   mBody.innerHTML = `<p>Merender… <span class="tc" id="ptxt">0:00</span></p><div class="bar"><i id="pbar"></i></div><p class="hint">Tetap di tab ini sampai selesai.</p><button class="btn" id="mStop">Hentikan</button>`;
+  await hdrWait(null, m => { $('ptxt').textContent = m; });
   await waitReady();
   let ecv = null, ectx = null;
   if (is720()) { const [w7, h7] = outWH(); ecv = mk(w7, h7); ectx = ecv.getContext('2d'); ectx.imageSmoothingQuality = 'high'; ectx.drawImage(cv, 0, 0, w7, h7); }

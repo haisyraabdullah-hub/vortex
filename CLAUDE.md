@@ -464,6 +464,12 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   `zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv` (warna benar, tanpa bagian terbakar); bila ffmpeg
   gagal (mis. tanpa zscale) → `HDR_A` cara lama `scale=…bt2020→bt709,eq=saturation=1.15` (pucat) + catatan di `vortex-log.txt`. Uji asap CI mencetak `FFMPEG zscale … tonemap …`. Uji: `test/hdrdet.js`, `test/hdrlaptop.js` (tiruan vortexNative), file uji `test/iphone_hlg.mp4`
   TIDAK disimpan di repo (milik pengguna). Tablet (Media3) tetap tone mapping OpenGL.
+  **Impor tidak lagi menunggu konversi HDR** (17 Des 2026, keluhan pengguna "tiap impor menunggu, bagaimana kalau 100 footage"; meniru CapCut): HDR yang
+  gambarnya BISA dibaca (`vidOk`, Windows punya dekoder HEVC) langsung masuk Media/timeline, lalu `hdrQueue(f)` mengubah warnanya di latar (2 sekaligus,
+  `HDR_RUN`, ffmpeg berprioritas rendah di `main.js`), label "Warna HDR n%" (`.bit .hq`) di kartu. Selesai → `hdrSwap`: file diganti di MEDIA (key baru) & semua
+  klip yang memakainya (`c.file/url`, pemutar dilepas, thumbnail timeline dibuat ulang, autosave); `HDR_DONE` (kunci asli → hasil) mencegah impor ulang dikonversi
+  lagi. Export (`startFastExport`, `startExport`) menunggu `hdrWait`. Video yang TIDAK bisa dibaca tetap diubah dulu (memblokir) seperti dulu. LUT 3D pengganti
+  zscale sudah dicoba: hampir tidak lebih cepat (hambatan di decode) dan warna meleset → tidak dipakai. Uji: `test/hdrbg.js` (`window.__vidOkTest` = tiruan dekoder HEVC).
 - **Video HEVC iPhone** (11 Des 2026, kolase foto+video diam, hanya suara): Chromium tanpa dekoder HEVC perangkat keras membaca suaranya saja.
   `vidOk(f)` (codec hvc1/hev1 + `VideoDecoder.isConfigSupported` + cek `<video>.videoWidth`) dan `fixVids(list)` dipanggil di semua jalur impor
   (`#inClips`, drop, `#inBin`, `#inSwap` Ganti, `#inCol` Kolase). Di **aplikasi laptop** `window.vortexNative.toH264(path, onProg)` (preload

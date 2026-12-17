@@ -34,6 +34,7 @@ ipcMain.handle('toH264', (ev, src, id, opt) => new Promise((resolve, reject) => 
   const run = vf => new Promise((ok, no) => {
     const p = spawn(ff, ['-y', '-hide_banner', '-i', src, '-map', '0:v:0', '-map', '0:a:0?', ...vf, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
       '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', part], { windowsHide: true });
+    try { require('os').setPriority(p.pid, require('os').constants.priority.PRIORITY_BELOW_NORMAL); } catch (e) {}   // konversi di latar: editor tetap lancar
     let dur = 0, err = '';
     p.stderr.on('data', d => { const s = d.toString(); err = (err + s).slice(-2000);
       const m = /Duration: (\d+):(\d+):([\d.]+)/.exec(s); if (m) dur = +m[1] * 3600 + +m[2] * 60 + +m[3];
