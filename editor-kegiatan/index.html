@@ -2756,12 +2756,16 @@ function ltAvail(lt, k) { return (W - 40 - LT_X - ((lt && lt.ox) || 0)) / (k * s
 function ltWrap(words, fits) { const L = []; let cur = ''; for (const w of words) { const t = cur ? cur + ' ' + w : w; if (!cur || fits(t)) cur = t; else { L.push(cur); cur = w; } } if (cur) L.push(cur); return L; }
 /* nama gaya garis: dibungkus ke baris berikut bila melewati tepi kanan frame (17 Des 2026, permintaan pengguna: lower third diperbesar jangan mepet sudut frame);
    maks 2 baris di 58 px, baru mengecil (min 36) bila tetap tidak muat */
-function ltGName(x, nm, AV) {
-  const mw = Math.min(880, AV), key = 'ltg|' + nm + '|' + Math.round(mw); if (tcache.has(key)) return tcache.get(key);
-  x.save(); let fs = 58, L;
-  for (; fs >= 36; fs -= 2) { x.font = `800 ${fs}px Montserrat`; L = ltWrap((nm || '').split(/\s+/).filter(Boolean), t => x.measureText(t).width <= mw);
+/* 2 baris seimbang: pilih titik potong dengan baris terlebar paling pendek (tanpa sisa satu kata menggantung) */
+function ltBal(x, text, mw) { const w = text.split(/\s+/).filter(Boolean); let best = null, bm = 1e9;
+  for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(' '), b = w.slice(i).join(' '), m = Math.max(x.measureText(a).width, x.measureText(b).width); if (m <= mw && m < bm) { bm = m; best = [a, b]; } } return best; }
+function ltWrapBal(x, text, font, mw) { x.save(); x.font = font; let L = opWrap(x, text, font, mw, 0).slice(0, 3); if (L.length === 2) L = ltBal(x, text, mw) || L; x.restore(); return L; }
+function ltGName(x, nm, AV, f0 = 58, fmin = 36) {
+  const mw = Math.min(880, AV), key = 'ltg|' + nm + '|' + Math.round(mw) + '|' + f0; if (tcache.has(key)) return tcache.get(key);
+  x.save(); let fs = f0, L;
+  for (; fs >= fmin; fs -= 2) { x.font = `800 ${fs}px Montserrat`; L = ltWrap((nm || '').split(/\s+/).filter(Boolean), t => x.measureText(t).width <= mw);
     if (L.length <= 2 && L.every(l => x.measureText(l).width <= mw)) break; }
-  if (fs < 36) fs = 36; x.restore(); const r = { fs, L: L && L.length ? L : [''], lh: Math.round(fs * 1.12) }; tcache.set(key, r); return r;
+  if (fs < fmin) fs = fmin; x.font = `800 ${fs}px Montserrat`; if (L && L.length === 2) L = ltBal(x, L.join(' '), mw) || L; x.restore(); const r = { fs, L: L && L.length ? L : [''], lh: Math.round(fs * 1.12) }; tcache.set(key, r); return r;
 }
 function ltParts(name, title, TX, tMax) {
   const mode = S.ltCase === 'asis' || S.ltCase === 'lower' ? S.ltCase : 'upper', kc = mode !== 'upper', J = scK('ltJSc'), tm = Math.round(tMax || 1e4), key = 'lt|' + name + '|' + title + '|' + TX + '|' + mode + '|' + J + '|' + tm;
@@ -2786,7 +2790,10 @@ function trimCanvas(img) { // keep the visible part of a logo, transparency pres
 (() => { const im = new Image(); im.onload = () => { LTDEF = trimCanvas(im); if (typeof draw === 'function') draw(); }; im.src = 'assets/logo-lt-default.png'; })();
 function ltLogo() { return S.ltLogo === 'none' ? null : S.ltLogo === 'main' ? EMB : S.ltLogo === 'custom' ? (LTCUST || LTDEF) : LTDEF; }
 /* Template lower third (12 Des 2026, disetujui): label (bawaan, desain G) · garis (tanpa kotak, garis emas tipis) · kapsul (kapsul putih + pita biru) */
-const LT_STYLES = [['label', 'Label Jabatan'], ['garis', 'Garis Tipis'], ['kapsul', 'Kapsul Putih']];
+const LT_STYLES = [['label', 'Label Jabatan'], ['garis', 'Garis Tipis'], ['kapsul', 'Kapsul Putih'], ['bilah', 'Bilah Samping'], ['blok', 'Blok Berita'], ['kaca', 'Kaca Gelap']];
+/* gaya baru 17 Des 2026 (rancangan A/B/C disetujui pengguna dari rancangan-lowerthird-baru.png): nama dibungkus ≤ 2 baris ke atas, lalu mengecil */
+const LT_NW = { garis: [58, 36, 0], bilah: [54, 34, 30], blok: [48, 30, 48], kaca: [48, 30, 64] };   // [ukuran awal, minimum, ruang samping]
+function ltNameW(st, x, nm, AV) { const q = LT_NW[st]; return q ? ltGName(x, nm, AV - q[2], q[0], q[1]) : null; }
 function drawLTAlt(x, lt, t0, st) {
   const DUR = lt.d || 7, inA = eo(t0 / .55), outA = 1 - eo((t0 - (DUR - .5)) / .5), a = Math.min(inA, outA); if (a <= 0) return;
   const k = LT_S / .82, OX = lt.ox || 0, OY = lt.oy || 0, nm = lt.name || '', tt = lt.title || '', J = scK('ltJSc'), AV = ltAvail(lt, k);
@@ -2796,7 +2803,7 @@ function drawLTAlt(x, lt, t0, st) {
   /* gaya garis: bayangan MENEMPEL di huruf (17 Des 2026, pilihan C pengguna: stroke tipis + bayangan halus), bukan lagi oval gelap di belakang teks */
   x.translate(LT_X + OX + (1 - inA) * -26, LT_Y + OY); x.scale(k, k);
   if (st === 'garis') {
-    const K = shK('shL'), GN = ltGName(x, nm, AV); x.font = `800 ${GN.fs}px Montserrat`;
+    const K = shK('shL'), GN = ltNameW('garis', x, nm, AV); x.font = `800 ${GN.fs}px Montserrat`;
     const TX = (str, X, Y, lw, fill) => { x.save(); x.lineJoin = 'round'; x.miterLimit = 2;   // slider Bayangan latar (shL): 0 = tanpa, 100% = pilihan C, 200% = lebih tegas
       if (K > 0) { x.save(); x.shadowColor = `rgba(0,0,0,${Math.min(.9, .55 * K).toFixed(3)})`; x.shadowBlur = 10 * Math.min(K, 1.5); x.shadowOffsetY = 2;
         x.strokeStyle = `rgba(0,0,0,${Math.min(.85, .45 * K).toFixed(3)})`; x.lineWidth = lw * .6 * Math.min(K, 1.6); x.strokeText(str, X, Y); x.restore(); }
@@ -2804,6 +2811,38 @@ function drawLTAlt(x, lt, t0, st) {
     GN.L.forEach((l, i) => TX(l, 0, -14 - (GN.L.length - 1 - i) * GN.lh, 6, '#fff'));   // baris nama tambahan naik ke atas, garis & jabatan tetap
     x.save(); if (K > 0) { x.shadowColor = `rgba(0,0,0,${Math.min(.9, .6 * K).toFixed(3)})`; x.shadowBlur = 4; x.shadowOffsetY = 2; } x.fillStyle = S.ltLine || '#e8b04a'; x.fillRect(0, 10, 150 * eo(t0 / .9), 5); x.restore();
     x.font = gF; gL.forEach((l, i) => TX(l, 0, 60 + i * 40 * J, 4.5, 'rgba(255,255,255,.96)'));
+  } else if (st === 'bilah' || st === 'blok' || st === 'kaca') {
+    const K = shK('shL'), AC = S.ltCol && S.ltCol !== '#d35e00' ? S.ltCol : '#2ea6ff', GN = ltNameW(st, x, nm, AV), n = GN.L.length, lh = GN.lh;
+    const TX = (str, X, Y, lw, fill) => { x.save(); x.lineJoin = 'round'; x.miterLimit = 2;
+      if (K > 0) { x.save(); x.shadowColor = `rgba(0,0,0,${Math.min(.9, .55 * K).toFixed(3)})`; x.shadowBlur = 10 * Math.min(K, 1.5); x.shadowOffsetY = 2;
+        x.strokeStyle = `rgba(0,0,0,${Math.min(.85, .45 * K).toFixed(3)})`; x.lineWidth = lw * .6 * Math.min(K, 1.6); x.strokeText(str, X, Y); x.restore(); }
+      x.fillStyle = fill; x.fillText(str, X, Y); x.restore(); };
+    const nF = `800 ${GN.fs}px Montserrat`;
+    if (st === 'bilah') {   // A · bilah tegak berwarna di kiri, tanpa kotak, bayangan menempel di huruf
+      const tF = `500 ${Math.round(31 * J)}px Montserrat`, tL = tt ? ltWrapBal(x, tt, tF, Math.min(880, AV - 30)) : [], RH = 40 * J;
+      const top = -14 - (n - 1) * lh - GN.fs * .78, bot = tL.length ? 54 + (tL.length - 1) * RH + 8 : 8, p = eo(t0 / .6);
+      x.save(); if (K > 0) { x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 6; x.shadowOffsetY = 2; } x.fillStyle = AC; x.fillRect(0, top, 8, (bot - top) * p); x.restore();
+      x.font = nF; GN.L.forEach((l, i) => TX(l, 30, -14 - (n - 1 - i) * lh, 6, '#fff'));
+      x.font = tF; tL.forEach((l, i) => TX(l, 30, 46 + i * RH, 4.5, 'rgba(255,255,255,.95)'));
+    } else if (st === 'blok') {   // B · nama di kotak putih (huruf gelap), jabatan di pita warna — gaya berita TV
+      const tF = `600 ${Math.round(28 * J)}px Montserrat`, tL = tt ? ltWrapBal(x, tt, tF, Math.min(880, AV - 40)) : [], BH = Math.round(GN.fs * 1.62), TH = Math.round(50 * J), p = eo(t0 / .5), p2 = eo((t0 - .2) / .5);
+      x.font = nF; GN.L.forEach((l, i) => { const y = -(n - 1 - i) * BH, w = x.measureText(l).width + 48;
+        x.save(); x.beginPath(); x.rect(0, y - BH * .78, w * p, BH); x.clip(); x.save(); x.shadowColor = `rgba(0,0,0,${(.35 * Math.min(K, 2)).toFixed(3)})`; x.shadowBlur = 18; x.fillStyle = '#fff'; x.fillRect(0, y - BH * .78, w, BH); x.restore();
+        x.fillStyle = '#10161f'; x.fillText(l, 24, y); x.restore(); });
+      x.font = tF; tL.forEach((l, i) => { const y0 = BH * .22 + i * TH, w = x.measureText(l).width + 40;
+        x.save(); x.beginPath(); x.rect(0, y0, w * p2, TH); x.clip(); x.fillStyle = AC; x.fillRect(0, y0, w, TH); x.fillStyle = '#fff'; x.fillText(l, 20, y0 + TH * .7); x.restore(); });
+    } else {   // C · kartu kaca gelap: latar di belakang kartu dibuat buram + gelap transparan, garis aksen pendek
+      const tF = `500 ${Math.round(28 * J)}px Montserrat`, tL = tt ? ltWrapBal(x, tt, tF, Math.min(880, AV - 64)) : [], RH = 38 * J;
+      x.font = nF; let mw = Math.max(...GN.L.map(l => x.measureText(l).width)); x.font = tF; tL.forEach(l => { mw = Math.max(mw, x.measureText(l).width); });
+      const top = -84 - (n - 1) * lh, bot = tL.length ? 46 + (tL.length - 1) * RH + 34 : 36, cw = mw + 64, ch = bot - top;
+      try { const M = x.getTransform(), p0 = M.transformPoint(new DOMPoint(0, top)), p1 = M.transformPoint(new DOMPoint(cw, bot)), cv = x.canvas;
+        const sx = Math.max(0, Math.floor(p0.x)), sy = Math.max(0, Math.floor(p0.y)), sw = Math.min(cv.width, Math.ceil(p1.x)) - sx, sh = Math.min(cv.height, Math.ceil(p1.y)) - sy;
+        if (sw > 4 && sh > 4 && 'filter' in x) { x.save(); x.beginPath(); x.roundRect(0, top, cw, ch, 22); x.clip(); x.setTransform(1, 0, 0, 1, 0, 0); x.filter = `blur(${Math.round(14 * M.a)}px)`; x.drawImage(cv, sx, sy, sw, sh, sx, sy, sw, sh); x.restore(); } } catch (e) {}
+      x.save(); x.fillStyle = `rgba(10,14,20,${Math.min(.9, .55 * Math.max(K, .2)).toFixed(3)})`; x.beginPath(); x.roundRect(0, top, cw, ch, 22); x.fill(); x.strokeStyle = 'rgba(255,255,255,.14)'; x.lineWidth = 1.5; x.stroke(); x.restore();
+      x.fillStyle = AC; x.beginPath(); x.roundRect(32, top + 26, 56 * eo(t0 / .7), 6, 3); x.fill();
+      x.font = nF; x.fillStyle = '#fff'; GN.L.forEach((l, i) => x.fillText(l, 32, 4 - (n - 1 - i) * lh));
+      x.font = tF; x.fillStyle = 'rgba(255,255,255,.88)'; tL.forEach((l, i) => x.fillText(l, 32, 50 + i * RH));
+    }
   } else {
     const LG = ltLogo(), lw = LG ? 66 * LG.width / LG.height : 0; const kMax = Math.min(760, AV - (LG ? lw + 30 : 34) - 52); let fs = 46; x.font = `800 ${fs}px Montserrat`; while (x.measureText(nm).width > kMax && fs > 24) { fs -= 2; x.font = `800 ${fs}px Montserrat`; }
     const nw = x.measureText(nm).width, cw = (LG ? lw + 30 : 34) + nw + 40;
@@ -2867,7 +2906,7 @@ function ltScrimAt(x, ox, oy) {   // bayangan lembut yang sama dengan SCRIM_LT, 
 function ltBox(lt) { const b = ltBox0(lt), K = scK('ltSc'); if (K === 1) return b; const ax = LT_X + (lt.ox || 0), ay = LT_Y + (lt.oy || 0);
   return { x: ax + (b.x - ax) * K, y: ay + (b.y - ay) * K, w: b.w * K, h: b.h * K }; }
 function ltBox0(lt) {   // kotak lower third di kanvas 1080x1920 (sudah termasuk geseran), dihitung dengan ukuran yang sama seperti drawLT
-  if ((S.ltStyle || 'label') !== 'label') { const k = LT_S / .82, J = scK('ltJSc'), ex = (S.ltStyle === 'garis' && lt.name) ? (() => { const g = ltGName(ctx, lt.name, ltAvail(lt, k)); return (g.L.length - 1) * g.lh; })() : 0; return { x: LT_X - 14 * k + (lt.ox || 0), y: LT_Y - (90 + ex) * k + (lt.oy || 0), w: 900 * k, h: (130 + ex + 130 * J) * k }; }
+  if ((S.ltStyle || 'label') !== 'label') { const k = LT_S / .82, J = scK('ltJSc'), ex = (LT_NW[S.ltStyle] && lt.name) ? (() => { const g = ltNameW(S.ltStyle, ctx, lt.name, ltAvail(lt, k)); return (g.L.length - 1) * g.lh; })() : 0; return { x: LT_X - 14 * k + (lt.ox || 0), y: LT_Y - (90 + ex) * k + (lt.oy || 0), w: 900 * k, h: (130 + ex + 130 * J) * k }; }
   const X0 = 48, CY = 1480, LG = ltLogo(); let lw0 = 0, lh0 = 0;
   if (LG) { const k = Math.min(132 / LG.height, 150 / LG.width); lw0 = LG.width * k; lh0 = LG.height * k; }
   const TX = LG ? X0 + lw0 + 26 : 56, { nm, tt, tts, lw, rh } = ltParts(lt.name, lt.title, TX, X0 + ltAvail(lt, LT_S) - (TX + 8));

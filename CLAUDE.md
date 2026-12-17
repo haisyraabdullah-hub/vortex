@@ -239,7 +239,14 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   kata yang melewatinya turun ke baris berikut (maks 3).
   **Nama lower third ikut tepi frame** (17 Des 2026, foto pengguna: Ukuran 140% → nama mepet/terpotong di tepi kanan): gaya `garis` membungkus nama ke baris 2
   (`ltGName(x, nm, AV)`: lebar min(880, `ltAvail`), maks 2 baris di 58 px, baru mengecil sampai 36; baris tambahan naik ke ATAS, garis emas & jabatan tetap;
-  `ltBox0` ikut meninggi). Gaya `label` (nama = satu gambar `txt`) dan `kapsul` mengecilkan nama sampai muat lebar tersedia (min 26/24 px). Uji: `test/ltwrap.js`. Gaya `label`: `ltParts(…, tMax)` → `tts` (satu label oranye per baris, tinggi `rh` = 40×J, sela 6),
+  `ltBox0` ikut meninggi). Gaya `label` (nama = satu gambar `txt`) dan `kapsul` mengecilkan nama sampai muat lebar tersedia (min 26/24 px). Uji: `test/ltwrap.js`.
+  **3 template lower third baru** (17 Des 2026, A/B/C disetujui pengguna dari `rancangan-lowerthird-baru.png`; D/E/F diminta dirancang ulang berhuruf BESAR untuk orang
+  tua → `rancangan-lowerthird-DEF-besar.png`, menunggu persetujuan): `LT_STYLES` + `bilah` (Bilah Samping: bilah tegak warna aksen, tanpa kotak, stroke+bayangan
+  menempel huruf), `blok` (Blok Berita: nama di kotak putih huruf gelap, jabatan di pita warna, muncul memanjang), `kaca` (Kaca Gelap: kartu bersudut 22 px,
+  latar di belakangnya diburamkan — `drawImage(x.canvas…)` dengan `filter blur` di koordinat layar — + gelap transparan 55%×Bayangan latar, garis aksen pendek).
+  Warna aksen = `S.ltCol` (tab Warna). Nama: `ltNameW(st…)` / `LT_NW` (ukuran awal, minimum, ruang samping) → `ltGName` (≤ 2 baris, lalu mengecil);
+  2 baris diseimbangkan `ltBal` (tanpa satu kata menggantung), jabatan `ltWrapBal`. `ltBox0` meninggi sesuai baris nama. Uji: `test/ltwrap2.js`
+  (env `ST=bilah,blok,kaca SC=100|140 BG=…`), `test/ltcards.js` (6 kartu di Teks › Lower third). Gaya `label`: `ltParts(…, tMax)` → `tts` (satu label oranye per baris, tinggi `rh` = 40×J, sela 6),
   garis aksen setinggi semua baris, `ltBox0` ikut. Gaya `garis`/`kapsul`: `opWrap` dengan lebar min(880/860, sisa frame), huruf ×J. Uji: `test/ltjab.js`.
 - **Slider "Bayangan latar" untuk judul, caption, lower third** (14 Des 2026, permintaan pengguna): `S.shJ` / `S.shC` / `S.shL` 0–200% (kosong = 100% =
   tampilan lama), dibaca `shK(k)`, slider `shUI(k, label)` (`[data-shk]`, semua slider kunci sama ikut sinkron) di Edit judul › Text, Tambah/Edit caption
