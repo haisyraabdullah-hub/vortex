@@ -125,6 +125,12 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
     Ekstrak / Kutipan + kategori Musik (`ML_CATS`: Semua, Korporat, Semangat, Religi; `MUSLIB[].cat`), kanan = cari (`data-mlq`), kartu lagu dengan
     tombol putar (`data-mlpv`) dan + (`data-mluse`). HP / jendela sempit tetap layar penuh. Jalur audio ekstrak memakai kelas `.txk` (bukan `.tx`, yang
     dipakai teks kartu musik). Uji: `test/mldsk.js`, `test/mlhp.js`.
+  - **Panel Musik kanan dari "+ Tambah musik"** (17 Des 2026, rancangan B dipilih pengguna dari `rancangan-musik-kanan.png`): di desktop/tablet, klik kotak
+    `.aud.empty` di timeline (belum ada musik) → `musAddOpen()` membuka sheet `musadd` (judul "Musik") di panel Properti kanan (`dskZone = 'insp'`). Dua tab
+    (`maTab`): **Pilihan musik** (kategori `ML_CATS` → `mlCat`, cari `[data-maq]` → `mlQ`, daftar `maList()`: ▶ dengar lewat `mlPrev`, **+** `maUse` = `loadLib`
+    mulai detik 0, lalu `showCtx('aud')`) dan **Tambah musik** (`.mabig`: **Pilih musik MP3** → `#inMusic`, **Ekstrak audio** → `extractAudio()`). Pendengar
+    klik `sheet` fase capture untuk `data-a="ma*"`; `closeSheet` menghentikan pratinjau lagu. Bila sudah ada musik, klik jalur Musik tetap `showCtx('aud')`.
+    HP tidak berubah. `__app.music` kini bisa disetel (uji). Uji: `test/musadd.js`. (`test/mldsk.js` sudah gagal sebelum ini.)
   - **Kutipan narasumber** (`S.vos`, `voNew`/`voPicker`/`voSchedule`/`musCurve`): suara diambil dari video wawancara
     (WAV mono 24 kHz di files store), diputar di atas footage sebagai baris ungu di trek musik; bisa digeser,
     dipotong ujung kanan, Ubah/Hapus. Musik turun ke 22% selama kutipan (`S.voDuck`). Tersedia di Malas dan Santai

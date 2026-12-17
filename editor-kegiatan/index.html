@@ -1251,6 +1251,35 @@ body .home.hm2 .pl-body b{font-size:14.5px;font-weight:600}body .home.hm2 .pl-da
 body .home.hm2 .empty{color:#8b9099;font-size:13px;margin:6px 0}
 body .home.hm2 .pl-open{grid-template-columns:88px minmax(0,1fr);gap:12px;padding:10px 0}
 .adjx{margin-top:10px}.adjx .tfbadge em{display:none}.adjx .adjall{width:100%;margin-top:10px;height:34px;font-size:13px}
+
+/* panel Musik kanan (rancangan B, 17 Des 2026) */
+.matabs{display:flex;gap:4px;background:#14151a;border-radius:10px;padding:4px;margin:2px 0 12px}
+.matabs button{flex:1;border:0;background:none;color:#9aa0aa;font:700 13px Montserrat,sans-serif;padding:9px 4px;border-radius:7px;cursor:pointer}
+.matabs button.on{background:var(--cy,#2ea6ff);color:#fff}
+.machips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.machips button{border:0;border-radius:16px;padding:6px 12px;background:#24262d;color:#b8bdc6;font:600 12px Montserrat,sans-serif;cursor:pointer}
+.machips button.on{background:#e8eaee;color:#111}
+.masr{display:flex;align-items:center;gap:8px;background:#14151a;border-radius:9px;padding:0 12px;margin-bottom:8px}
+.masr svg{width:16px;height:16px;stroke:#6c727c;fill:none;stroke-width:2;flex:none}
+.masr input{flex:1;background:none;border:0;outline:0;color:#e8eaee;font:500 13px Montserrat,sans-serif;padding:10px 0;min-width:0}
+.malist{display:flex;flex-direction:column;margin:0 -8px}
+.mait{display:grid;grid-template-columns:42px minmax(0,1fr) 30px 30px;gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer}
+.mait:hover{background:#24262d}.mait.cur,.mait.pl{background:#22303d}
+.mait .cv{width:42px;height:42px;border-radius:8px;display:grid;place-items:center}
+.mait .cv svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2}
+.mait .tx{min-width:0}.mait .tx b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mait .tx small{font-size:11.5px;color:#8a909a}.mait .tx small i{font-style:normal;color:var(--cy,#2ea6ff)}
+.mait .pv,.mait .ad{width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;padding:0}
+.mait .pv{background:#2a2c33}.mait .ad{background:var(--cy,#2ea6ff)}
+.mait .pv svg,.mait .ad svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:2.4}
+.mabig{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#24262d;border:1px solid #30333b;border-radius:14px;padding:18px 16px;margin-bottom:10px;cursor:pointer;color:#e8eaee}
+.mabig:hover{border-color:var(--cy,#2ea6ff)}
+.mabig .ic2{width:52px;height:52px;border-radius:13px;display:grid;place-items:center;flex:none}
+.mabig .ic2.b{background:#1d3a52}.mabig .ic2.u{background:#3b2a52}
+.mabig .ic2 svg{width:24px;height:24px;fill:none;stroke-width:2}.mabig .ic2.b svg{stroke:#5cc0ff}.mabig .ic2.u svg{stroke:#c99bff}
+.mabig .tx{flex:1;min-width:0}.mabig .tx b{display:block;font:700 15px Montserrat,sans-serif;margin-bottom:4px}.mabig .tx small{font-size:12px;color:#9aa0aa;line-height:1.45}
+.mabig .go{color:#6c727c;font-size:22px}
+.manote{font-size:12px;color:#9aa0aa;line-height:1.5;background:#14151a;border-radius:9px;padding:10px 12px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -4007,7 +4036,8 @@ inner.addEventListener('click', e => {
   const opMk = e.target.closest('.mk.op'); if (opMk) { const now = Date.now(); if (opTap && now - opTap < 380) { opTap = 0; textTab = 'judul'; opSub = 'text'; hideCtx(); if (playing) pause(true); T = 2.2; draw(); if (tool === 'text' && sheet.classList.contains('on')) renderSheet(); else openTool('text'); return; } opTap = now; showCtx('op', 'op'); return; }   // satu ketuk: menu; ketuk ganda: langsung Edit judul
   if (e.target.closest('.seg.ou')) { if (isMalas()) return; adjTab = 'close'; hideCtx(); if (tool === 'adjust' && sheet.classList.contains('on')) renderSheet(); else openTool('adjust'); return; }   // penutup diatur di menu Atur -> Closing Video
   if (!e.target.closest('[data-tool]')) { hideCtx(); return; }
-  const tl = e.target.closest('[data-tool]'); if (tl && tl.id === 'musBtn') { openMusLib(); return; } if (tl && tl.dataset.tool === 'audio' && !sheet.classList.contains('on')) { showCtx('aud'); return; } if (tl) { if (tl.dataset.tab) textTab = tl.dataset.tab; else if (tl.dataset.tool === 'text') textTab = 'judul'; if (tool === tl.dataset.tool && sheet.classList.contains('on')) renderSheet(); else openTool(tl.dataset.tool); }
+  const tl = e.target.closest('[data-tool]'); if (tl && tl.id === 'musBtn') { openMusLib(); return; } if (tl && tl.dataset.tool === 'audio' && dskOn && !music && tl.classList.contains('empty')) { if (playing) pause(true); musAddOpen(); return; }   // desktop: + Tambah musik → panel Musik di kanan (rancangan B)
+  if (tl && tl.dataset.tool === 'audio' && !sheet.classList.contains('on')) { showCtx('aud'); return; } if (tl) { if (tl.dataset.tab) textTab = tl.dataset.tab; else if (tl.dataset.tool === 'text') textTab = 'judul'; if (tool === tl.dataset.tool && sheet.classList.contains('on')) renderSheet(); else openTool(tl.dataset.tool); }
 });
 /* ---- long-press a clip in the timeline, then drag to move it ---- */
 let lp = null, dragEnd = 0, opTap = 0, segTap = null;
@@ -5687,7 +5717,7 @@ const sheet = $('sheet'), shBody = $('shBody');
 shBody.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && e.target.id === 'capNew') { e.preventDefault(); shBody.querySelector('[data-a="capAdd"]').click(); } });
 shBody.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'ltNewName' || e.target.id === 'ltNewTitle')) { e.preventDefault(); if (e.target.id === 'ltNewName' && !$('ltNewTitle').value) $('ltNewTitle').focus(); else shBody.querySelector('[data-a="ltAdd"]').click(); } });
 let ctfId = null, moId = null;
-const TITLES = { selg: 'Selingan kutipan', txtpl: 'Teks', ctf: 'Skala & posisi', csnd: 'Suara klip', cdur: 'Durasi potongan', mo: 'Motion', proj: 'Proyek', trans: 'Transisi', edit: 'Edit klip', audio: 'Audio', text: 'Teks', lt: 'Tambah lower third', ltone: 'Edit lower third', ltdesign: 'Desain lower third', tpl: 'Template', capone: 'Edit caption', fx: 'Efek', rhythm: 'Ritme potongan', adjust: 'Atur tampilan', logo: 'Logo' };
+const TITLES = { musadd: 'Musik', selg: 'Selingan kutipan', txtpl: 'Teks', ctf: 'Skala & posisi', csnd: 'Suara klip', cdur: 'Durasi potongan', mo: 'Motion', proj: 'Proyek', trans: 'Transisi', edit: 'Edit klip', audio: 'Audio', text: 'Teks', lt: 'Tambah lower third', ltone: 'Edit lower third', ltdesign: 'Desain lower third', tpl: 'Template', capone: 'Edit caption', fx: 'Efek', rhythm: 'Ritme potongan', adjust: 'Atur tampilan', logo: 'Logo' };
 /* ---- selecting an item on the timeline swaps the toolbar for its actions (Ubah / Hapus) ---- */
 function showCtx(kind, id) {
   if (exporting) return;
@@ -5803,7 +5833,7 @@ function openTool(t) {
   document.querySelectorAll('.tools button').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
   irailSync();   // ikon menu di deret kanan ikut menyala biru sesuai panel yang terbuka
 }
-function closeSheet() { sheet.classList.remove('on'); document.body.classList.remove('shon'); tool = null; document.querySelectorAll('.tools button').forEach(b => b.classList.remove('on')); if (moAnim) { cancelAnimationFrame(moAnim); moAnim = 0; } }
+function closeSheet() { if (tool === 'musadd') mlStop(); sheet.classList.remove('on'); document.body.classList.remove('shon'); tool = null; document.querySelectorAll('.tools button').forEach(b => b.classList.remove('on')); if (moAnim) { cancelAnimationFrame(moAnim); moAnim = 0; } }
 $('shOk').onclick = closeSheet;
 $('tools').onclick = e => { const b = e.target.closest('[data-tool]'); if (!b) return; if (b.dataset.tool === 'text') { hideCtx(); if (playing) pause(true); openTool('txtpl'); return; }   // HP juga panel template Teks (16 Des 2026, permintaan pengguna: samakan dengan tablet) if (b.dataset.tool === 'audio') { if (dskOn) { if (sheet.classList.contains('on') && sheet.parentNode.id === 'bin') closeSheet(); openMusLib(); } else showCtx('aud'); return; }
   if (b.dataset.tool === 'mo') {   // Motion dari menu kiri: pakai klip yang sedang dipilih di timeline
@@ -5818,8 +5848,47 @@ function orderUI() {
 }
 const sw = (k, label, extra = '') => `<label class="sw-row${extra}"><span>${label}</span><input type="checkbox" data-s="${k}" ${S[k] ? 'checked' : ''}></label>`;
 const fld = (k, label, ph = '') => `<div class="f">${label}<input type="text" data-s="${k}" value="${esc(S[k] || '')}" placeholder="${esc(ph)}"></div>`;
+/* Panel Musik di sidebar KANAN saat "+ Tambah musik" di timeline diklik (17 Des 2026, rancangan B disetujui pengguna):
+   tab "Pilihan musik" (pustaka: kategori, cari, ▶ dengar, + pasang) dan tab "Tambah musik" (Pilih musik MP3 / Ekstrak audio). */
+let maTab = 'pil';
+function musAddOpen() { maTab = 'pil'; mlQ = ''; hideCtx(); dskZone = 'insp'; if (tool === 'musadd' && sheet.classList.contains('on')) { renderSheet(); return; } openTool('musadd'); }
+function maList() {
+  const q = mlQ.trim().toLowerCase(), cur = id => music && (id === 'default' ? music.def : music.lib === id);
+  const items = MUSLIB.filter(L => (mlCat === 'semua' || L.cat === mlCat) && (!q || L.name.toLowerCase().includes(q)));
+  const catN = k => (ML_CATS.find(c => c[0] === k) || ['', ''])[1];
+  return items.length ? items.map(L => `<div class="mait${cur(L.id) ? ' cur' : ''}${mlPrevId === L.id ? ' pl' : ''}" data-a="maPv" data-v="${L.id}"><span class="cv" style="background:linear-gradient(135deg,${L.g[0]},${L.g[1]})">${mi('note')}</span>
+      <span class="tx"><b>${esc(L.name)}</b><small>${catN(L.cat)} · ${fmt(L.dur)}${cur(L.id) ? ' · <i>Dipakai</i>' : ''}</small></span>
+      <button class="pv" data-a="maPv" data-v="${L.id}" title="${mlPrevId === L.id ? 'Hentikan' : 'Dengarkan'}" aria-label="Dengarkan">${mi(mlPrevId === L.id ? 'pause' : 'play')}</button>
+      <button class="ad" data-a="maUse" data-v="${L.id}" title="Pasang musik ini" aria-label="Pasang">${mi('plus')}</button></div>`).join('') : '<p class="hint">Musik tidak ditemukan.</p>';
+}
+function musAddUI() {
+  const tabs = `<div class="matabs"><button class="${maTab === 'pil' ? 'on' : ''}" data-a="maTab" data-v="pil">Pilihan musik</button><button class="${maTab === 'add' ? 'on' : ''}" data-a="maTab" data-v="add">Tambah musik</button></div>`;
+  if (maTab === 'add') return tabs + `
+    <button class="mabig" data-a="maMp3"><span class="ic2 b">${mi('fold')}</span><span class="tx"><b>Pilih musik MP3</b><small>Pakai lagu dari komputer (MP3, M4A, WAV)</small></span><span class="go">›</span></button>
+    <button class="mabig" data-a="maExt"><span class="ic2 u"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/></svg></span><span class="tx"><b>Ekstrak audio</b><small>Ambil suara dari file video, dipasang di jalur Audio</small></span><span class="go">›</span></button>
+    <p class="manote">Musik yang ditambahkan langsung dipasang di timeline mulai dari awal video, dan bisa digeser atau dipotong di jalur Musik.</p>`;
+  return tabs + `<div class="machips">${ML_CATS.map(([k, n]) => `<button class="${mlCat === k ? 'on' : ''}" data-a="maCat" data-v="${k}">${n}</button>`).join('')}</div>
+    <label class="masr">${mi('s')}<input data-maq placeholder="Cari musik" value="${esc(mlQ)}"></label><div class="malist">${maList()}</div>`;
+}
+function maRefresh() { const l = sheet.querySelector('.malist'); if (l) l.innerHTML = maList(); }
+sheet.addEventListener('input', e => { if (!e.target.matches('[data-maq]')) return; mlQ = e.target.value; maRefresh(); });
+sheet.addEventListener('click', async e => {
+  if (tool !== 'musadd') return; const b = e.target.closest('[data-a]'); if (!b || !b.dataset.a.startsWith('ma')) return;
+  e.stopPropagation(); const a = b.dataset.a, id = b.dataset.v;
+  if (a === 'maTab') { mlStop(); maTab = id; renderSheet(); return; }
+  if (a === 'maCat') { mlCat = id; renderSheet(); return; }
+  if (a === 'maMp3') { closeSheet(); $('inMusic').click(); return; }
+  if (a === 'maExt') { closeSheet(); extractAudio(); return; }
+  if (a === 'maUse') { mlStop(); closeSheet(); S.musOff = 0; S.musIn = 0; S.musEnd = 0; save(); await loadLib(id); dskZone = 'insp'; showCtx('aud'); return; }
+  if (a === 'maPv') {
+    if (mlPrevId === id) { mlStop(); maRefresh(); return; }
+    const L = MUSLIB.find(x => x.id === id); if (!L) return; if (playing) pause(true);
+    mlStop(); mlPrevId = id; mlPrev = new Audio(L.src); mlPrev.play().catch(() => {}); mlPrev.onended = () => { mlStop(); maRefresh(); }; maRefresh();
+  }
+}, true);
 function renderSheet() {
   let h = '';
+  if (tool === 'musadd') h = musAddUI(); else
   if (tool === 'selg') {   // Selingan kutipan: daftar potongan + tambah / susun ulang
     const v = (S.vos || []).find(x => x.id === selgId), gs = v ? segs.filter(x => x.c && x.c.vo === v.id) : [];
     const pola = v ? (v.npat || 'awalAkhir') : 'awalAkhir', adaS = gs.some(x => x.c.vr === 's');
@@ -8323,7 +8392,7 @@ $('modeTag').onclick = () => {
   $('mS').onclick = () => { closeModal(); enterMode('santai'); };
 };
 applyMode();
-window.__app = { decFrozen, DEC_FROZEN, get S() { return S; }, get T() { return T; }, get zoom() { return zoom; }, get playing() { return playing; }, get curProj() { return curProj; }, get music() { return music; }, musLoopOn, musMap, musPlay, musA, musB, beatGrid, DB, showHome, refreshLTS, openCapEdit, get CAPS() { return CAPS; }, voPrepare, voPicker, voLoadAll, mixAudioOffline, get VOB() { return VOB; }, duckAt, get OPBOX() { return OPBOX; }, mp4Demux, decodeFrames, decThumb, renderFast, openProject, get caps() { return CAPS; }, get lts() { return LTS; }, get TM() { return TM; }, get segs() { return segs; }, get TOTAL() { return TOTAL; }, setT: t => { T = t; draw(); }, addFiles, loadMusic, S, get clips() { return clips; }, render, players, buildTimeline, openTool, selectClip, parseTitle, hiWordGroups, hiSigNow, ASSET, tcacheReset: () => { tcache = new Map(); buildWM(); buildFooter(); draw(); } };
+window.__app = { decFrozen, DEC_FROZEN, get S() { return S; }, get T() { return T; }, get zoom() { return zoom; }, get playing() { return playing; }, get curProj() { return curProj; }, get music() { return music; }, set music(v) { music = v; buildTimeline(); draw(); }, musLoopOn, musMap, musPlay, musA, musB, beatGrid, DB, showHome, refreshLTS, openCapEdit, get CAPS() { return CAPS; }, voPrepare, voPicker, voLoadAll, mixAudioOffline, get VOB() { return VOB; }, duckAt, get OPBOX() { return OPBOX; }, mp4Demux, decodeFrames, decThumb, renderFast, openProject, get caps() { return CAPS; }, get lts() { return LTS; }, get TM() { return TM; }, get segs() { return segs; }, get TOTAL() { return TOTAL; }, setT: t => { T = t; draw(); }, addFiles, loadMusic, S, get clips() { return clips; }, render, players, buildTimeline, openTool, selectClip, parseTitle, hiWordGroups, hiSigNow, ASSET, tcacheReset: () => { tcache = new Map(); buildWM(); buildFooter(); draw(); } };
 }
 </script>
 </body>
