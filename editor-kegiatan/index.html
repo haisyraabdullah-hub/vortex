@@ -6135,19 +6135,18 @@ function renderSheet() {
     h = !l ? '<p class="hint">Lower third ini sudah dihapus.</p>' : ltSub === 'tpl' ? ltTabs + tplGrid('lt') : `${ltTabs}${caseUI}<div data-li="${l.id}">
       <div class="f">Nama<input type="text" data-lf="name" value="${esc(l.name)}" placeholder="Nama, mis. Budi Santoso"></div>
       <div class="f">Jabatan<input type="text" data-lf="title" value="${esc(l.title)}" placeholder="Jabatan, mis. Kepala Dinas"></div></div>
-      <div class="row" style="gap:8px;margin-top:4px"><button class="btn red" data-a="ltDel" data-v="${l.id}">Hapus lower third</button><button class="btn" data-a="ltAll">Pengaturan lower third lainnya</button></div>`;
+      ${szUI('ltSc', 'Ukuran', 60, 140)}${szUI('ltJSc', 'Ukuran jabatan', 60, 160)}${shUI('shL', 'Bayangan latar')}
+      ${dskOn ? '' : `<div class="row" style="gap:8px;margin-top:4px"><button class="btn red" data-a="ltDel" data-v="${l.id}">Hapus lower third</button></div>`}`;   // 19 Des 2026: pengaturan langsung di tab Teks, Hapus di deret ikon tegak (desktop/tablet)
   } else if (tool === 'lt') {
     h = `<p class="hint" style="margin-top:0">Isi nama dan jabatan, lalu tekan Tambahkan. Kotak oranye muncul di timeline pada posisi playhead; geser ke footage yang tepat, ketuk dua kali untuk mengubahnya.</p>
       <div class="f">Nama<input type="text" id="ltNewName" placeholder="Nama, mis. Budi Santoso" autocomplete="off"></div>
       <div class="f">Jabatan<input type="text" id="ltNewTitle" placeholder="Jabatan, mis. Kepala Dinas" autocomplete="off"></div>
       <button class="btn pri btn-main" data-a="ltAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON.plus}</svg><span>Tambahkan di posisi playhead</span></button>
       ${szUI('ltSc', 'Ukuran', 60, 140)}${szUI('ltJSc', 'Ukuran jabatan', 60, 160)}${shUI('shL', 'Bayangan latar')}
-      <button class="btn" style="width:100%;margin-top:10px" data-a="ltAll">Desain lower third (logo, huruf, warna)</button>`;
+      <button class="btn" style="width:100%;margin-top:10px" data-a="ltAll">Desain lower third (huruf, warna)</button>`;
   } else if (tool === 'ltdesign') {
     h = `
-      <div class="f">Logo<select data-s="ltLogo" data-re="1"><option value="default" ${S.ltLogo === 'default' ? 'selected' : ''}>Logo Provinsi Kalsel (bawaan)</option><option value="main" ${S.ltLogo === 'main' ? 'selected' : ''}>Logo utama (yang diunggah)</option>${LTCUST ? `<option value="custom" ${S.ltLogo === 'custom' ? 'selected' : ''}>Logo lower third sendiri</option>` : ''}<option value="none" ${S.ltLogo === 'none' ? 'selected' : ''}>Tanpa logo</option></select></div>
-      <div class="row" style="margin:-4px 0 14px"><button class="btn" data-a="ltLogoUp">Unggah logo lower third</button><button class="btn" data-a="ltPreview">Lihat contoh</button></div>
-      ${ltCaseUI()}
+${ltCaseUI()}
       ${szUI('ltSc', 'Ukuran', 60, 140)}${szUI('ltJSc', 'Ukuran jabatan', 60, 160)}${shUI('shL', 'Bayangan latar')}
       <p class="hint">Warna lower third mengikuti ${dskOn ? 'tab Warna di menu Teks' : 'tab Tema warna di menu Template'} (teks aksen & blok).</p>`;
   } else if (tool === 'fx') {
