@@ -1323,6 +1323,15 @@ body .seg .fxbd.mobd:hover{background:#fff;color:#001018}
 .amu .amu-vo em{font-style:normal;font-size:11px;background:rgba(255,255,255,.22);border-radius:9px;padding:1px 7px;margin-left:6px}
 .amu .sw-row{margin:4px 0 0}
 
+/* navigasi sambungan Transisi dirapikan (19 Des 2026) */
+.trnav{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:6px;border-radius:10px;background:#1d2026;border:1px solid #2a2e36}
+.trnav .btn{flex:0 0 32px;width:32px;height:32px;min-height:0;padding:0;margin:0;display:grid;place-items:center;border-radius:8px}
+.trnav .btn .ic{width:16px;height:16px;margin:0}
+.trnav .trj-title{flex:1;min-width:0;text-align:center;display:flex;align-items:baseline;justify-content:center;gap:8px;white-space:nowrap}
+.trnav .trj-title b{font-size:13.5px}
+.trnav .trj-title i{font-style:normal;font-weight:500;color:#7d828c}
+.trnav .trj-title span{font-size:12px;color:#8b909a}
+
 </style>
 </head>
 <body>
@@ -6101,8 +6110,8 @@ function renderSheet() {
     else {
       if (selTr == null || selTr < 1 || selTr >= segs.length) { let best = 1, bd = 1e9; segs.forEach((sg, k) => { if (k && Math.abs(sg.start - T) < bd) { bd = Math.abs(sg.start - T); best = k; } }); selTr = best; }
       const tr = trOf(selTr), cur = !tr || tr.type === 'leak' ? 'cut' : TR_OLD.has(tr.type) ? 'dissolve' : tr.type, d = tr && tr.d ? tr.d : .5;
-      h = `<div class="row" style="justify-content:space-between;margin-bottom:10px;flex-wrap:nowrap"><button class="btn" data-a="trPrevJ" ${selTr <= 1 ? 'disabled' : ''} aria-label="Sambungan sebelumnya"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-        <div class="trj-title"><b>Sambungan ${selTr} dari ${segs.length - 1}</b><div class="hint">detik ${fmt(segs[selTr].start, 1)}</div></div>
+      h = `<div class="trnav"><button class="btn" data-a="trPrevJ" ${selTr <= 1 ? 'disabled' : ''} aria-label="Sambungan sebelumnya"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="trj-title"><b>Sambungan ${selTr}<i>/${segs.length - 1}</i></b><span>${fmt(segs[selTr].start, 1)}</span></div>
         <button class="btn" data-a="trNextJ" ${selTr >= segs.length - 1 ? 'disabled' : ''} aria-label="Sambungan berikutnya"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
         <div class="trg">${TRANS.map(([k, n]) => `<button data-tr="${k}" draggable="true" class="${cur === k ? 'on' : ''}" title="Klik untuk memasang, atau seret ke sambungan mana pun di timeline"><svg viewBox="0 0 40 30" aria-hidden="true">${TRICON[k]}</svg><span class="trl">${n}</span></button>`).join('')}</div>
         ${cur !== 'cut' && cur !== 'leak' ? `<div class="f">Durasi transisi <b>${(+d).toFixed(1)} detik</b><input type="range" id="trDur" min="0.2" max="2" step="0.1" value="${d}"></div>` : ''}`;
