@@ -28,6 +28,9 @@ contextBridge.exposeInMainWorld('vortexNative', {
     finally { await ipcRenderer.invoke('tulisTutup', f, ok); }
     return f;
   },
+  // Thumbnail Windows: susun ulang video tersimpan tanpa keyframe adegan sebelum detik k (lihat fixThumb di main.js)
+  fixThumb: (p, k, onProg) => { const id = ++seq, h = (e, m) => { if (m.id === id && onProg) onProg(m.q); };
+    ipcRenderer.on('h264prog', h); return ipcRenderer.invoke('fixThumb', String(p), +k, id).finally(() => ipcRenderer.removeListener('h264prog', h)); },
   bukaFolder: p => ipcRenderer.invoke('buka-folder', String(p)),   // tampilkan video tersimpan di Explorer
   keluarAplikasi: () => { try { ipcRenderer.invoke('minta-keluar'); } catch (e) {} }
 });

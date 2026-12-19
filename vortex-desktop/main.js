@@ -41,6 +41,23 @@ ipcMain.handle('tulisTambah', (ev, p, buf) => { const fd = TULIS.get(path.resolv
 ipcMain.handle('tulisTutup', (ev, p, ok) => { const f = path.resolve(String(p)), fd = TULIS.get(f); if (fd != null) { fs.closeSync(fd); TULIS.delete(f); }
   if (!ok) { try { fs.unlinkSync(f + '.part'); } catch (e) {} return false; }
   try { fs.unlinkSync(f); } catch (e) {} fs.renameSync(f + '.part', f); simpanan.add(f); return true; });
+// Thumbnail Windows (20 Des 2026): Explorer memakai KEYFRAME ASLI terdekat sebelum ±3 dtk, dan encoder WebCodecs (OpenH264) selalu menambah keyframe di
+// pergantian adegan. Maka video yang baru disimpan disusun ulang dengan libx264 tanpa keyframe adegan (-sc_threshold 0): keyframe hanya di frame 0
+// (= thumbnail) lalu mulai detik K tiap 2 dtk. Suara disalin apa adanya. Hanya untuk file yang baru disimpan Vortex (simpanan).
+ipcMain.handle('fixThumb', (ev, p, k, id) => new Promise((resolve, reject) => {
+  const f = path.resolve(String(p)); if (!simpanan.has(f) || !fs.existsSync(f)) return reject(new Error('file tidak dikenal'));
+  const ff = ffmpegPath(); if (!ff || !fs.existsSync(ff)) return reject(new Error('ffmpeg tidak tersedia'));
+  const K = Math.max(1, Math.min(60, +k || 12)), part = f + '.thumb.mp4';
+  const pr = spawn(ff, ['-y', '-hide_banner', '-i', f, '-map', '0:v:0', '-map', '0:a:0?', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
+    '-sc_threshold', '0', '-g', '100000', '-force_key_frames', 'expr:if(eq(n,0),1,gte(t,' + K + ')*gte(t-prev_forced_t,2))', '-c:a', 'copy', '-movflags', '+faststart', part], { windowsHide: true });
+  let dur = 0, err = '';
+  pr.stderr.on('data', d => { const s = d.toString(); err = (err + s).slice(-2000);
+    const m = /Duration: (\d+):(\d+):([\d.]+)/.exec(s); if (m) dur = +m[1] * 3600 + +m[2] * 60 + +m[3];
+    const t = /time=(\d+):(\d+):([\d.]+)/.exec(s); if (t && dur) ev.sender.send('h264prog', { id, q: Math.min(1, (+t[1] * 3600 + +t[2] * 60 + +t[3]) / dur) }); });
+  pr.on('error', reject);
+  pr.on('close', code => { if (code === 0) { try { fs.renameSync(part, f); resolve(f); } catch (e) { reject(e); } }
+    else { try { fs.unlinkSync(part); } catch (e) {} reject(new Error('ffmpeg ' + code + ': ' + err.split('\n').filter(Boolean).slice(-1)[0])); } });
+}));
 ipcMain.handle('toH264', (ev, src, id, opt) => new Promise((resolve, reject) => {
   const ff = ffmpegPath(); if (!ff || !fs.existsSync(ff)) return reject(new Error('ffmpeg tidak tersedia'));
   if (!src || !fs.existsSync(src)) return reject(new Error('file tidak ditemukan'));

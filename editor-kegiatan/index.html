@@ -7366,6 +7366,12 @@ async function startFastExport() {
     if (SAVE_TO) { $('ptxt').textContent = 'Menyimpan video…'; $('mStop').disabled = true;
       try { savedAt = await writeSaveTo(blob, q => { $('pbar').style.width = (q * 100).toFixed(1) + '%'; $('ptxt').textContent = 'Menyimpan video… ' + Math.round(q * 100) + '%'; }); }
       catch (er) { savedAt = false; console.error('simpan otomatis gagal: ' + ((er && er.message) || er)); } }
+    // Thumbnail Windows (20 Des 2026): Explorer memakai keyframe asli di sekitar detik 3, sedangkan encoder menambah keyframe di tiap pergantian adegan.
+    // Aplikasi laptop menyusun ulang file tersimpan dengan ffmpeg: keyframe hanya di frame thumbnail sampai detik K.
+    if (savedAt && EXPORT_FIRST && window.vortexNative && window.vortexNative.fixThumb && /[\\/]/.test(String(savedAt))) {
+      $('ptxt').textContent = 'Memasang thumbnail…'; $('pbar').style.width = '0%';
+      try { await window.vortexNative.fixThumb(savedAt, Math.min(60, Math.max(12, .3 * TM)), q => { $('pbar').style.width = (q * 100).toFixed(1) + '%'; $('ptxt').textContent = 'Memasang thumbnail… ' + Math.round(q * 100) + '%'; }); }
+      catch (er) { console.error('thumbnail: ' + ((er && er.message) || er)); toast('Video tersimpan, tetapi thumbnail tidak bisa dipasang', 1); } }
     exporting = null; showResult(blob, 'MP4', savedAt); queueProxies();
   } catch (e) {
     exporting = null; SAVE_TO = null;
