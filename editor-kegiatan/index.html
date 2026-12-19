@@ -1282,6 +1282,14 @@ body .home.hm2 .pl-open{grid-template-columns:88px minmax(0,1fr);gap:12px;paddin
 .mabig .tx{flex:1;min-width:0}.mabig .tx b{display:block;font:700 15px Montserrat,sans-serif;margin-bottom:4px}.mabig .tx small{font-size:12px;color:#9aa0aa;line-height:1.45}
 .mabig .go{color:#6c727c;font-size:22px}
 .manote{font-size:12px;color:#9aa0aa;line-height:1.5;background:#14151a;border-radius:9px;padding:10px 12px;margin-top:4px}
+/* SEMUA slider di desktop/tablet bergaya slider Transform (19 Des 2026, permintaan pengguna): garis tipis 2 px, bagian kiri putih (--p diisi rangeFill), sisanya abu, kenop putih persegi membulat 13 px */
+body.dsk input[type=range]{-webkit-appearance:none!important;appearance:none!important;background:none!important;height:16px!important;border:0!important;padding:0!important;cursor:pointer;outline:none;accent-color:auto}
+body.dsk input[type=range]::-webkit-slider-runnable-track{height:2px;border-radius:1px;border:0;background:linear-gradient(90deg,#fff 0 var(--p,50%),#4a4d55 var(--p,50%) 100%)}
+body.dsk input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:13px;height:13px;border-radius:4px;background:#fff;border:0;margin-top:-5.5px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+body.dsk input[type=range]::-moz-range-track{height:2px;background:#4a4d55;border:0;border-radius:1px}
+body.dsk input[type=range]::-moz-range-progress{height:2px;background:#fff;border:0;border-radius:1px}
+body.dsk input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:4px;background:#fff;border:0}
+body.dsk input[type=range]:disabled{opacity:.4;cursor:default}
 </style>
 </head>
 <body>
@@ -7286,6 +7294,11 @@ let csndId = null, csndT = 0;
 let cdurId = null;
 let voNodes = [];
 function voLive() { return (S.muteX ? [] : (S.vos || []).filter(v => VOB[v.key] && v.d > .1)).concat(S.muteV ? [] : colVos()); }   // kepala jalur: bisukan audio / suara video
+
+/* isi --p (bagian putih slider) untuk SEMUA slider: saat digeser, dan tiap 0,4 dtk untuk nilai yang diubah dari kode */
+function rangeFill(el) { const mn = el.min === '' ? 0 : +el.min, mx = el.max === '' ? 100 : +el.max, p = mx > mn ? (clamp(+el.value, mn, mx) - mn) / (mx - mn) * 100 : 0, v = p.toFixed(2) + '%'; if (el.style.getPropertyValue('--p') !== v) el.style.setProperty('--p', v); }
+document.addEventListener('input', e => { if (e.target && e.target.type === 'range') rangeFill(e.target); }, true);
+setInterval(() => { if (document.hidden || !document.body.classList.contains('dsk')) return; document.querySelectorAll('input[type=range]').forEach(rangeFill); }, 400);
 /* ---- boot ---- */
 if (!S.res) S.res = '1080';
 function is720() { return S.res === '720' || S.res === 'wa'; }
