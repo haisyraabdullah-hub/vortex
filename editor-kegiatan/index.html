@@ -6917,7 +6917,7 @@ async function createVideoEncoder(w, h, canvas, fps, opt = {}) {
     const enc = new VideoEncoder({ output: (chunk, meta) => { const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data); samples.push({ data, key: chunk.type === 'key', pts: Math.round(chunk.timestamp * TS / 1e6) }); if (!avcC && meta && meta.decoderConfig && meta.decoderConfig.description) avcC = new Uint8Array(meta.decoderConfig.description); }, error: e => { failure = Object.assign(e || new Error('Encoder gagal'), { encStuck: true }); } });
     enc.configure(config);
     return { cfg: config,
-      async encode(i) { if (failure) throw failure; const vf = new VideoFrame(canvas, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); enc.encode(vf, { keyFrame: i % keyEvery === 0 }); vf.close(); const t0 = performance.now(); while (enc.encodeQueueSize > 4) { if (failure) throw failure; if (enc.state === 'closed' || performance.now() - t0 > 15000) throw Object.assign(new Error('Encoder berhenti merespons'), { encStuck: true }); await sleep(1); } },
+      async encode(i, key) { if (failure) throw failure; const vf = new VideoFrame(canvas, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); enc.encode(vf, { keyFrame: !!key || i % keyEvery === 0 }); vf.close(); const t0 = performance.now(); while (enc.encodeQueueSize > 4) { if (failure) throw failure; if (enc.state === 'closed' || performance.now() - t0 > 15000) throw Object.assign(new Error('Encoder berhenti merespons'), { encStuck: true }); await sleep(1); } },
       async finish() { await enc.flush(); enc.close(); if (failure) throw failure; return { samples, avcC, timescale: TS, frameDur: TS / fps }; },
     };
   }
@@ -7252,7 +7252,10 @@ async function renderFast1(onProgress, isCancelled, xo) {
     const emit = async () => {
       if (isCancelled()) throw new Error('cancel');
       render(f / FPS); if (ectx) ectx.drawImage(cv, 0, 0, ow, oh);
-      await enc.encode(f);
+      // Thumbnail = FRAME PERTAMA (20 Des 2026, uji di laptop pengguna: Windows Explorer selalu memakai frame pertama, sampul covr diabaikan)
+      if (f === 0 && EXPORT_FIRST) { const g = ectx || cv.getContext('2d'), im = EXPORT_FIRST, k = Math.min(ow / im.width, oh / im.height), dw = im.width * k, dh = im.height * k;
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, ow, oh); g.imageSmoothingQuality = 'high'; g.drawImage(im, (ow - dw) / 2, (oh - dh) / 2, dw, dh); g.restore(); }
+      await enc.encode(f, f === 1 && !!EXPORT_FIRST);
       if (f % 6 === 0) { const d = (f + 1) / N, el = (performance.now() - t0) / 1000; onProgress(d * .92, 'Frame ' + (f + 1) + ' / ' + N + (d > .05 ? ' · sisa ±' + Math.ceil(el / d - el) + ' dtk' : '')); await sleep(0); }
       f++;
     };
@@ -7371,7 +7374,7 @@ async function startFastExport() {
 }
 /* Thumbnail video hasil export (20 Des 2026, rancangan A dipilih pengguna): baris "Thumbnail" di dialog Export + jendela Pilih thumbnail
    (slider frame / Unggah gambar). Bawaan = frame saat judul pembuka tampil penuh. Gambar ditanam sebagai sampul (covr) MP4 oleh muxMP4. */
-let THUMB = null, thumbP = null, thumbTok = 0, EXPORT_COVER = null;
+let THUMB = null, thumbP = null, thumbTok = 0, EXPORT_COVER = null, EXPORT_FIRST = null;
 const tSec = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 const thumbDefT = () => Math.max(0, Math.min(Math.max(0, TOTAL - .05), S.opOn ? 2.5 : Math.min(2, TOTAL / 3)));
 async function frameAt(t) {   // gambar pratinjau di detik t (pemutar dicari ke sana dulu), lalu T dikembalikan
@@ -7421,13 +7424,13 @@ function expDialog() {
     $('mClose').onclick = () => { SAVE_TO = null; THUMB = null; closeModal(); };
     thShow(); $('xthB').onclick = thumbPick;
     if (!THUMB && !thumbP) { const tk = ++thumbTok; thumbP = frameAt(thumbDefT()).then(c => { if (tk === thumbTok && !THUMB) THUMB = thumbMake(c, S.opOn ? 'Judul pembuka · ' + tSec(thumbDefT()) : 'Frame ' + tSec(thumbDefT())); thShow(); }).catch(() => {}); }
-    $('mGo').onclick = async () => { if (saveFirstOk() && !SAVE_TO) { if (!(await pickSaveTo())) { svShow(); toast('Pilih lokasi simpan dulu untuk mulai render', 1); return; } } if (!THUMB && thumbP) await thumbP; EXPORT_COVER = THUMB ? await THUMB.jpg : null; startFastExport(); };
+    $('mGo').onclick = async () => { if (saveFirstOk() && !SAVE_TO) { if (!(await pickSaveTo())) { svShow(); toast('Pilih lokasi simpan dulu untuk mulai render', 1); return; } } if (!THUMB && thumbP) await thumbP; EXPORT_COVER = THUMB ? await THUMB.jpg : null; EXPORT_FIRST = THUMB ? THUMB.c : null; startFastExport(); };
     $('mBody').querySelectorAll('[data-xres]').forEach(b => b.onclick = () => { S.res = b.dataset.xres; save(); setResLbl(); buildFooter(); draw(); commit(); $('mBody').querySelectorAll('[data-xres]').forEach(x => x.classList.toggle('on', x === b)); $('xresInfo').innerHTML = `Durasi <b>${fmt(TOTAL)}</b> · MP4 ${outLbl()} · 30 fps.`; }); }
 $('expBtn').onclick = () => {
   if (exporting) return; if (playing) pause();
   if (missingCount()) { askRelink(missingCount()); return; }
   if (canRenderFast() && MOBDEV) { startFastExport(); return; }   // phone: like CapCut, go straight to the export screen
-  if (canRenderFast()) { SAVE_TO = null; THUMB = null; thumbP = null; EXPORT_COVER = null; expDialog(); return; }
+  if (canRenderFast()) { SAVE_TO = null; THUMB = null; thumbP = null; EXPORT_COVER = null; EXPORT_FIRST = null; expDialog(); return; }
   legacyExport();
 };
 function legacyExport() {
