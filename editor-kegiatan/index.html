@@ -1521,7 +1521,7 @@ const DEF = {
   capStyle: 'aksen', ltStyle: 'garis', ratio: '916', marks: [], muteV: false, hideV: false, muteM: false, muteX: false, lockT: false, lockM: false, lockQ: false, lockX: false,
   opOn: true, opStyle: 'pjAnt', opFull: '', hiMode: 'auto', opAlign: '', capOn: true, caps: '', capItems: [], op6: '', op1: 'Rapat Kerja Tahunan', op2: 'Nama Instansi atau Organisasi', op3: 'JUDUL ACARA', op4: 'Tahun 2026', op5: 'Nama Kota, 1 Desember 2026',
   wmOn: true,
-  rowOn: true, rowOrder: ['kalsel', 'berakhlak', 'geopark', 'pps', 'bbms'], rowOff: [], rowGrad: true, rowH: HD_DEF.rowH, rowV: 13, bdOn: true, bdName: 'Dinas Perkebunan dan Peternakan', bdSub: 'Provinsi Kalimantan Selatan', bdStyle: 'mini', ltCase: 'upper', lts: [], vos: [], voDuck: true, wm1: 'Disbunnak', wm2: 'Prov Kalsel', hdY: HD_DEF.hdY, hdScale: HD_DEF.hdScale, hdGrad: HD_DEF.hdGrad, ouOn: true, closeMode: 'video', ltLogo: 'default', ltCol: '#e67e22', ltLine: '#e67e22', ltHold: 5, ftOn: true, ft1: 'disbunnak.provkalsel', ft2: 'disbunnak.provkalselofficial', ft3: 'www.disbunnak.kalselprov.go.id', ftCol: THEME_BASE, ftLine: '#e67e22', ftLineOn: true, ou1: 'Diproduksi oleh', ou2: 'Tim Media', ouDur: 8, pri: THEME_BASE, acc: '#e67e22',
+  rowOn: true, rowOrder: ['kalsel', 'berakhlak', 'bmb', 'pps', 'bbms'], rowOff: [], rowGrad: true, rowH: HD_DEF.rowH, rowV: 14, bdOn: true, bdName: 'Dinas Perkebunan dan Peternakan', bdSub: 'Provinsi Kalimantan Selatan', bdStyle: 'mini', ltCase: 'upper', lts: [], vos: [], voDuck: true, wm1: 'Disbunnak', wm2: 'Prov Kalsel', hdY: HD_DEF.hdY, hdScale: HD_DEF.hdScale, hdGrad: HD_DEF.hdGrad, ouOn: true, closeMode: 'video', ltLogo: 'default', ltCol: '#e67e22', ltLine: '#e67e22', ltHold: 5, ftOn: true, ft1: 'disbunnak.provkalsel', ft2: 'disbunnak.provkalselofficial', ft3: 'www.disbunnak.kalselprov.go.id', ftCol: THEME_BASE, ftLine: '#e67e22', ftLineOn: true, ou1: 'Diproduksi oleh', ou2: 'Tim Media', ouDur: 8, pri: THEME_BASE, acc: '#e67e22',
   cut: 2.5, beatOn: true, bpmIn: '', musOff: 0, musIn: 0, musEnd: 0, musVol: 1, leakLast: false, vary: true, lead: true, proxy: null, storeMedia: null, order: 'pick', fit: 'cover', grade: true, zoom: false, cine: false, res: '1080', fxApplyAll: true
 };
 const S = Object.assign({}, DEF);
@@ -1553,8 +1553,12 @@ function migrateRow(o) {
   }
   if (o.rowV < 11) o.bdStyle = 'mini';
   if (!(o.rowV >= 3)) { const custom = (o.rowOrder || []).filter(id => /^c/.test(id)); o.rowOrder = ['kalsel', 'pps', 'geopark', 'berakhlak', 'bbms', ...custom]; o.rowH = 64; }
-  if (o.rowV !== 13) { const custom = (o.rowOrder || []).filter(id => /^c/.test(id)); o.rowOrder = ['kalsel', 'berakhlak', 'geopark', 'pps', 'bbms', ...custom]; }
-  o.rowV = 13; }
+  if (o.rowV < 13 || o.rowV == null) { const custom = (o.rowOrder || []).filter(id => /^c/.test(id)); o.rowOrder = ['kalsel', 'berakhlak', 'bmb', 'pps', 'bbms', ...custom]; }
+  else if (o.rowV === 13) {   // 19 Des 2026 (permintaan pengguna): logo Meratus Geopark diganti #BanggaMelayaniBangsa, di samping BerAKHLAK
+    const r = (o.rowOrder || []).filter(id => id !== 'geopark' && id !== 'bmb'), i = r.indexOf('berakhlak');
+    r.splice(i < 0 ? Math.min(1, r.length) : i + 1, 0, 'bmb'); o.rowOrder = r; o.rowOff = (o.rowOff || []).filter(id => id !== 'geopark');
+  }
+  o.rowV = 14; }
 migrateRow(S); ensureThemeBase();
 if (S.proxy == null) S.proxy = !!(typeof navigator !== 'undefined' && /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent));   // CapCut-like: light edit proxies on phones/APK; export still uses originals
 if (!S.proxyMigNative) {
@@ -1656,13 +1660,14 @@ function makeEmblem(img, size) {
   return c;
 }
 /* ---------- row of logos at the top (default: the five logos supplied by the user) ---------- */
-const ROW_DEF = [['kalsel', 'Provinsi Kalimantan Selatan'], ['berakhlak', 'BerAKHLAK'], ['bbms', 'Bekerja Bersama Merangkul Semua'], ['geopark', 'Meratus Geopark'], ['pps', 'Pekebun Peternak Sejahtera']];
+const ROW_DEF = [['kalsel', 'Provinsi Kalimantan Selatan'], ['berakhlak', 'BerAKHLAK'], ['bmb', 'Bangga Melayani Bangsa'], ['bbms', 'Bekerja Bersama Merangkul Semua'], ['pps', 'Pekebun Peternak Sejahtera']];
 const ROW_GLOW = {};
 const ROW_BOOST = { geopark: 1.2, berakhlak: 1.3 };   // light, thin-stroked logos read smaller than solid ones at the same height   // dark small text: give it a white halo so it reads on dark footage
 const ROWIMG = {}, ROWNAME = Object.fromEntries(ROW_DEF);
 const ASSET = { logo: null, ltLogo: null, close: null };
 const ASSET_V = /^__/.test('__BUILD_ID__') ? Date.now() : '__BUILD_ID__';   // new build id on every deploy, so replaced logo files are never served from cache
 const ROWIMG_LIGHT = {};   // versions for a white panel (dark text), used by the capsule header
+{ const im = new Image(); im.onload = () => { ROWIMG_LIGHT.bmb = im; buildWM(); if (typeof draw === 'function') draw(); }; im.src = 'assets/logos/bmb-terang.png?v=' + ASSET_V; }   // teks 'bangga' hitam asli untuk panel putih
 { const im = new Image(); im.onload = () => { ROWIMG_LIGHT.berakhlak = im; buildWM(); if (typeof draw === 'function') draw(); }; im.src = 'assets/logos/berakhlak-terang.png?v=' + ASSET_V; }
 var ROWCUST = [];   // logos the user added: {id, name, file}
 ROW_DEF.forEach(([id]) => { const im = new Image(); im.onload = () => { ROWIMG[id] = im; buildWM(); if (typeof draw === 'function') draw(); if (typeof tool !== 'undefined' && tool === 'logo') renderSheet(); }; im.src = 'assets/logos/' + id + '.png?v=' + ASSET_V; });
