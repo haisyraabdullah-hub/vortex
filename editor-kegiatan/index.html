@@ -4431,14 +4431,12 @@ function drawCaption(x, c, t0) {
   const yB = L169 ? H - 150 : 1648, yT = yB - h;   // above the footer, clear of the Reels caption area
   if (L169) X = 120;   // 16:9 juga rata kiri (19 Des 2026, permintaan pengguna: semua caption rata kiri)
   x.save(); x.globalAlpha = a;
-  {   // soft oval shade behind the text only: no band with hard edges across the frame
-    const wMax = Math.max(...F.L.map(ln => runW(x, { t: ln, f: F.f, tr: .2 }))), cx = X + 26 + wMax * .45, cy = yT + h / 2, rx = wMax / 2 + (L169 ? 170 : 300), ry = h / 2 + (L169 ? 110 : 170), col = hex(S.ftCol).map(v => Math.round(v * .35));
-    x.save(); x.translate(cx, cy); x.scale(rx / ry, 1);
-    const g = x.createRadialGradient(0, 0, 0, 0, 0, ry), sk = shK('shC'); [[0, .62], [.35, .5], [.6, .3], [.8, .12], [1, 0]].forEach(([o, al]) => g.addColorStop(o, `rgba(${col},${Math.min(1, al * sk).toFixed(3)})`));
-    x.fillStyle = g; x.fillRect(-ry * 1.05, -ry * 1.05, ry * 2.1, ry * 2.1); x.restore();
-  }
   x.fillStyle = S.ftLine; x.fillRect(X, yT - 4, 6, (h + 8) * inA);
-  x.translate((1 - inA) * -18, 0); opShadow(x, .55, 10);
+  x.translate((1 - inA) * -18, 0);
+  /* bayangan MENEMPEL di huruf seperti lower third Garis Emas (19 Des 2026, permintaan pengguna), bukan oval gelap di belakang teks; kuatnya = slider Bayangan latar (shC) */
+  const K = shK('shC');
+  if (K > 0) { x.save(); x.shadowColor = `rgba(0,0,0,${Math.min(.9, .55 * K).toFixed(3)})`; x.shadowBlur = 10 * Math.min(K, 1.5); x.shadowOffsetY = 2;
+    F.L.forEach((ln, i) => drawRun(x, { t: ln, f: F.f, c: 'rgba(0,0,0,0)', tr: .2, ol: [`rgba(0,0,0,${Math.min(.85, .45 * K).toFixed(3)})`, k * .1 * Math.min(K, 1.6)] }, X + 26, yT + k + i * lh)); x.restore(); }
   F.L.forEach((ln, i) => drawRun(x, { t: ln, f: F.f, c: '#fff', tr: .2 }, X + 26, yT + k + i * lh));
   if (S.capUnder) { x.fillStyle = '#fff'; F.L.forEach((ln, i) => x.fillRect(X + 26, yT + k + i * lh + k * .2, runW(x, { t: ln, f: F.f, tr: .2 }), Math.max(2, k * .08))); }
   x.restore();
