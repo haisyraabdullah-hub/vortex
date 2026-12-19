@@ -4594,18 +4594,24 @@ $('ltSel').onclick = e => {
   else if (o === 'reset') { const l = (S.lts || []).find(x => x.id === id); if (l) { delete l.ox; delete l.oy; refreshLTS(); save(); draw(); commit(); } }
 };
 function openLtEdit(id) {   // edit just that lower third's name and title
-  ltDrag = null; ltFocus = id; dragEnd = Date.now();
+  const quiet = capQuiet; capQuiet = false; ltDrag = null; ltFocus = id; dragEnd = Date.now();
   if (tool === 'ltone' && sheet.classList.contains('on')) renderSheet(); else openTool('ltone');
-  setTimeout(() => { const i = document.querySelector('#sheet [data-lf="name"]'); if (i) { i.focus(); i.select(); } }, 60);
+  if (!quiet) setTimeout(() => { const i = document.querySelector('#sheet [data-lf="name"]'); if (i) { i.focus(); i.select(); } }, 60);
 }
 function endLtDrag() {
   if (!ltDrag) return;
   if (ltDrag.moved) { dragEnd = Date.now(); save(); commit(); if (ltDrag.kind === 'vo') {} else if (ltDrag.kind === 'cap') { capFocus = ltDrag.id; const cc = (S.capItems || []).find(x => x.id === ltDrag.id); if (cc) cc.tMan = 1; if (tool === 'capone') renderSheet(); } else { ltFocus = ltDrag.id; if (tool === 'ltone') renderSheet(); } }
-  const mv = ltDrag.moved, wasLt = ltDrag.kind === 'lt', capId = ltDrag.kind === 'cap' && !ltDrag.rz ? ltDrag.id : null; ltDrag = null; if (mv) { if (wasLt) { refreshLTS(); draw(); } drawTL(); }
+  const mv = ltDrag.moved, wasLt = ltDrag.kind === 'lt', capId = ltDrag.kind === 'cap' && !ltDrag.rz ? ltDrag.id : null, ltId = ltDrag.kind === 'lt' && !ltDrag.rz ? ltDrag.id : null; ltDrag = null; if (mv) { if (wasLt) { refreshLTS(); draw(); } drawTL(); }
   // desktop/tablet: klik caption (tanpa menyeret) langsung membuka Edit caption di panel Properti (permintaan pengguna 19 Des 2026)
   if (!mv && capId != null && dskOn) setTimeout(() => {
     if (tool === 'capone' && sheet.classList.contains('on') && capFocus === capId) return;
     if (!(selItem && selItem.kind === 'cap' && selItem.id === capId)) return;
+    const b = $('ctxbar').querySelector('[data-c="edit"]'); if (b) { capQuiet = true; b.click(); capQuiet = false; }
+  }, 0);
+  // lower third juga: klik = langsung Edit lower third (19 Des 2026, permintaan pengguna)
+  if (!mv && ltId != null && dskOn) setTimeout(() => {
+    if (tool === 'ltone' && sheet.classList.contains('on') && ltFocus === ltId) return;
+    if (!(selItem && selItem.kind === 'lt' && selItem.id === ltId)) return;
     const b = $('ctxbar').querySelector('[data-c="edit"]'); if (b) { capQuiet = true; b.click(); capQuiet = false; }
   }, 0);
 }
