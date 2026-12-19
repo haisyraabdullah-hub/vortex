@@ -1367,6 +1367,12 @@ body.dsk #sheet .f{gap:5px;margin-bottom:10px;font-size:12.5px}
 .xsv span{display:block;font-size:13px;color:var(--mute);word-break:break-all;line-height:1.35}.xsv span.on{color:var(--ink)}
 .xsv .btn{flex:none;padding:8px 14px;min-height:0}
 .xsvp{font-size:13px;color:var(--mute);margin:8px 0}.xsvp span{color:var(--ink);word-break:break-all}
+/* Tombol dialog Export/hasil seragam (20 Des 2026, permintaan pengguna "lebih rapi dan proporsional") */
+.rsb{display:flex;gap:10px;margin-top:4px}
+.rsb .btn{flex:1 1 0;min-width:0;height:44px;min-height:44px;padding:0 14px;border-radius:10px;font-size:14.5px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.rsb .btn[hidden]{display:none}
+.xsv .btn{height:34px;min-height:34px;padding:0 14px;border-radius:8px;font-size:13px;font-weight:600}
+.box.rsbox .rsm{margin-top:2px}
 </style>
 </head>
 <body>
@@ -7338,7 +7344,7 @@ async function startFastExport() {
   players.forEach(q => { unloadV(q.v); q.url = ''; q.seg = -1; }); releaseClose();   // free the preview's decoders for the renderer
   let cancel = false; exporting = { fast: true };
   if (MOBDEV) return phoneExport(() => cancel, () => { cancel = true; });
-  mBody.innerHTML = `<h3>Export video</h3><p>Merender frame demi frame… <span class="tc" id="ptxt"></span></p><div class="bar"><i id="pbar"></i></div>${SAVE_TO ? `<p class="xsvp">Otomatis disimpan ke <span>${esc(SAVE_TO.label)}</span></p>` : ''}<p class="hint">Hasilnya selalu 30 fps mulus. Biarkan tab ini terbuka sampai selesai.</p><button class="btn" id="mStop">Hentikan</button>`;
+  mBody.innerHTML = `<h3>Export video</h3><p>Merender frame demi frame… <span class="tc" id="ptxt"></span></p><div class="bar"><i id="pbar"></i></div>${SAVE_TO ? `<p class="xsvp">Otomatis disimpan ke <span>${esc(SAVE_TO.label)}</span></p>` : ''}<p class="hint">Hasilnya selalu 30 fps mulus. Biarkan tab ini terbuka sampai selesai.</p><div class="rsb"><button class="btn" id="mStop">Hentikan</button></div>`;
   $('mStop').onclick = () => { cancel = true; };
   try {
     await new Promise(r => setTimeout(r, 50));
@@ -7361,7 +7367,7 @@ $('expBtn').onclick = () => {
   if (missingCount()) { askRelink(missingCount()); return; }
   if (canRenderFast() && MOBDEV) { startFastExport(); return; }   // phone: like CapCut, go straight to the export screen
   if (canRenderFast()) {
-    openModal(`<h3>Export video</h3><div class="xres">${[['1080', '1080P', 'Full HD'], ['720', '720P', 'Lebih ringan'], ['wa', 'Aman WhatsApp', '720P ringan']].map(([v, n, d]) => `<button class="${S.res === v ? 'on' : ''}" data-xres="${v}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><p id="xresInfo">Durasi <b>${fmt(TOTAL)}</b> · MP4 ${outLbl()} · 30 fps.</p><p class="hint" style="font-size:13px">Video disusun frame demi frame, jadi hasilnya selalu mulus walaupun perangkat lambat. Lama proses tergantung kecepatan perangkat.</p>${!clips.length ? '<div class="warn">Belum ada klip, hasilnya hanya grafis di atas latar contoh.</div>' : ''}${!music ? '<div class="warn">Belum ada musik, video akan tanpa suara.</div>' : ''}${saveFirstOk() ? '<div class="xsv"><div><small>Simpan ke</small><span id="xsvL">Belum dipilih — dipilih saat Mulai render</span></div><button class="btn" id="xsvB">Pilih lokasi</button></div>' : ''}<div class="row"><button class="btn pri" id="mGo">Mulai render</button><button class="btn" id="mClose">Batal</button></div>`);
+    openModal(`<h3>Export video</h3><div class="xres">${[['1080', '1080P', 'Full HD'], ['720', '720P', 'Lebih ringan'], ['wa', 'Aman WhatsApp', '720P ringan']].map(([v, n, d]) => `<button class="${S.res === v ? 'on' : ''}" data-xres="${v}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><p id="xresInfo">Durasi <b>${fmt(TOTAL)}</b> · MP4 ${outLbl()} · 30 fps.</p><p class="hint" style="font-size:13px">Video disusun frame demi frame, jadi hasilnya selalu mulus walaupun perangkat lambat. Lama proses tergantung kecepatan perangkat.</p>${!clips.length ? '<div class="warn">Belum ada klip, hasilnya hanya grafis di atas latar contoh.</div>' : ''}${!music ? '<div class="warn">Belum ada musik, video akan tanpa suara.</div>' : ''}${saveFirstOk() ? '<div class="xsv"><div><small>Simpan ke</small><span id="xsvL">Belum dipilih — dipilih saat Mulai render</span></div><button class="btn" id="xsvB">Pilih lokasi</button></div>' : ''}<div class="rsb"><button class="btn" id="mClose">Batal</button><button class="btn pri" id="mGo">Mulai render</button></div>`);
     SAVE_TO = null;
     const svShow = () => { if (!$('xsvL')) return; $('xsvL').textContent = SAVE_TO ? SAVE_TO.label : 'Belum dipilih — dipilih saat Mulai render'; $('xsvL').classList.toggle('on', !!SAVE_TO); $('xsvB').textContent = SAVE_TO ? 'Ganti' : 'Pilih lokasi'; };
     if ($('xsvB')) $('xsvB').onclick = async () => { await pickSaveTo(); svShow(); };

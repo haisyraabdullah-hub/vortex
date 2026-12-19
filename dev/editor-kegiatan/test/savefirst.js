@@ -17,6 +17,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
     cek(mode + ': baris Simpan ke tampil', await p.isVisible('.xsv'));
     if (mode === 'laptop') { await p.click('#xsvB'); await p.waitForTimeout(200); cek('laptop: lokasi tertulis di dialog', /Hasil Video/.test(await p.textContent('#xsvL'))); await p.screenshot({ path: '/tmp/ek/sf_dialog.png' }); }
     await p.click('#mGo'); await p.waitForTimeout(600);
+    if (mode === 'laptop' && await p.isVisible('#mStop')) await p.screenshot({ path: '/tmp/ek/sf_proses.png' });
     if (mode === 'laptop-batal') { cek('batal: render tidak mulai', await p.isVisible('#mGo')); cek('batal: tidak menulis', (await p.evaluate(() => __log.tulis)) === 0); }
     else { await p.waitForSelector('#mClose', { timeout: 240000 }); await p.waitForTimeout(400);
       const L = await p.evaluate(() => __log);
