@@ -6917,7 +6917,7 @@ async function createVideoEncoder(w, h, canvas, fps, opt = {}) {
     const enc = new VideoEncoder({ output: (chunk, meta) => { const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data); samples.push({ data, key: chunk.type === 'key', pts: Math.round(chunk.timestamp * TS / 1e6) }); if (!avcC && meta && meta.decoderConfig && meta.decoderConfig.description) avcC = new Uint8Array(meta.decoderConfig.description); }, error: e => { failure = Object.assign(e || new Error('Encoder gagal'), { encStuck: true }); } });
     enc.configure(config);
     return { cfg: config,
-      async encode(i, key) { if (failure) throw failure; const vf = new VideoFrame(canvas, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); enc.encode(vf, { keyFrame: !!key || i % keyEvery === 0 }); vf.close(); const t0 = performance.now(); while (enc.encodeQueueSize > 4) { if (failure) throw failure; if (enc.state === 'closed' || performance.now() - t0 > 15000) throw Object.assign(new Error('Encoder berhenti merespons'), { encStuck: true }); await sleep(1); } },
+      async encode(i, key) { if (failure) throw failure; const vf = new VideoFrame(canvas, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) }); enc.encode(vf, { keyFrame: key === true || (key !== false && i % keyEvery === 0) }); vf.close(); const t0 = performance.now(); while (enc.encodeQueueSize > 4) { if (failure) throw failure; if (enc.state === 'closed' || performance.now() - t0 > 15000) throw Object.assign(new Error('Encoder berhenti merespons'), { encStuck: true }); await sleep(1); } },
       async finish() { await enc.flush(); enc.close(); if (failure) throw failure; return { samples, avcC, timescale: TS, frameDur: TS / fps }; },
     };
   }
@@ -7169,7 +7169,7 @@ function muxMP4(o) { // o: {width,height,video:{samples:[{data,pts,key}],avcC,ti
   function vTrak(off){
     const s=V.samples, n=s.length;
     const avc1=box('avc1',zeros(6),u16(1),zeros(16),u16(o.width),u16(o.height),u32(0x00480000),u32(0x00480000),u32(0),u16(1),zeros(32),u16(0x18),u16(0xffff),box('avcC',V.avcC));
-    const keys=[];s.forEach((x,i)=>{if(x.key)keys.push(i+1);});
+    const keys=[];s.forEach((x,i)=>{if(x.key&&!(i>0&&i<(o.noSyncBefore||0)))keys.push(i+1);});   // noSyncBefore: keyframe di awal tidak didaftarkan sebagai titik lompat (thumbnail Windows)
     const parts=[fbox('stsd',0,0,u32(1),avc1),sttsBox(s.map(()=>V.frameDur))];
     const offs=s.map((x,i)=>x.pts-i*V.frameDur); if(offs.some(v=>v!==0)){const runs=[];for(const d of offs){const l=runs[runs.length-1];if(l&&l[1]===d)l[0]++;else runs.push([1,d]);}parts.push(fbox('ctts',1,0,u32(runs.length),...runs.map(r=>[u32(r[0]),i32(r[1])])));}
     parts.push(fbox('stss',0,0,u32(keys.length),...keys.map(u32)),stscBox(n),stszBox(s),stcoBox(off));
@@ -7255,7 +7255,9 @@ async function renderFast1(onProgress, isCancelled, xo) {
       // Thumbnail = FRAME PERTAMA (20 Des 2026, uji di laptop pengguna: Windows Explorer selalu memakai frame pertama, sampul covr diabaikan)
       if (f === 0 && EXPORT_FIRST) { const g = ectx || cv.getContext('2d'), im = EXPORT_FIRST, k = Math.min(ow / im.width, oh / im.height), dw = im.width * k, dh = im.height * k;
         g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, ow, oh); g.imageSmoothingQuality = 'high'; g.drawImage(im, (ow - dw) / 2, (oh - dh) / 2, dw, dh); g.restore(); }
-      await enc.encode(f, f === 1 && !!EXPORT_FIRST);
+      // Windows Explorer melompat ke suatu detik di awal lalu memakai KEYFRAME terdekat sebelumnya (v146: keyframe tiap 2 dtk + frame 1 → ikon = frame detik 2).
+      // Maka sesudah frame thumbnail tidak ada keyframe sampai max(12 dtk, 30% durasi), maks 60 dtk.
+      await enc.encode(f, EXPORT_FIRST ? (f === 0 ? true : f < Math.round(Math.min(60, Math.max(12, .3 * TM)) * FPS) ? false : undefined) : undefined);
       if (f % 6 === 0) { const d = (f + 1) / N, el = (performance.now() - t0) / 1000; onProgress(d * .92, 'Frame ' + (f + 1) + ' / ' + N + (d > .05 ? ' · sisa ±' + Math.ceil(el / d - el) + ' dtk' : '')); await sleep(0); }
       f++;
     };
@@ -7291,7 +7293,7 @@ async function renderFast1(onProgress, isCancelled, xo) {
     onProgress(.93, 'Menyusun audio…');
     const video = await enc.finish(), ab = await audioJob, audio = ab ? await encodeAudio(ab) : null;
     onProgress(.98, 'Mengemas MP4…');
-    return muxMP4({ width: ow, height: oh, video, audio, cover: EXPORT_COVER });
+    return muxMP4({ width: ow, height: oh, video, audio, cover: EXPORT_COVER, noSyncBefore: EXPORT_FIRST ? Math.round(Math.min(60, Math.max(12, .3 * TM)) * FPS) : 0 });
   } finally { for (const [, o] of live) { try { o.gen && o.gen.return(); } catch (e) {} } try { closeGen && closeGen.return(); } catch (e) {} OFF = null; vids.forEach(v => { v.removeAttribute('src'); v.load(); v.remove(); }); }
 }
 /* ---------- phone export: progress screen → result page (Galeri, Bagikan, quick actions) ---------- */
