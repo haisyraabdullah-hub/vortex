@@ -1290,6 +1290,11 @@ body.dsk input[type=range]::-moz-range-track{height:2px;background:#4a4d55;borde
 body.dsk input[type=range]::-moz-range-progress{height:2px;background:#fff;border:0;border-radius:1px}
 body.dsk input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:4px;background:#fff;border:0}
 body.dsk input[type=range]:disabled{opacity:.4;cursor:default}
+.box.wide.scbox{width:min(1080px,96vw)}.schd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}.schd h3{margin:0}
+.scg{display:grid;grid-auto-flow:column;grid-template-columns:1fr 1fr;column-gap:34px;margin:4px 0 2px}
+.scg .scr{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px;min-height:34px}
+.scg .sck{white-space:nowrap;flex:none}
+@media (max-width:760px){.scg{grid-auto-flow:row;grid-template-columns:1fr;grid-template-rows:none!important}}
 </style>
 </head>
 <body>
@@ -5895,8 +5900,10 @@ const SHORTCUTS = [
   ['Batal pilih / tutup', 'Esc'], ['Tambah / hapus penanda', 'M'], ['Perbesar / perkecil timeline', 'Ctrl + = / Ctrl + −'], ['Layar penuh pratinjau', 'F'],
   ['Simpan proyek', 'Ctrl + S'], ['Impor media', 'Ctrl + I'], ['Export video', 'Ctrl + E'], ['Daftar pintasan ini', '?']];
 function shortcutHelp() {
-  openModal(`<h3>Pintasan keyboard</h3><table class="sctab">${SHORTCUTS.map(([a, k]) => `<tr><td>${a}</td><td>${k.split('  ·  ').map(x => x.split(' ').map(t => t === '+' || t === '/' ? `<i>${t}</i>` : `<kbd>${t}</kbd>`).join('')).join('<i>·</i>')}</td></tr>`).join('')}</table>
-    <div class="row"><button class="btn pri" onclick="closeModal()">Tutup</button></div>`, true);
+  // dua kolom supaya semua pintasan terlihat tanpa menggulir (19 Des 2026, permintaan pengguna)
+  const n = Math.ceil(SHORTCUTS.length / 2);
+  openModal(`<div class="schd"><h3>Pintasan keyboard</h3><button class="btn pri" onclick="closeModal()">Tutup</button></div><div class="sctab scg" style="grid-template-rows:repeat(${n},auto)">${SHORTCUTS.map(([a, k]) => `<div class="scr"><span>${a}</span><span class="sck">${k.split('  ·  ').map(x => x.split(' ').map(t => t === '+' || t === '/' ? `<i>${t}</i>` : `<kbd>${t}</kbd>`).join('')).join('<i>·</i>')}</span></div>`).join('')}</div>`, true);
+  mBody.classList.add('scbox');
 }
 let scClip = null;
 function scGo(t) { if (playing) pause(true); T = clamp(t, 0, Math.max(0, TOTAL - 1e-3)); render(T); uiTime(); syncScroll(); if (typeof phdMove === 'function') phdMove(); }
@@ -6691,7 +6698,7 @@ async function offerLastProject() {
 
 /* ---- new project ---- */
 const modal = $('modal'), mBody = $('mBody');
-function openModal(html, wide) { mBody.innerHTML = html; mBody.classList.toggle('wide', !!wide); modal.classList.add('on'); }
+function openModal(html, wide) { mBody.innerHTML = html; mBody.classList.toggle('wide', !!wide); mBody.classList.remove('scbox'); modal.classList.add('on'); }
 function closeModal() { modal.classList.remove('on'); }
 const homeSheet = $('homeSheet'), homeSheetBody = $('homeSheetBody'), homeSheetDim = $('homeSheetDim');
 function openHomeSheet(html) { if (homeSheetBody) homeSheetBody.innerHTML = html; if (homeSheet) { homeSheet.classList.add('on'); homeSheet.setAttribute('aria-hidden', 'false'); } }

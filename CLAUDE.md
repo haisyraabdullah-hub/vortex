@@ -372,6 +372,7 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   (habis diklik) = putar/jeda, bukan menekan tombol itu lagi. Tidak aktif saat mengetik (input teks/textarea/select), di beranda, saat `PREP`, atau export.
   Lama: Spasi, Ctrl+Z/Y, Ctrl+B, Ctrl+D, M, Delete. **Aplikasi laptop: `Menu.setApplicationMenu(null)`** di `main.js` (menu bawaan Electron punya Ctrl+R muat
   ulang & Ctrl+=/− perbesar halaman yang bentrok); F12 tetap lewat `before-input-event`. `__app.T/zoom/playing/curProj` untuk uji. Uji: `test/shortcut.js` (23 cek).
+- **Daftar pintasan 2 kolom** (19 Des 2026, permintaan pengguna "lebih rapi, tidak perlu di-scroll"): `shortcutHelp` kini grid `.scg` (2 kolom, urut ke bawah, `grid-template-rows` = setengah daftar), judul + Tutup sebaris (`.schd`), kotak `.box.wide.scbox` 1080 px; layar < 760 px = 1 kolom. Uji: `test/schelp.js` (1366×768 tanpa gulir).
 - **Keterangan "Video berhasil disimpan" setelah Simpan MP4** (14 Des 2026, permintaan pengguna): aplikasi laptop — `main.js` memasang `session.on('will-download')`
   (tanpa `setSavePath`, jadi jendela Simpan sebagai bawaan tetap muncul) dan saat `done` mengirim IPC `unduhan-selesai` {state, path}; `preload.js`
   `vortexNative.onUnduhan(cb)`; halaman (`unduhCb`, `saveOk`) menulis "✓ Video berhasil disimpan" + lokasi file di `#mMsg.saveok`, tombol jadi
