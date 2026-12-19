@@ -1446,7 +1446,7 @@ function colorPresetId() {
 }
 const HD_DEF = { hdY: 0, hdScale: 100, hdGrad: 55, rowH: 64 };   // default tab Atur → Header (preset resmi)
 const DEF = {
-  capStyle: 'aksen', ltStyle: 'label', ratio: '916', marks: [], muteV: false, hideV: false, muteM: false, muteX: false, lockT: false, lockM: false, lockQ: false, lockX: false,
+  capStyle: 'aksen', ltStyle: 'garis', ratio: '916', marks: [], muteV: false, hideV: false, muteM: false, muteX: false, lockT: false, lockM: false, lockQ: false, lockX: false,
   opOn: true, opStyle: 'pjAnt', opFull: '', hiMode: 'auto', opAlign: '', capOn: true, caps: '', capItems: [], op6: '', op1: 'Rapat Kerja Tahunan', op2: 'Nama Instansi atau Organisasi', op3: 'JUDUL ACARA', op4: 'Tahun 2026', op5: 'Nama Kota, 1 Desember 2026',
   wmOn: true,
   rowOn: true, rowOrder: ['kalsel', 'berakhlak', 'geopark', 'pps', 'bbms'], rowOff: [], rowGrad: true, rowH: HD_DEF.rowH, rowV: 13, bdOn: true, bdName: 'Dinas Perkebunan dan Peternakan', bdSub: 'Provinsi Kalimantan Selatan', bdStyle: 'mini', ltCase: 'upper', lts: [], vos: [], voDuck: true, wm1: 'Disbunnak', wm2: 'Prov Kalsel', hdY: HD_DEF.hdY, hdScale: HD_DEF.hdScale, hdGrad: HD_DEF.hdGrad, ouOn: true, closeMode: 'video', ltLogo: 'default', ltCol: '#e67e22', ltLine: '#e67e22', ltHold: 5, ftOn: true, ft1: 'disbunnak.provkalsel', ft2: 'disbunnak.provkalselofficial', ft3: 'www.disbunnak.kalselprov.go.id', ftCol: THEME_BASE, ftLine: '#e67e22', ftLineOn: true, ou1: 'Diproduksi oleh', ou2: 'Tim Media', ouDur: 8, pri: THEME_BASE, acc: '#e67e22',
@@ -1457,7 +1457,7 @@ try { Object.assign(S, JSON.parse(localStorage.getItem('editor-kegiatan-v1') || 
 if (!S.ordPick) { S.order = 'pick'; S.ordPick = 1; }
 if (S.fxApplyAll == null) S.fxApplyAll = true;
 /* Template Judul berpita (Pita Miring, Kapsul Tengah, Pita Bertumpuk, Garis Kiri) DIHAPUS 15 Des 2026 atas permintaan pengguna; proyek lama yang memakainya pindah ke Aksi Besar. */
-function dropPita() { if (/^pjPt/.test(S.opStyle || '')) S.opStyle = 'pjAnt'; }
+function dropPita() { if (/^pjPt/.test(S.opStyle || '')) S.opStyle = 'pjAnt'; if (S.ltStyle !== 'bilah') S.ltStyle = 'garis'; }
 dropPita();
 if (!S.jtMig) { S.jtMig = 1; if (!['pjAnt', 'pjOsw', 'pjBeb', 'pjEdk', 'pjPsn', 'pjRtm', 'pdDuo', 'pdTT'].includes(S.opStyle)) S.opStyle = 'pjAnt'; }   // the approved title templates replace the old ones   // footage keeps the order it was picked/imported in: first picked = first in the video
 function migrateRow(o) {
@@ -2790,7 +2790,7 @@ function trimCanvas(img) { // keep the visible part of a logo, transparency pres
 (() => { const im = new Image(); im.onload = () => { LTDEF = trimCanvas(im); if (typeof draw === 'function') draw(); }; im.src = 'assets/logo-lt-default.png'; })();
 function ltLogo() { return S.ltLogo === 'none' ? null : S.ltLogo === 'main' ? EMB : S.ltLogo === 'custom' ? (LTCUST || LTDEF) : LTDEF; }
 /* Template lower third (12 Des 2026, disetujui): label (bawaan, desain G) · garis (tanpa kotak, garis emas tipis) · kapsul (kapsul putih + pita biru) */
-const LT_STYLES = [['label', 'Label Jabatan'], ['garis', 'Garis Tipis'], ['kapsul', 'Kapsul Putih'], ['bilah', 'Bilah Samping'], ['blok', 'Blok Berita'], ['kaca', 'Kaca Gelap'], ['pitaL', 'Pita Lengkung'], ['pitaM', 'Pita Miring'], ['pitaB', 'Pita Biru']];
+const LT_STYLES = [['garis', 'Garis Emas'], ['bilah', 'Bilah Samping']];
 /* gaya baru 17 Des 2026 (rancangan A/B/C disetujui pengguna dari rancangan-lowerthird-baru.png): nama dibungkus ≤ 2 baris ke atas, lalu mengecil */
 const LT_NW = { garis: [58, 36, 0], bilah: [54, 34, 30], blok: [48, 30, 48], kaca: [48, 30, 64], pitaL: [44, 28, 200], pitaM: [44, 28, 220], pitaB: [44, 28, 130] };   // [ukuran awal, minimum, ruang samping]
 function ltNameW(st, x, nm, AV) { const q = LT_NW[st]; return q ? ltGName(x, nm, AV - q[2], q[0], q[1]) : null; }
@@ -2893,7 +2893,7 @@ function drawLTAlt(x, lt, t0, st) {
 function drawLT(x, lt, t0) { const K = scK('ltSc'); if (K === 1) return drawLT0(x, lt, t0);
   const ax = LT_X + (lt.ox || 0), ay = LT_Y + (lt.oy || 0); x.save(); x.translate(ax, ay); x.scale(K, K); x.translate(-ax, -ay); drawLT0(x, lt, t0); x.restore(); }
 function drawLT0(x, lt, t0) {
-  { const st = S.ltStyle || 'label'; if (st !== 'label') return drawLTAlt(x, lt, t0, st); }
+  { const st = S.ltStyle || 'garis'; if (st !== 'label') return drawLTAlt(x, lt, t0, st); }
   // short lower thirds play their in/out animation faster so the name still holds on screen
   const DUR = lt.d || 7, sp = clamp(DUR / 3.4, .45, 1), ot = DUR / sp - 1.1, t = t0 / sp, X0 = 48, CY = 1480, LG = ltLogo();
   // logo box: up to 132 px tall and 150 px wide, keeping its shape
@@ -2941,7 +2941,7 @@ function ltScrimAt(x, ox, oy) {   // bayangan lembut yang sama dengan SCRIM_LT, 
 function ltBox(lt) { const b = ltBox0(lt), K = scK('ltSc'); if (K === 1) return b; const ax = LT_X + (lt.ox || 0), ay = LT_Y + (lt.oy || 0);
   return { x: ax + (b.x - ax) * K, y: ay + (b.y - ay) * K, w: b.w * K, h: b.h * K }; }
 function ltBox0(lt) {   // kotak lower third di kanvas 1080x1920 (sudah termasuk geseran), dihitung dengan ukuran yang sama seperti drawLT
-  if ((S.ltStyle || 'label') !== 'label') { const k = LT_S / .82, J = scK('ltJSc'), ex = (LT_NW[S.ltStyle] && lt.name) ? (() => { const g = ltNameW(S.ltStyle, ctx, lt.name, ltAvail(lt, k)); return (g.L.length - 1) * g.lh; })() : 0; return { x: LT_X - 14 * k + (lt.ox || 0), y: LT_Y - (90 + ex) * k + (lt.oy || 0), w: 900 * k, h: (130 + ex + 130 * J) * k }; }
+  if ((S.ltStyle || 'garis') !== 'label') { const k = LT_S / .82, J = scK('ltJSc'), ex = (LT_NW[S.ltStyle] && lt.name) ? (() => { const g = ltNameW(S.ltStyle, ctx, lt.name, ltAvail(lt, k)); return (g.L.length - 1) * g.lh; })() : 0; return { x: LT_X - 14 * k + (lt.ox || 0), y: LT_Y - (90 + ex) * k + (lt.oy || 0), w: 900 * k, h: (130 + ex + 130 * J) * k }; }
   const X0 = 48, CY = 1480, LG = ltLogo(); let lw0 = 0, lh0 = 0;
   if (LG) { const k = Math.min(132 / LG.height, 150 / LG.width); lw0 = LG.width * k; lh0 = LG.height * k; }
   const TX = LG ? X0 + lw0 + 26 : 56, { nm, tt, tts, lw, rh } = ltParts(lt.name, lt.title, TX, X0 + ltAvail(lt, LT_S) - (TX + 8));
@@ -5991,7 +5991,7 @@ function renderSheet() {
           return [...new Set(all.map(tp => tp.g))].map(g => `<h4>${g}</h4><div class="tpg">${all.filter(tp => tp.g === g).map(card).join('')}</div>`).join(''); })()
         : txTab === 'cap' ? B('txEdit', 'cap', '+ Tambah caption') + `<h4>Template caption</h4><div class="tpg">${CAP_STYLES.map(([v, n]) => `<button class="${(S.capStyle || 'aksen') === v ? 'on' : ''}" data-a="capSt" data-v="${v}"><canvas class="sq" width="240" height="240" data-sthumb="cap:${v}"></canvas><span class="tplus" data-a="txAdd" data-k="cap" data-v="${v}" title="Tambah"></span><span>${n}</span></button>`).join('')}</div><p class="hint">Berlaku untuk semua caption di video ini.</p>`
         : txTab === 'warna' ? themeColorUI() + `<p class="hint">Berlaku untuk judul, caption, dan lower third di video ini.</p>`   // dulu tab "Tema warna" di menu Template (menu itu dihapus di desktop, 14 Des 2026)
-        : B('txEdit', 'lt', '+ Tambah lower third') + `<h4>Template lower third</h4><div class="tpg">${LT_STYLES.map(([v, n]) => `<button class="${(S.ltStyle || 'label') === v ? 'on' : ''}" data-a="ltSt" data-v="${v}"><canvas class="sq" width="240" height="240" data-sthumb="lt:${v}"></canvas><span class="tplus" data-a="txAdd" data-k="lt" data-v="${v}" title="Tambah"></span><span>${n}</span></button>`).join('')}</div><p class="hint">Berlaku untuk semua lower third di video ini.</p>`);
+        : B('txEdit', 'lt', '+ Tambah lower third') + `<h4>Template lower third</h4><div class="tpg">${LT_STYLES.map(([v, n]) => `<button class="${(S.ltStyle || 'garis') === v ? 'on' : ''}" data-a="ltSt" data-v="${v}"><canvas class="sq" width="240" height="240" data-sthumb="lt:${v}"></canvas><span class="tplus" data-a="txAdd" data-k="lt" data-v="${v}" title="Tambah"></span><span>${n}</span></button>`).join('')}</div><p class="hint">Berlaku untuk semua lower third di video ini.</p>`);
   } else if (tool === 'tpl') {
     h = `<div class="tabs ctabs" style="margin-top:-2px">${[['judul', 'Judul'], ['tema', 'Tema warna']].map(([v, n]) => `<button class="${tplTab === v ? 'on' : ''}" data-a="tplTab" data-v="${v}">${n}</button>`).join('')}</div>
       <p class="hint" style="margin-top:0">${tplTab === 'tema' ? 'Pilih preset warna teks dan blok. Latar & gradasi tetap hitam.' : 'Pilih gaya judul pembuka: judul panjang untuk kalimat berita lengkap, judul pendek untuk 2–5 kata.'}</p>${(() => {

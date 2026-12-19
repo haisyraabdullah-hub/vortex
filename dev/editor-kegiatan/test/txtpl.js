@@ -13,7 +13,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   await p.click('#shBody [data-a="txTab"][data-v="cap"]'); await p.waitForTimeout(1300); await p.screenshot({ path: '/tmp/ek/tx2.png' });
   for (const v of ['kotak', 'sorot']) { await p.click(`#shBody [data-a="capSt"][data-v="${v}"]`); await p.waitForTimeout(300); await shot('cap_' + v, 4.8); }
   await p.click('#shBody [data-a="txTab"][data-v="lt"]'); await p.waitForTimeout(1300); await p.screenshot({ path: '/tmp/ek/tx3.png' });
-  for (const v of ['garis', 'kapsul']) { await p.click(`#shBody [data-a="ltSt"][data-v="${v}"]`); await p.waitForTimeout(300); await shot('lt_' + v, 7.4); }
+  for (const v of ['garis', 'bilah']) { await p.click(`#shBody [data-a="ltSt"][data-v="${v}"]`); await p.waitForTimeout(300); await shot('lt_' + v, 7.4); }
   console.log('gaya', await p.evaluate(() => __app.S.capStyle + ' ' + __app.S.ltStyle));
   console.log('tombol + per kartu', await p.$$eval('#shBody .tplus', l => l.length), 'tombol besar', await p.$$eval('#shBody .txadd', l => l.length));
   const n0 = await p.evaluate(() => __app.S.lts.length);
