@@ -1332,6 +1332,16 @@ body .seg .fxbd.mobd:hover{background:#fff;color:#001018}
 .trnav .trj-title i{font-style:normal;font-weight:500;color:#7d828c}
 .trnav .trj-title span{font-size:12px;color:#8b909a}
 
+/* panel Header dirapikan (19 Des 2026) */
+.hdp .amu-h:first-of-type{margin-top:14px}
+.hdp .hdh{display:flex;align-items:center;justify-content:space-between}
+.hdp .hdrst{background:none;border:0;color:#2ea6ff;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;cursor:pointer;padding:2px 4px}
+.hdp .hdrst:hover{text-decoration:underline}
+.hdp .f:not(.amu-vol){margin:8px 0 0}
+.hdp .amu-btns{margin-top:0}
+.hdp .sw-row span{font-size:14px}
+.hdp .amu-btns .btn{flex:1 1 auto}
+
 </style>
 </head>
 <body>
@@ -6200,24 +6210,24 @@ ${ltCaseUI()}
       <p class="hint" style="margin-top:12px">${GRID ? 'Tempo ' + (60 / GRID.P).toFixed(1) + ' BPM, ' + music.beat.beats.length + ' ketukan terlacak; tiap potongan jatuh tepat di ketukan.' : music ? 'Ketukan tidak dipakai.' : 'Pilih musik agar potongan bisa mengikuti ketukan.'} Total ${segs.length} potongan, durasi ${fmt(TOTAL)}.</p>
       <button class="btn" data-a="auto">Bagi klip panjang otomatis</button>`;
   } else if (tool === 'adjust') {
-    const aTab = v => `<button class="${adjTab === v ? 'on' : ''}" data-a="adjTab" data-v="${v}">${{ header: 'Header', footer: 'Footer', close: 'Closing Video', lain: 'Lainnya' }[v]}</button>`;
+    const aTab = v => `<button class="${adjTab === v ? 'on' : ''}" data-a="adjTab" data-v="${v}">${{ header: 'Header', footer: 'Footer', close: 'Penutup', lain: 'Lainnya' }[v]}</button>`;
     h = `<div class="tabs ctabs" style="margin-top:-2px">${['header', 'footer', 'close', 'lain'].map(aTab).join('')}</div>`
-      + (adjTab === 'header' ? `<h4>Header (identitas &amp; logo atas)</h4>
+      + (adjTab === 'header' ? `<div class="amu hdp">   <!-- dirapikan 19 Des 2026 (permintaan pengguna: "berantakan") -->
       ${sw('wmOn', 'Tampilkan header sepanjang video')}
-      <div class="f">Posisi naik/turun <b>${(+S.hdY || 0) > 0 ? '+' : ''}${+S.hdY || 0} px</b><input type="range" data-s="hdY" min="-60" max="240" step="2" value="${+S.hdY || 0}"></div>
-      <div class="f">Ukuran header <b>${+S.hdScale || 100}%</b><input type="range" data-s="hdScale" min="80" max="120" step="1" value="${+S.hdScale || 100}"></div>
-      <div class="f">Tinggi logo mitra <b>${+S.rowH || HD_DEF.rowH} px</b><input type="range" data-s="rowH" min="44" max="120" step="2" value="${+S.rowH || HD_DEF.rowH}"></div>
-      <div class="f">Kekuatan gradasi gelap <b>${S.hdGrad ?? HD_DEF.hdGrad}%</b><input type="range" data-s="hdGrad" min="0" max="100" step="5" value="${S.hdGrad ?? HD_DEF.hdGrad}"></div>
-      <div class="row" style="margin:6px 0 14px"><button class="btn sm" data-a="hdReset">Kembalikan posisi &amp; ukuran awal</button></div>
-      <h4>Logo di header</h4>
-      <div class="row"><button class="btn pri" data-a="logo"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>${EMB ? 'Ganti logo utama' : 'Pilih logo utama'}</button>${EMB ? '<button class="btn red" data-a="rmlogo">Hapus logo</button>' : ''}</div>
-      <p class="hint" style="margin:6px 0 10px">${S.rowOn ? 'Saat baris logo dipakai, logo utama tampil di ujung kanan header.' : 'Logo utama tampil di tengah atas sebagai watermark.'}</p>
-      <div class="row" style="margin-bottom:10px"><button class="btn" data-a="hdrRow">${S.rowOn ? 'Atur baris logo (mitra)' : 'Pakai baris beberapa logo'}</button><button class="btn" data-a="hdrIdent">Identitas instansi</button></div>
-      ${sw('rowOn', 'Pakai baris beberapa logo di header')}
-      ${S.rowOn ? `<div class="f">Tinggi logo baris <b>${+S.rowH || HD_DEF.rowH} px</b><input type="range" data-s="rowH" min="44" max="120" step="2" value="${+S.rowH || HD_DEF.rowH}"></div>${sw('rowGrad', 'Gradasi gelap di belakang logo')}` : ''}
-      ${sw('bdOn', 'Tampilkan identitas instansi (pojok kiri)')}
+      <div class="amu-h hdh"><span>Tata letak</span><button class="hdrst" data-a="hdReset" title="Kembalikan posisi &amp; ukuran awal">Atur ulang</button></div>
+      <div class="f amu-vol">Posisi naik/turun <b>${(+S.hdY || 0) > 0 ? '+' : ''}${+S.hdY || 0} px</b><input type="range" data-s="hdY" min="-60" max="240" step="2" value="${+S.hdY || 0}"></div>
+      <div class="f amu-vol">Ukuran header <b>${+S.hdScale || 100}%</b><input type="range" data-s="hdScale" min="80" max="120" step="1" value="${+S.hdScale || 100}"></div>
+      <div class="f amu-vol">Gradasi gelap <b>${S.hdGrad ?? HD_DEF.hdGrad}%</b><input type="range" data-s="hdGrad" min="0" max="100" step="5" value="${S.hdGrad ?? HD_DEF.hdGrad}"></div>
+      <div class="amu-h">Logo utama</div>
+      <div class="amu-btns"><button class="btn pri" data-a="logo">${EMB ? 'Ganti logo utama' : 'Pilih logo utama'}</button>${EMB ? '<button class="btn red" data-a="rmlogo">Hapus</button>' : ''}</div>
+      <p class="amu-loop" style="margin-top:2px">${S.rowOn ? 'Tampil di ujung kanan baris logo.' : 'Tampil di tengah atas sebagai watermark.'}</p>
+      <div class="amu-h">Logo mitra</div>
+      ${sw('rowOn', 'Pakai baris beberapa logo')}
+      ${S.rowOn ? `<div class="f amu-vol">Tinggi logo <b>${+S.rowH || HD_DEF.rowH} px</b><input type="range" data-s="rowH" min="44" max="120" step="2" value="${+S.rowH || HD_DEF.rowH}"></div>${sw('rowGrad', 'Gradasi gelap di belakang logo')}<button class="btn amu-vo" data-a="hdrRow" style="margin-top:8px">Atur urutan logo mitra</button>` : ''}
+      <div class="amu-h">Identitas instansi</div>
+      ${sw('bdOn', 'Tampilkan di pojok kiri')}
       ${S.bdOn ? `${fld('bdName', 'Nama instansi')}${fld('bdSub', 'Baris kedua (provinsi)')}` : ''}
-      <p class="hint">Urutan dan centang logo mitra diatur lengkap di menu Logo.</p>`
+      </div>`
       : adjTab === 'footer' ? `<h4>Footer media sosial</h4>${sw('ftOn', 'Tampilkan footer di bawah video')}<div style="height:10px"></div>
       <div class="f">Tampilan footer<select data-s="ftStyle" data-re="1"><option value="row" ${S.ftStyle !== 'pill' ? 'selected' : ''}>Tiga akun berjajar</option><option value="pill" ${S.ftStyle === 'pill' ? 'selected' : ''}>Satu kapsul (ikon + satu nama akun)</option></select></div>
       <div class="f">Posisi footer<select data-s="ftPos"><option value="std" ${S.ftPos !== 'safe' ? 'selected' : ''}>Standar (WhatsApp, YouTube, Facebook)</option><option value="safe" ${S.ftPos === 'safe' ? 'selected' : ''}>Aman Reels/TikTok (sedikit lebih tinggi)</option></select></div>
@@ -6278,6 +6288,7 @@ shBody.addEventListener('input', e => {
     if (k === 'acc' || k.startsWith('row') || k.startsWith('bd') || k === 'ftCol' || k === 'ftLine') buildWM();
     if ((k === 'bdOn' || k === 'bdStyle') && tool === 'logo') renderSheet();
     if (k === 'rowOn' && tool === 'logo') renderSheet();
+    if ((k === 'rowOn' || k === 'bdOn') && tool === 'adjust') setTimeout(renderSheet, 0);   // panel Header: sub-pengaturan muncul/hilang
     if (k === 'rowH') { const bb = el.parentElement.querySelector('b'); if (bb) bb.textContent = val + ' px'; }
     if (k === 'hdGrad' || k === 'wm1' || k === 'wm2') buildWM();
     if (k === 'caps' || k === 'capOn') { refreshCaps(); drawTL(); const hn = shBody.querySelector('.capinfo'); if (hn) hn.textContent = capInfo(); }
