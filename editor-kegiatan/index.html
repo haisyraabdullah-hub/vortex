@@ -399,6 +399,8 @@ body.dsk #sheet.on{display:flex}
 .insp{left:auto;right:14px}
 .insp-t{align-self:center;padding:8px 8px;font-size:14px}
 .insp-h:has(#ctxbar:not([hidden])) .insp-t{display:none}
+/* tulisan "Properti" dihapus di desktop/tablet (permintaan pengguna 19 Des 2026): kepala panel kanan hilang, ruangnya untuk isi */
+body.dsk #insp .insp-t{display:none!important}body.dsk #insp.hasrail #inspH,body.dsk #insp #inspH:not(:has(#ctxbar:not([hidden]))){display:none}
 .insp-b{flex:1;overflow-y:auto;padding:16px}
 .insp-e{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--mute);font-size:13px;line-height:1.55;gap:10px;padding:0 20px}
 .insp-e svg{width:40px;height:40px;stroke:var(--line);stroke-width:1.6}
