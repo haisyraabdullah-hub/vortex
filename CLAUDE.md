@@ -98,7 +98,7 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   Hanya berlaku bila `pgOn()` palsu (HP / jendela < 900 px). Uji: `test/hmhp.js`.
 - Audio:
   - Ekstrak suara dari video, dan halaman Musik berisi librari Corporate dan Religi Islami
-    (`MUSLIB`, file di `assets/`). Ditambah **Heroic** (`assets/musik/heroic.mp3`, 56 dtk, ±110 BPM, dari video kiriman pengguna 10 Des 2026; uji `test/heroic.js <id> <nama>`). Juga **Heroic Victory** (`heroicv`, `assets/musik/heroic-victory.mp3`, 1:56) dan **Victory** (`victory`, `assets/musik/victory.mp3`, 2:11), MP3 192 kbps kiriman pengguna.
+    (`MUSLIB`, file di `assets/`). Ditambah **Heroic** (`assets/musik/heroic.mp3`, 56 dtk, ±110 BPM, dari video kiriman pengguna 10 Des 2026; uji `test/heroic.js <id> <nama>`). Juga **Heroic Victory** (`heroicv`, `assets/musik/heroic-victory.mp3`, 1:56) dan **Victory** (`victory`, `assets/musik/victory.mp3`, 2:11), MP3 192 kbps kiriman pengguna. Juga **Corporate 2** (`corp2`, `assets/musik/corporate-2.mp3`, 4:06, ±122 BPM) dan **Corporate 3** (`corp3`, `assets/musik/corporate-3.mp3`, 0:37, ±115 BPM), kategori Korporat, kiriman pengguna 19 Des 2026 (uji `test/musnew.js`).
   - Slider titik mulai lagu.
   - **Musik latar diulang mulus bila lebih pendek dari video** (14 Des 2026, permintaan pengguna "backsound di-looping pada potongan yang pas"): dulu lagu
     langsung lompat kasar ke detik 0 (`loop = true`). Kini `musLoopFind(m)` (sekali per lagu, disimpan `m.loop = {s, e, bars, sc}`) memilih pasangan
