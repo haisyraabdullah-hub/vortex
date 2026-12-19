@@ -4407,19 +4407,19 @@ const CAP_STYLES = [['aksen', 'Garis Aksen'], ['kotak', 'Kotak Gelap'], ['sorot'
 const CAP_STOP = new Set(['DAN', 'DI', 'KE', 'DARI', 'YANG', 'UNTUK', 'PADA', 'ATAU', 'SERTA', 'DENGAN', 'BAGI', 'OLEH', 'BERSAMA', 'KEPADA', 'DALAM', 'INI', 'ITU', 'AKAN', 'TELAH', 'SUDAH']);
 function drawCapAlt(x, c, t0, st) {
   const inA = eo(t0 / .4), outA = 1 - eo((t0 - (c.d - .4)) / .4), a = Math.min(inA, outA); if (a <= 0) return;
-  const MW = L169 ? 1340 : W - 150, yB = L169 ? H - 150 : 1648;
+  const MW = L169 ? 1340 : W - 150, yB = L169 ? H - 150 : 1648, XL = L169 ? 120 : 92;   // semua gaya caption rata kiri (19 Des 2026, permintaan pengguna)
   x.save(); x.globalAlpha = a; x.translate(0, (1 - inA) * 14); x.textBaseline = 'alphabetic';
   if (st === 'kotak') {
     const F = capFit(x, c.text, MW - 60), k = runCap(x, { t: 'H', f: F.f }), lh = k * 1.95, n = F.L.length, yT = yB - lh * (n - 1) - k;
-    x.font = F.f; F.L.forEach((ln, i) => { const w = x.measureText(ln).width + k * 1.2, y = yT + k + i * lh; x.fillStyle = `rgba(10,12,16,${Math.min(1, .74 * shK('shC')).toFixed(3)})`; x.beginPath(); x.roundRect(W / 2 - w / 2, y - k * 1.45, w, k * 1.95, k * .38); x.fill(); });
-    x.fillStyle = '#fff'; x.textAlign = 'center'; F.L.forEach((ln, i) => x.fillText(ln, W / 2, yT + k + i * lh));
+    x.font = F.f; F.L.forEach((ln, i) => { const w = x.measureText(ln).width + k * 1.2, y = yT + k + i * lh; x.fillStyle = `rgba(10,12,16,${Math.min(1, .74 * shK('shC')).toFixed(3)})`; x.beginPath(); x.roundRect(XL, y - k * 1.45, w, k * 1.95, k * .38); x.fill(); });
+    x.fillStyle = '#fff'; x.textAlign = 'left'; F.L.forEach((ln, i) => x.fillText(ln, XL + k * .6, yT + k + i * lh));
   } else {
     const f = capFont(40).replace(/(^|\s)(\d00)(?=\s)/, '$1800'), T = (c.text || '').toUpperCase(), L = opWrap(x, T, f, MW - 40, 0);
     x.font = f; const k = x.measureText('H').actualBoundingBoxAscent, lh = k * 1.42, yT = yB - lh * (L.length - 1) - k;
     const words = T.replace(/[^\p{L}\p{N}\s]/gu, '').split(/\s+/).filter(w => w.length >= 4 && !CAP_STOP.has(w));
     const hot = new Set(words.slice().sort((p, q) => q.length - p.length).slice(0, Math.min(2, Math.max(1, Math.floor(words.length / 3)))));
     x.lineJoin = 'round'; x.lineWidth = k * .34; x.strokeStyle = '#000';
-    L.forEach((ln, i) => { const y = yT + k + i * lh, ws = ln.split(' '), sp = x.measureText(' ').width; let px = W / 2 - x.measureText(ln).width / 2;
+    L.forEach((ln, i) => { const y = yT + k + i * lh, ws = ln.split(' '), sp = x.measureText(' ').width; let px = XL;
       ws.forEach(w => { x.strokeText(w, px, y); x.fillStyle = hot.has(w.replace(/[^\p{L}\p{N}]/gu, '')) ? '#ffd23f' : '#fff'; x.fillText(w, px, y); px += x.measureText(w).width + sp; }); });
   }
   x.restore();
@@ -4429,7 +4429,7 @@ function drawCaption(x, c, t0) {
   let X = 92; const MW = L169 ? 1340 : W - 92 - 26 - 64, inA = eo(t0 / .45), outA = 1 - eo((t0 - (c.d - .45)) / .45), a = Math.min(inA, outA); if (a <= 0) return;
   const F = capFit(x, c.text, MW), k = runCap(x, { t: 'H', f: F.f }), lh = k * 1.62, h = lh * (F.L.length - 1) + k;
   const yB = L169 ? H - 150 : 1648, yT = yB - h;   // above the footer, clear of the Reels caption area
-  if (L169) X = Math.round((W - 26 - Math.max(...F.L.map(ln => runW(x, { t: ln, f: F.f, tr: .2 })))) / 2);   // 16:9: caption di tengah bawah
+  if (L169) X = 120;   // 16:9 juga rata kiri (19 Des 2026, permintaan pengguna: semua caption rata kiri)
   x.save(); x.globalAlpha = a;
   {   // soft oval shade behind the text only: no band with hard edges across the frame
     const wMax = Math.max(...F.L.map(ln => runW(x, { t: ln, f: F.f, tr: .2 }))), cx = X + 26 + wMax * .45, cy = yT + h / 2, rx = wMax / 2 + (L169 ? 170 : 300), ry = h / 2 + (L169 ? 110 : 170), col = hex(S.ftCol).map(v => Math.round(v * .35));
