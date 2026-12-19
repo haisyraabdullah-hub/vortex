@@ -6121,7 +6121,7 @@ function renderSheet() {
     const c = (S.capItems || []).find(x => x.id === capFocus);
     const capTabs = `<div class="tabs ctabs">${[['isi', 'Caption'], ['tpl', 'Template']].map(([v, n]) => `<button class="${capTop === v ? 'on' : ''}" data-a="capTop" data-v="${v}">${n}</button>`).join('')}</div>`;
     h = !c ? '<p class="hint">Caption ini sudah dihapus.</p>' : capTop === 'tpl' ? capTabs + tplGrid('cap') : `${capTabs}<div data-ci="${c.id}"><div class="f"><textarea data-cf="text" rows="3">${esc(c.text)}</textarea></div>${capStyleUI()}</div>
-      <div class="row" style="gap:8px;margin-top:4px"><button class="btn red" data-a="capDel" data-v="${c.id}">Hapus caption</button><button class="btn" data-a="capTab">Tambah caption lain</button></div>`;
+      ${dskOn ? '' : `<div class="row" style="gap:8px;margin-top:4px"><button class="btn red" data-a="capDel" data-v="${c.id}">Hapus caption</button><button class="btn" data-a="capTab">Tambah caption lain</button></div>`}`;   // desktop/tablet: Hapus sudah ada di deret ikon tegak (19 Des 2026, permintaan pengguna)
   } else if (tool === 'ltone') {
     const caseUI = ltCaseUI();
     const l = (S.lts || []).find(x => x.id === ltFocus);
