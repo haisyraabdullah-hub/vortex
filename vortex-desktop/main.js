@@ -1,7 +1,7 @@
 // Vortex untuk laptop (Windows): editor-kegiatan dibundel di dalam aplikasi, berjalan tanpa internet.
 // Halaman dimuat lewat skema app:// (aman + standar) agar localStorage, IndexedDB, OPFS dan WebCodecs
 // bekerja seperti di browser. Video/musik dilayani dengan dukungan Range agar bisa di-seek.
-const { app, BrowserWindow, protocol, shell, ipcMain, Menu } = require('electron');
+const { app, BrowserWindow, protocol, shell, ipcMain, Menu, dialog } = require('electron');
 const { spawn } = require('child_process');
 const path = require('path');
 const fs = require('fs');
@@ -26,6 +26,21 @@ const TMPF = new Map();
 ipcMain.handle('tmpOpen', (ev, name) => { fs.mkdirSync(TMP, { recursive: true }); const p = path.join(TMP, 'src-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7) + '-' + path.basename(String(name || 'video')).replace(/[^\w.-]+/g, '_')); TMPF.set(p, fs.openSync(p, 'w')); return p; });
 ipcMain.handle('tmpAppend', (ev, p, buf) => { const fd = TMPF.get(p); if (fd == null) throw new Error('berkas sementara tidak terbuka'); fs.writeSync(fd, Buffer.from(buf)); return true; });
 ipcMain.handle('tmpClose', (ev, p) => { const fd = TMPF.get(p); if (fd != null) { fs.closeSync(fd); TMPF.delete(p); } return true; });
+// Lokasi simpan dipilih SEBELUM render (20 Des 2026, permintaan pengguna): jendela "Simpan sebagai" Windows, lalu hasil render ditulis langsung
+// ke file itu per 16 MB. Hanya path yang dipilih pengguna lewat jendela ini yang boleh ditulis.
+const simpanan = new Set(), IZIN = new Set(), TULIS = new Map();
+ipcMain.handle('pilih-simpan', async (ev, def) => {
+  const w = BrowserWindow.fromWebContents(ev.sender);
+  const r = await dialog.showSaveDialog(w, { title: 'Simpan video ke…', defaultPath: String(def || 'video.mp4'), buttonLabel: 'Pilih', filters: [{ name: 'Video MP4', extensions: ['mp4'] }] });
+  if (r.canceled || !r.filePath) return '';
+  let f = path.resolve(r.filePath); if (!/\.mp4$/i.test(f)) f += '.mp4';
+  IZIN.add(f); return f;
+});
+ipcMain.handle('tulisBuka', (ev, p) => { const f = path.resolve(String(p)); if (!IZIN.has(f)) throw new Error('lokasi belum dipilih'); TULIS.set(f, fs.openSync(f + '.part', 'w')); return f; });
+ipcMain.handle('tulisTambah', (ev, p, buf) => { const fd = TULIS.get(path.resolve(String(p))); if (fd == null) throw new Error('file tidak terbuka'); fs.writeSync(fd, Buffer.from(buf)); return true; });
+ipcMain.handle('tulisTutup', (ev, p, ok) => { const f = path.resolve(String(p)), fd = TULIS.get(f); if (fd != null) { fs.closeSync(fd); TULIS.delete(f); }
+  if (!ok) { try { fs.unlinkSync(f + '.part'); } catch (e) {} return false; }
+  try { fs.unlinkSync(f); } catch (e) {} fs.renameSync(f + '.part', f); simpanan.add(f); return true; });
 ipcMain.handle('toH264', (ev, src, id, opt) => new Promise((resolve, reject) => {
   const ff = ffmpegPath(); if (!ff || !fs.existsSync(ff)) return reject(new Error('ffmpeg tidak tersedia'));
   if (!src || !fs.existsSync(src)) return reject(new Error('file tidak ditemukan'));
@@ -101,8 +116,7 @@ app.whenReady().then(() => {
   win.webContents.on('enter-html-full-screen', () => repaint()); win.webContents.on('leave-html-full-screen', () => repaint());
   win.on('resize', () => repaint()); win.on('restore', () => repaint('restore')); win.on('show', () => repaint());
   // Simpan MP4: Electron membuka jendela "Simpan sebagai" sendiri; setelah selesai, beri tahu halaman (keterangan "Berhasil disimpan" + lokasi file)
-  // Buka folder (20 Des 2026): hanya file yang memang baru disimpan lewat Simpan MP4 yang boleh ditunjukkan di Explorer
-  const simpanan = new Set();
+  // Buka folder (20 Des 2026): hanya file yang memang baru disimpan (Simpan MP4 / lokasi dipilih sebelum render) yang boleh ditunjukkan di Explorer
   ipcMain.removeHandler('buka-folder');
   ipcMain.handle('buka-folder', (e, p) => { try { const r = path.resolve(String(p)); if (!simpanan.has(r) || !fs.existsSync(r)) return false; shell.showItemInFolder(r); return true; } catch (er) { return false; } });
   win.webContents.session.on('will-download', (e, item) => {

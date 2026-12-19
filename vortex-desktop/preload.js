@@ -20,6 +20,14 @@ contextBridge.exposeInMainWorld('vortexNative', {
   laporBeranda: v => { try { ipcRenderer.send('status-beranda', !!v); } catch (e) {} },
   // Simpan MP4 selesai / dibatalkan (lihat will-download di main.js)
   onUnduhan: cb => { ipcRenderer.on('unduhan-selesai', (e, m) => { try { cb(m); } catch (er) {} }); },
+  // Lokasi simpan dipilih sebelum render → hasil langsung ditulis ke sana (lihat pilih-simpan di main.js)
+  pilihSimpan: def => ipcRenderer.invoke('pilih-simpan', String(def || '')),
+  tulisFile: async (p, blob, onProg) => {
+    const f = await ipcRenderer.invoke('tulisBuka', p), N = 16 * 1048576; let ok = false;
+    try { for (let o = 0; o < blob.size; o += N) { await ipcRenderer.invoke('tulisTambah', f, new Uint8Array(await blob.slice(o, o + N).arrayBuffer())); if (onProg) onProg(Math.min(1, (o + N) / blob.size)); } ok = true; }
+    finally { await ipcRenderer.invoke('tulisTutup', f, ok); }
+    return f;
+  },
   bukaFolder: p => ipcRenderer.invoke('buka-folder', String(p)),   // tampilkan video tersimpan di Explorer
   keluarAplikasi: () => { try { ipcRenderer.invoke('minta-keluar'); } catch (e) {} }
 });

@@ -1361,6 +1361,12 @@ body.dsk #sheet .f{gap:5px;margin-bottom:10px;font-size:12.5px}
 #mMsg.rsok{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(31,157,85,.12);border:1px solid rgba(110,231,161,.28);color:#6ee7a1;font-size:14px}
 #mMsg.rsok b{display:flex;align-items:center;gap:8px}#mMsg.rsok i{font-style:normal;width:18px;height:18px;border-radius:50%;background:#1f9d55;color:#fff;display:grid;place-items:center;font-size:11px}
 #mMsg.rsok span{color:var(--mute);font-size:12px;word-break:break-all;padding-left:26px}
+/* Lokasi simpan sebelum render (20 Des 2026) */
+.xsv{display:flex;align-items:center;gap:10px;margin:2px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.xsv>div{flex:1;min-width:0}.xsv small{display:block;font-size:11.5px;color:var(--mute);margin-bottom:2px}
+.xsv span{display:block;font-size:13px;color:var(--mute);word-break:break-all;line-height:1.35}.xsv span.on{color:var(--ink)}
+.xsv .btn{flex:none;padding:8px 14px;min-height:0}
+.xsvp{font-size:13px;color:var(--mute);margin:8px 0}.xsvp span{color:var(--ink);word-break:break-all}
 </style>
 </head>
 <body>
@@ -6824,17 +6830,36 @@ const canRenderFast = () => typeof VideoEncoder !== 'undefined' && typeof VideoF
 /* Keterangan "Berhasil disimpan" setelah Simpan MP4 (14 Des 2026, permintaan pengguna) */
 let unduhCb = null;
 if (window.vortexNative && window.vortexNative.onUnduhan) window.vortexNative.onUnduhan(m => { if (unduhCb) unduhCb(m); });
-function saveOk(btn, msg, where) {
+function saveOk(btn, msg, where, quiet) {
   btn.textContent = '✓ Tersimpan'; btn.classList.add('saved');
   msg.className = 'rsok'; msg.innerHTML = '<b><i>✓</i>Video berhasil disimpan</b>' + (where ? '<span>' + esc(String(where)) + '</span>' : '');
   /* Buka folder (20 Des 2026, permintaan pengguna): hanya aplikasi laptop yang tahu lokasi file lengkap */
   const fb = $('mFolder'), vn = window.vortexNative;
   if (fb && vn && vn.bukaFolder && where && /[\\/]/.test(String(where))) { fb.hidden = false; fb.onclick = () => vn.bukaFolder(String(where)); }
-  toast('Video berhasil disimpan', 1);
+  if (!quiet) toast('Video berhasil disimpan', 1);
 }
-function showResult(blob, ext) {
+/* Lokasi simpan dipilih SEBELUM render (20 Des 2026, permintaan pengguna): laptop = jendela Simpan sebagai Windows (vortexNative.pilihSimpan),
+   Chrome/Edge komputer = showSaveFilePicker. Hasil render langsung ditulis ke sana, tanpa klik Simpan lagi. */
+const expName = ext => ((S.op3 || 'video') + ' ' + (S.op4 || '')).trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') + '.' + ext.toLowerCase();
+let SAVE_TO = null;
+const saveFirstOk = () => !MOBDEV && !NATIVE && !!((window.vortexNative && window.vortexNative.pilihSimpan) || window.showSaveFilePicker);
+async function pickSaveTo() {
+  const vn = window.vortexNative, name = expName('MP4');
+  if (vn && vn.pilihSimpan) { let dir = ''; try { dir = localStorage.getItem('ek-savedir') || ''; } catch (e) {}
+    const f = await vn.pilihSimpan(dir ? dir.replace(/[\\/]+$/, '') + (dir.includes('/') ? '/' : '\\') + name : name); if (!f) return false;
+    try { localStorage.setItem('ek-savedir', f.replace(/[\\/][^\\/]*$/, '')); } catch (e) {}
+    SAVE_TO = { nat: f, label: f }; return true; }
+  try { const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Video MP4', accept: { 'video/mp4': ['.mp4'] } }] }); SAVE_TO = { fh: h, label: h.name }; return true; }
+  catch (e) { return false; }
+}
+async function writeSaveTo(blob, onProg) {
+  const t = SAVE_TO; SAVE_TO = null;
+  if (t.nat) return await window.vortexNative.tulisFile(t.nat, blob, onProg);
+  const w = await t.fh.createWritable(); await w.write(blob); await w.close(); return t.label;
+}
+function showResult(blob, ext, savedAt) {
   const url = URL.createObjectURL(blob);
-    const name = ((S.op3 || 'video') + ' ' + (S.op4 || '')).trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') + '.' + ext.toLowerCase();
+    const name = expName(ext);
     /* Dialog hasil export dirapikan (20 Des 2026, permintaan pengguna): judul + info, X untuk menutup, Buka folder sesudah tersimpan, "Kembali" */
     const mb = (blob.size / 1048576).toFixed(1).replace('.', ',');
     mBody.innerHTML = `<div class="rsh"><div><h3>Video selesai</h3><div class="rsm" id="mMeta">${mb} MB · ${ext}</div></div>
@@ -6864,6 +6889,8 @@ function showResult(blob, ext) {
         catch (e) { btn.disabled = false; msg.className = 'hint'; msg.textContent = e && e.name === 'AbortError' ? 'Penyimpanan dibatalkan.' : 'Gagal menyimpan: ' + ((e && e.message) || e); } }
       else { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); msg.textContent = 'Jika unduhan tidak muncul, tekan lama (HP) atau klik kanan (komputer) pada video di atas lalu pilih simpan/unduh video.'; }
     };
+    if (savedAt) { const b = $('mSave'); saveOk(b, $('mMsg'), savedAt, true); b.hidden = true; }
+    else if (savedAt === false) { $('mMsg').className = 'hint'; $('mMsg').textContent = 'Video belum tersimpan ke lokasi yang dipilih. Klik Simpan untuk mencoba lagi.'; }
 }
 async function createVideoEncoder(w, h, canvas, fps, opt = {}) {
   const TS = 90000, keyEvery = opt.keyEvery || fps * 2, base = { width: w, height: h, bitrate: opt.bitrate || (w >= 1080 ? 12e6 : 7e6), framerate: fps };
@@ -7311,15 +7338,19 @@ async function startFastExport() {
   players.forEach(q => { unloadV(q.v); q.url = ''; q.seg = -1; }); releaseClose();   // free the preview's decoders for the renderer
   let cancel = false; exporting = { fast: true };
   if (MOBDEV) return phoneExport(() => cancel, () => { cancel = true; });
-  mBody.innerHTML = `<h3>Export video</h3><p>Merender frame demi frame… <span class="tc" id="ptxt"></span></p><div class="bar"><i id="pbar"></i></div><p class="hint">Hasilnya selalu 30 fps mulus. Biarkan tab ini terbuka sampai selesai.</p><button class="btn" id="mStop">Hentikan</button>`;
+  mBody.innerHTML = `<h3>Export video</h3><p>Merender frame demi frame… <span class="tc" id="ptxt"></span></p><div class="bar"><i id="pbar"></i></div>${SAVE_TO ? `<p class="xsvp">Otomatis disimpan ke <span>${esc(SAVE_TO.label)}</span></p>` : ''}<p class="hint">Hasilnya selalu 30 fps mulus. Biarkan tab ini terbuka sampai selesai.</p><button class="btn" id="mStop">Hentikan</button>`;
   $('mStop').onclick = () => { cancel = true; };
   try {
     await new Promise(r => setTimeout(r, 50));
     await hdrWait(() => cancel, m => { $('ptxt').textContent = m; }); if (cancel) throw new Error('dibatalkan');
     const blob = await renderFast((p, m) => { $('pbar').style.width = (p * 100).toFixed(1) + '%'; $('ptxt').textContent = m; }, () => cancel);
-    exporting = null; showResult(blob, 'MP4'); queueProxies();
+    let savedAt;
+    if (SAVE_TO) { $('ptxt').textContent = 'Menyimpan video…'; $('mStop').disabled = true;
+      try { savedAt = await writeSaveTo(blob, q => { $('pbar').style.width = (q * 100).toFixed(1) + '%'; $('ptxt').textContent = 'Menyimpan video… ' + Math.round(q * 100) + '%'; }); }
+      catch (er) { savedAt = false; console.error('simpan otomatis gagal: ' + ((er && er.message) || er)); } }
+    exporting = null; showResult(blob, 'MP4', savedAt); queueProxies();
   } catch (e) {
-    exporting = null;
+    exporting = null; SAVE_TO = null;
     if (cancel) { closeModal(); }
     else { mBody.innerHTML = `<h3>Render gagal</h3><p class="hint" style="font-size:14px">${esc(e && e.message || String(e))}</p><div class="row"><button class="btn pri" id="mOld">Coba cara cadangan</button><button class="btn" id="mClose">Tutup</button></div>`; $('mClose').onclick = closeModal; $('mOld').onclick = () => { closeModal(); legacyExport(); }; }
   }
@@ -7330,8 +7361,12 @@ $('expBtn').onclick = () => {
   if (missingCount()) { askRelink(missingCount()); return; }
   if (canRenderFast() && MOBDEV) { startFastExport(); return; }   // phone: like CapCut, go straight to the export screen
   if (canRenderFast()) {
-    openModal(`<h3>Export video</h3><div class="xres">${[['1080', '1080P', 'Full HD'], ['720', '720P', 'Lebih ringan'], ['wa', 'Aman WhatsApp', '720P ringan']].map(([v, n, d]) => `<button class="${S.res === v ? 'on' : ''}" data-xres="${v}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><p id="xresInfo">Durasi <b>${fmt(TOTAL)}</b> · MP4 ${outLbl()} · 30 fps.</p><p class="hint" style="font-size:13px">Video disusun frame demi frame, jadi hasilnya selalu mulus walaupun perangkat lambat. Lama proses tergantung kecepatan perangkat.</p>${!clips.length ? '<div class="warn">Belum ada klip, hasilnya hanya grafis di atas latar contoh.</div>' : ''}${!music ? '<div class="warn">Belum ada musik, video akan tanpa suara.</div>' : ''}<div class="row"><button class="btn pri" id="mGo">Mulai render</button><button class="btn" id="mClose">Batal</button></div>`);
-    $('mClose').onclick = closeModal; $('mGo').onclick = startFastExport;
+    openModal(`<h3>Export video</h3><div class="xres">${[['1080', '1080P', 'Full HD'], ['720', '720P', 'Lebih ringan'], ['wa', 'Aman WhatsApp', '720P ringan']].map(([v, n, d]) => `<button class="${S.res === v ? 'on' : ''}" data-xres="${v}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><p id="xresInfo">Durasi <b>${fmt(TOTAL)}</b> · MP4 ${outLbl()} · 30 fps.</p><p class="hint" style="font-size:13px">Video disusun frame demi frame, jadi hasilnya selalu mulus walaupun perangkat lambat. Lama proses tergantung kecepatan perangkat.</p>${!clips.length ? '<div class="warn">Belum ada klip, hasilnya hanya grafis di atas latar contoh.</div>' : ''}${!music ? '<div class="warn">Belum ada musik, video akan tanpa suara.</div>' : ''}${saveFirstOk() ? '<div class="xsv"><div><small>Simpan ke</small><span id="xsvL">Belum dipilih — dipilih saat Mulai render</span></div><button class="btn" id="xsvB">Pilih lokasi</button></div>' : ''}<div class="row"><button class="btn pri" id="mGo">Mulai render</button><button class="btn" id="mClose">Batal</button></div>`);
+    SAVE_TO = null;
+    const svShow = () => { if (!$('xsvL')) return; $('xsvL').textContent = SAVE_TO ? SAVE_TO.label : 'Belum dipilih — dipilih saat Mulai render'; $('xsvL').classList.toggle('on', !!SAVE_TO); $('xsvB').textContent = SAVE_TO ? 'Ganti' : 'Pilih lokasi'; };
+    if ($('xsvB')) $('xsvB').onclick = async () => { await pickSaveTo(); svShow(); };
+    $('mClose').onclick = () => { SAVE_TO = null; closeModal(); };
+    $('mGo').onclick = async () => { if (saveFirstOk() && !SAVE_TO) { if (!(await pickSaveTo())) { svShow(); toast('Pilih lokasi simpan dulu untuk mulai render', 1); return; } } startFastExport(); };
     $('mBody').querySelectorAll('[data-xres]').forEach(b => b.onclick = () => { S.res = b.dataset.xres; save(); setResLbl(); buildFooter(); draw(); commit(); $('mBody').querySelectorAll('[data-xres]').forEach(x => x.classList.toggle('on', x === b)); $('xresInfo').innerHTML = `Durasi <b>${fmt(TOTAL)}</b> · MP4 ${outLbl()} · 30 fps.`; }); return;
   }
   legacyExport();
