@@ -4481,10 +4481,11 @@ function trackLocked(d) { if (!d) return false; if (d.kind === 'cap' || d.kind =
   if (d.kind === 'vo') { const v = (S.vos || []).find(x => x.id === d.id); return v && v.ext ? !!S.lockX : !!S.lockQ; } return false; }
 let ltTap = null;
 function itemList(kind) { return kind === 'cap' ? (S.capItems = S.capItems || []) : kind === 'vo' ? (S.vos = S.vos || []) : (S.lts = S.lts || []); }
+let capQuiet = false;   // dibuka dari klik caption di timeline: jangan fokus ke kotak teks (Delete/Spasi tetap untuk timeline)
 function openCapEdit(id) {   // edit just that caption
-  ltDrag = null; capFocus = id; dragEnd = Date.now();
+  const quiet = capQuiet; capQuiet = false; ltDrag = null; capFocus = id; dragEnd = Date.now();
   if (tool === 'capone' && sheet.classList.contains('on')) renderSheet(); else openTool('capone');
-  setTimeout(() => { const i = document.querySelector('#sheet [data-cf="text"]'); if (i) { i.focus(); i.select(); } }, 60);
+  if (!quiet) setTimeout(() => { const i = document.querySelector('#sheet [data-cf="text"]'); if (i) { i.focus(); i.select(); } }, 60);
 }
 /* ---- lower third di pratinjau: ketuk untuk memilih, seret untuk memindah. Ukurannya sengaja tetap (tidak bisa dibesar-kecilkan). ---- */
 const LT_M = 36;   // jarak minimum dari tepi frame (px kanvas), agar tombol bingkai tidak terpotong
@@ -4574,7 +4575,13 @@ function openLtEdit(id) {   // edit just that lower third's name and title
 function endLtDrag() {
   if (!ltDrag) return;
   if (ltDrag.moved) { dragEnd = Date.now(); save(); commit(); if (ltDrag.kind === 'vo') {} else if (ltDrag.kind === 'cap') { capFocus = ltDrag.id; const cc = (S.capItems || []).find(x => x.id === ltDrag.id); if (cc) cc.tMan = 1; if (tool === 'capone') renderSheet(); } else { ltFocus = ltDrag.id; if (tool === 'ltone') renderSheet(); } }
-  const mv = ltDrag.moved, wasLt = ltDrag.kind === 'lt'; ltDrag = null; if (mv) { if (wasLt) { refreshLTS(); draw(); } drawTL(); }
+  const mv = ltDrag.moved, wasLt = ltDrag.kind === 'lt', capId = ltDrag.kind === 'cap' && !ltDrag.rz ? ltDrag.id : null; ltDrag = null; if (mv) { if (wasLt) { refreshLTS(); draw(); } drawTL(); }
+  // desktop/tablet: klik caption (tanpa menyeret) langsung membuka Edit caption di panel Properti (permintaan pengguna 19 Des 2026)
+  if (!mv && capId != null && dskOn) setTimeout(() => {
+    if (tool === 'capone' && sheet.classList.contains('on') && capFocus === capId) return;
+    if (!(selItem && selItem.kind === 'cap' && selItem.id === capId)) return;
+    const b = $('ctxbar').querySelector('[data-c="edit"]'); if (b) { capQuiet = true; b.click(); capQuiet = false; }
+  }, 0);
 }
 window.addEventListener('pointerup', endLtDrag);
 window.addEventListener('pointercancel', endLtDrag);
