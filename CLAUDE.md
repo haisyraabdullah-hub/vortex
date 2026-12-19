@@ -196,6 +196,7 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   Audio (`S.muteX`, hanya bila ada jalur ekstrak). Proyek baru mengosongkan penanda & sakelar jalur. Tombol Fit & tema terang tidak dibuat. Uji: `test/uicut.js`.
   **Aksi klip di deret ikon kanan** (12 Des 2026, revisi pengguna): Ganti / Geser / Ekstrak audio / Ubah kolase / Hapus (merah) jadi ikon di `.irail` di bawah
   garis pemisah `.irs` (`data-ia`, tooltip `title`), baris tombol `.insp-act` dihapus; bila tab Suara/Durasi terbuka, klik aksi memilih klipnya dulu. Uji: `test/irail2.js`.
+  **Aksi caption/lower third/judul/musik/kutipan juga deret ikon tegak** (19 Des 2026, permintaan pengguna "vertikal seperti klik video"): `irailRender` — bila item non-klip dipilih (desktop/tablet), semua tombol `#ctxbar` (kecuali Kembali) jadi ikon `.irail` di kiri panel Properti (`data-ia` → klik tombol ctx yang sama, Hapus merah), `#ctxbar` mendatar disembunyikan lewat `.hasrail`. Uji: `test/irailtx.js`, `test/irailtx2.js`.
   **Header & Properti dirampingkan** (12 Des 2026): kartu info klip (thumbnail, nama, durasi) di Properti dihapus — isi tab Ubah langsung Transform;
   tombol X & Proyek di bar atas disembunyikan di desktop, **klik logo = kembali ke beranda** (memanggil `#xBtn`); nama proyek tanpa tanda ✓.
   ~~Menu fitur di bar paling atas~~ (10 Des 2026, diganti 12 Des): di `dskLayout` tombol Media (`#binTab`), `#tools`, `#mtools` dipindah ke `header.top` setelah

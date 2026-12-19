@@ -5571,7 +5571,18 @@ function irailRender() {
   if (selItem && selItem.kind === 'clip') irailId = selItem.id; else if (!sheetR) irailId = null;
   const clip = dskOn && irailId != null && clips.find(x => x.id === irailId);
   let r = ins.querySelector('.irail');
-  if (!clip) { if (r) r.remove(); ins.classList.remove('hasrail'); return; }
+  if (!clip) {
+    // caption / lower third / judul / musik / kutipan: aksinya juga jadi deret ikon tegak seperti klip (permintaan pengguna 19 Des 2026)
+    const cb = $('ctxbar'), it = selItem;
+    if (dskOn && it && it.kind !== 'clip' && !sheetR && !cb.hidden && cb.parentNode && cb.parentNode.id === 'inspH') {
+      const bs = [...cb.querySelectorAll('[data-c]')].filter(b => b.dataset.c !== 'back' && b.querySelector('svg'));
+      if (bs.length) {
+        if (!r) { r = document.createElement('nav'); r.className = 'irail'; ins.prepend(r); }
+        r.innerHTML = bs.map(b => `<button data-ia="${b.dataset.c}" class="${b.classList.contains('del') ? 'del' : ''}" title="${esc(b.textContent.trim())}">${b.querySelector('svg').outerHTML}</button>`).join('');
+        ins.classList.add('hasrail'); return;
+      }
+    }
+    if (r) r.remove(); ins.classList.remove('hasrail'); return; }
   const has = k => k === 'ubah' ? true : k === 'trans' ? !isMalas() : k === 'fx' ? !isMalas() : k === 'cdur' ? clip.type === 'video' && !clip.col : !clip.col;
   if (!r) { r = document.createElement('nav'); r.className = 'irail'; ins.prepend(r); }
   // 'swap' (Ganti footage) sengaja TIDAK ada di deret ikon: footage diganti langsung dengan
