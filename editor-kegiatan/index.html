@@ -1342,6 +1342,11 @@ body .seg .fxbd.mobd:hover{background:#fff;color:#001018}
 .hdp .sw-row span{font-size:14px}
 .hdp .amu-btns .btn{flex:1 1 auto}
 
+/* gaya jabatan lower third (19 Des 2026) */
+.ljrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px;font-size:13px;color:#c9ccd2}
+.ljrow .cbiu{margin:0;display:flex;gap:6px}
+.ljrow .cbiu .tg{width:38px;height:34px}
+
 </style>
 </head>
 <body>
@@ -2860,10 +2865,11 @@ const LT_STYLES = [['garis', 'Garis Emas'], ['bilah', 'Bilah Samping']];
 /* gaya baru 17 Des 2026 (rancangan A/B/C disetujui pengguna dari rancangan-lowerthird-baru.png): nama dibungkus ≤ 2 baris ke atas, lalu mengecil */
 const LT_NW = { garis: [58, 36, 0], bilah: [54, 34, 30], blok: [48, 30, 48], kaca: [48, 30, 64], pitaL: [44, 28, 200], pitaM: [44, 28, 220], pitaB: [44, 28, 130] };   // [ukuran awal, minimum, ruang samping]
 function ltNameW(st, x, nm, AV) { const q = LT_NW[st]; return q ? ltGName(x, nm, AV - q[2], q[0], q[1]) : null; }
+function ltJF(w, px) { return `${S.ltJI ? 'italic ' : ''}${S.ltJB ? 750 : w} ${px}px Montserrat`; }   // jabatan lower third: Tebal (ltJB) / Miring (ltJI), 19 Des 2026
 function drawLTAlt(x, lt, t0, st) {
   const DUR = lt.d || 7, inA = eo(t0 / .55), outA = 1 - eo((t0 - (DUR - .5)) / .5), a = Math.min(inA, outA); if (a <= 0) return;
   const k = LT_S / .82, OX = lt.ox || 0, OY = lt.oy || 0, nm = lt.name || '', tt = lt.title || '', J = scK('ltJSc'), AV = ltAvail(lt, k);
-  const gF = `500 ${Math.round(31 * J)}px Montserrat`, gL = st === 'garis' ? opWrap(x, tt, gF, Math.min(880, AV), 0).slice(0, 3) : [];
+  const gF = ltJF(500, Math.round(31 * J)), gL = st === 'garis' ? opWrap(x, tt, gF, Math.min(880, AV), 0).slice(0, 3) : [];
   const kF = `600 ${Math.round(27 * J)}px Montserrat`, kL = st !== 'garis' && tt ? opWrap(x, tt, kF, Math.max(120, Math.min(860, AV - 30 - 28 - 28)), 0).slice(0, 3) : [];
   x.save(); x.globalAlpha = a;
   /* gaya garis: bayangan MENEMPEL di huruf (17 Des 2026, pilihan C pengguna: stroke tipis + bayangan halus), bukan lagi oval gelap di belakang teks */
@@ -2885,7 +2891,7 @@ function drawLTAlt(x, lt, t0, st) {
       x.fillStyle = fill; x.fillText(str, X, Y); x.restore(); };
     const nF = `800 ${GN.fs}px Montserrat`;
     if (st === 'bilah') {   // A · bilah tegak berwarna di kiri, tanpa kotak, bayangan menempel di huruf
-      const tF = `500 ${Math.round(31 * J)}px Montserrat`, tL = tt ? ltWrapBal(x, tt, tF, Math.min(880, AV - 30)) : [], RH = 40 * J;
+      const tF = ltJF(500, Math.round(31 * J)), tL = tt ? ltWrapBal(x, tt, tF, Math.min(880, AV - 30)) : [], RH = 40 * J;
       const top = -14 - (n - 1) * lh - GN.fs * .78, bot = tL.length ? 54 + (tL.length - 1) * RH + 8 : 8, p = eo(t0 / .6);
       x.save(); if (K > 0) { x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 6; x.shadowOffsetY = 2; } x.fillStyle = AC; x.fillRect(0, top, 8, (bot - top) * p); x.restore();
       x.font = nF; GN.L.forEach((l, i) => TX(l, 30, -14 - (n - 1 - i) * lh, 6, '#fff'));
@@ -6178,6 +6184,7 @@ function renderSheet() {
     h = !l ? '<p class="hint">Lower third ini sudah dihapus.</p>' : ltSub === 'tpl' ? ltTabs + tplGrid('lt') : `${ltTabs}${caseUI}<div data-li="${l.id}">
       <div class="f">Nama<input type="text" data-lf="name" value="${esc(l.name)}" placeholder="Nama, mis. Budi Santoso"></div>
       <div class="f">Jabatan<input type="text" data-lf="title" value="${esc(l.title)}" placeholder="Jabatan, mis. Kepala Dinas"></div></div>
+      <div class="ljrow"><span>Gaya jabatan</span><div class="cbiu"><button class="tg${S.ltJB ? ' on' : ''}" data-a="ltJ" data-v="ltJB" title="Tebal" aria-label="Tebal"><span style="font-weight:800">B</span></button><button class="tg${S.ltJI ? ' on' : ''}" data-a="ltJ" data-v="ltJI" title="Miring" aria-label="Miring"><span style="font-style:italic;font-family:Georgia,serif;font-weight:700">I</span></button></div></div>
       ${szUI('ltSc', 'Ukuran', 60, 140)}${szUI('ltJSc', 'Ukuran jabatan', 60, 160)}${shUI('shL', 'Bayangan latar')}
       ${dskOn ? '' : `<div class="row" style="gap:8px;margin-top:4px"><button class="btn red" data-a="ltDel" data-v="${l.id}">Hapus lower third</button></div>`}`;   // 19 Des 2026: pengaturan langsung di tab Teks, Hapus di deret ikon tegak (desktop/tablet)
   } else if (tool === 'lt') {
@@ -6416,6 +6423,7 @@ shBody.addEventListener('click', e => {
   if (b.dataset.a === 'capSub') { capSub = b.dataset.v; const box = shBody.querySelector('.capsty'); if (box) box.outerHTML = capStyleUI(); return; }
   if (b.dataset.a === 'capTop') { capTop = b.dataset.v; renderSheet(); return; }
   if (b.dataset.a === 'ltSub') { ltSub = b.dataset.v; renderSheet(); return; }
+  if (b.dataset.a === 'ltJ') { const k = b.dataset.v; S[k] = !S[k]; save(); tcache = new Map(); b.classList.toggle('on', !!S[k]); if (!playing && LTS.length && !LTS.some(x => T >= x.t && T < x.t + x.d)) { const it = LTS.reduce((m, x) => !m || Math.abs(x.t - T) < Math.abs(m.t - T) ? x : m, null); T = Math.min(it.t + 2, TM - .05); syncScroll(); uiTime(); } draw(); commit(); if (S.ltJI && document.fonts) document.fonts.load('italic 500 31px Montserrat').then(() => { tcache = new Map(); if (!playing) draw(); }); return; }
   if (b.dataset.a === 'capFont' || b.dataset.a === 'capCase') { S[b.dataset.a] = b.dataset.v; const go = () => { capRestyle(); const box = shBody.querySelector('.capsty'); if (box) box.outerHTML = capStyleUI(); const ta = shBody.querySelector('[data-cf="text"]'), c = ta && (S.capItems || []).find(x => x.id === ta.closest('[data-ci]').dataset.ci); if (c) ta.value = c.text; if (playing) pause(true); const cur = CAPS.find(c => T >= c.t && T < c.t + c.d) || CAPS[0]; if (cur && !(T >= cur.t && T < cur.t + cur.d)) { T = cur.t + 1; draw(); } }; document.fonts.load(capFont()).then(go, go); return; }   // the fields change too; what was typed is kept, so switching back loses nothing
   if (b.dataset.a === 'capPurge') { const out = new Set(capOut()); S.capItems = (S.capItems || []).filter(c => !out.has(c)); save(); refreshCaps(); drawTL(); draw(); renderSheet(); commit(); toast(out.size + ' caption tersembunyi dihapus'); return; }
   if (b.dataset.a === 'capDel') { S.capItems = (S.capItems || []).filter(x => x.id !== b.dataset.v); save(); refreshCaps(); drawTL(); draw(); closeSheet(); commit(); return; }
