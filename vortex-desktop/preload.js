@@ -20,5 +20,6 @@ contextBridge.exposeInMainWorld('vortexNative', {
   laporBeranda: v => { try { ipcRenderer.send('status-beranda', !!v); } catch (e) {} },
   // Simpan MP4 selesai / dibatalkan (lihat will-download di main.js)
   onUnduhan: cb => { ipcRenderer.on('unduhan-selesai', (e, m) => { try { cb(m); } catch (er) {} }); },
+  bukaFolder: p => ipcRenderer.invoke('buka-folder', String(p)),   // tampilkan video tersimpan di Explorer
   keluarAplikasi: () => { try { ipcRenderer.invoke('minta-keluar'); } catch (e) {} }
 });

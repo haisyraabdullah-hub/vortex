@@ -101,8 +101,12 @@ app.whenReady().then(() => {
   win.webContents.on('enter-html-full-screen', () => repaint()); win.webContents.on('leave-html-full-screen', () => repaint());
   win.on('resize', () => repaint()); win.on('restore', () => repaint('restore')); win.on('show', () => repaint());
   // Simpan MP4: Electron membuka jendela "Simpan sebagai" sendiri; setelah selesai, beri tahu halaman (keterangan "Berhasil disimpan" + lokasi file)
+  // Buka folder (20 Des 2026): hanya file yang memang baru disimpan lewat Simpan MP4 yang boleh ditunjukkan di Explorer
+  const simpanan = new Set();
+  ipcMain.removeHandler('buka-folder');
+  ipcMain.handle('buka-folder', (e, p) => { try { const r = path.resolve(String(p)); if (!simpanan.has(r) || !fs.existsSync(r)) return false; shell.showItemInFolder(r); return true; } catch (er) { return false; } });
   win.webContents.session.on('will-download', (e, item) => {
-    item.once('done', (ev, state) => { try { win.webContents.send('unduhan-selesai', { state, path: item.getSavePath(), name: item.getFilename() }); } catch (er) {} if (state !== 'completed') logw('unduhan ' + state + ': ' + item.getFilename()); });
+    item.once('done', (ev, state) => { if (state === 'completed') try { simpanan.add(path.resolve(item.getSavePath())); } catch (er) {} try { win.webContents.send('unduhan-selesai', { state, path: item.getSavePath(), name: item.getFilename() }); } catch (er) {} if (state !== 'completed') logw('unduhan ' + state + ': ' + item.getFilename()); });
   });
   win.webContents.on('render-process-gone', (e, d) => logw('renderer gone: ' + JSON.stringify(d)));
   win.webContents.on('did-fail-load', (e, code, desc, url) => logw('fail-load ' + code + ' ' + desc + ' ' + url));

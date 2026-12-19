@@ -1352,6 +1352,15 @@ body.dsk input[type=text],body.dsk input[type=number],body.dsk select{min-height
 body.dsk #sheet textarea{font-size:14px}
 body.dsk #sheet .f{gap:5px;margin-bottom:10px;font-size:12.5px}
 
+/* Dialog hasil export (20 Des 2026) */
+.rsh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:-4px -6px 4px 0}.rsh h3{margin:0 0 2px}
+.rsm{color:var(--mute);font-size:13px}
+.box.rsbox video{margin:8px 0 12px;max-height:56dvh}
+.rsb{display:flex;gap:8px;flex-wrap:wrap}.rsb .btn{flex:1 1 0;min-width:0;white-space:nowrap}.rsb .btn[hidden]{display:none}
+#mMsg:empty{display:none}#mMsg.hint{margin:0 0 10px}
+#mMsg.rsok{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;padding:10px 12px;border-radius:10px;background:rgba(31,157,85,.12);border:1px solid rgba(110,231,161,.28);color:#6ee7a1;font-size:14px}
+#mMsg.rsok b{display:flex;align-items:center;gap:8px}#mMsg.rsok i{font-style:normal;width:18px;height:18px;border-radius:50%;background:#1f9d55;color:#fff;display:grid;place-items:center;font-size:11px}
+#mMsg.rsok span{color:var(--mute);font-size:12px;word-break:break-all;padding-left:26px}
 </style>
 </head>
 <body>
@@ -6771,7 +6780,7 @@ async function offerLastProject() {
 
 /* ---- new project ---- */
 const modal = $('modal'), mBody = $('mBody');
-function openModal(html, wide) { mBody.innerHTML = html; mBody.classList.toggle('wide', !!wide); mBody.classList.remove('scbox'); modal.classList.add('on'); }
+function openModal(html, wide) { mBody.innerHTML = html; mBody.classList.toggle('wide', !!wide); mBody.classList.remove('scbox', 'rsbox'); modal.classList.add('on'); }
 function closeModal() { modal.classList.remove('on'); }
 const homeSheet = $('homeSheet'), homeSheetBody = $('homeSheetBody'), homeSheetDim = $('homeSheetDim');
 function openHomeSheet(html) { if (homeSheetBody) homeSheetBody.innerHTML = html; if (homeSheet) { homeSheet.classList.add('on'); homeSheet.setAttribute('aria-hidden', 'false'); } }
@@ -6817,14 +6826,26 @@ let unduhCb = null;
 if (window.vortexNative && window.vortexNative.onUnduhan) window.vortexNative.onUnduhan(m => { if (unduhCb) unduhCb(m); });
 function saveOk(btn, msg, where) {
   btn.textContent = '✓ Tersimpan'; btn.classList.add('saved');
-  msg.className = 'hint saveok'; msg.innerHTML = '<b>✓ Video berhasil disimpan</b>' + (where ? '<br><span>' + esc(String(where)) + '</span>' : '');
+  msg.className = 'rsok'; msg.innerHTML = '<b><i>✓</i>Video berhasil disimpan</b>' + (where ? '<span>' + esc(String(where)) + '</span>' : '');
+  /* Buka folder (20 Des 2026, permintaan pengguna): hanya aplikasi laptop yang tahu lokasi file lengkap */
+  const fb = $('mFolder'), vn = window.vortexNative;
+  if (fb && vn && vn.bukaFolder && where && /[\\/]/.test(String(where))) { fb.hidden = false; fb.onclick = () => vn.bukaFolder(String(where)); }
   toast('Video berhasil disimpan', 1);
 }
 function showResult(blob, ext) {
   const url = URL.createObjectURL(blob);
     const name = ((S.op3 || 'video') + ' ' + (S.op4 || '')).trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '_') + '.' + ext.toLowerCase();
-    mBody.innerHTML = `<p>Selesai. Ukuran ${(blob.size / 1048576).toFixed(1)} MB.</p><video controls src="${url}"></video>
-      <div class="row"><button class="btn pri" id="mSave">${NATIVE ? 'Simpan ke Galeri' : 'Simpan ' + ext}</button>${NATIVE ? '<button class="btn" id="mShare">Bagikan</button>' : ''}<button class="btn" id="mClose">Tutup</button></div><p class="hint" id="mMsg"></p>`;
+    /* Dialog hasil export dirapikan (20 Des 2026, permintaan pengguna): judul + info, X untuk menutup, Buka folder sesudah tersimpan, "Kembali" */
+    const mb = (blob.size / 1048576).toFixed(1).replace('.', ',');
+    mBody.innerHTML = `<div class="rsh"><div><h3>Video selesai</h3><div class="rsm" id="mMeta">${mb} MB · ${ext}</div></div>
+        <button class="schx" id="mX" title="Tutup" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <video controls src="${url}" id="mVid"></video>
+      <p class="hint" id="mMsg"></p>
+      <div class="rsb"><button class="btn pri" id="mSave">${NATIVE ? 'Simpan ke Galeri' : 'Simpan ' + ext}</button>${NATIVE ? '<button class="btn" id="mShare">Bagikan</button>' : ''}<button class="btn" id="mFolder" hidden>Buka folder</button><button class="btn" id="mClose">Kembali</button></div>`;
+    mBody.classList.add('rsbox');
+    $('mX').onclick = closeModal;
+    $('mVid').onloadedmetadata = e => { const v = e.target, d = Math.round(v.duration || 0); if (!d) return;
+      $('mMeta').textContent = mb + ' MB · ' + Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0') + (v.videoWidth ? ' · ' + v.videoWidth + '×' + v.videoHeight : ''); };
     $('mClose').onclick = closeModal;
     if (NATIVE) $('mShare').onclick = async () => { const msg = $('mMsg'); try { msg.textContent = 'Menyiapkan…'; await nativeShare(blob, name); msg.textContent = ''; } catch (e) { msg.textContent = /cancel/i.test((e && e.message) || '') ? '' : 'Gagal membagikan: ' + ((e && e.message) || e); } };
     $('mSave').onclick = async () => {
