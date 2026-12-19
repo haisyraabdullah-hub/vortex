@@ -2781,7 +2781,7 @@ function makeThumbs() { if (tplTab === 'tema') return;   // draw each template o
   // tiap kali menu Teks dibuka (keluhan pengguna 14 Des 2026). T hanya diubah sesaat di dalam shoot() dan dikembalikan pada tugas yang sama,
   // jadi tidak pernah tergambar di layar. Gambar klip yang belum siap memakai pengganti berasio asli (c.pvImg).
   const shoot = () => {
-    if (job !== thumbJob || !(tool === 'tpl' || (tool === 'txtpl' && txTab === 'judul'))) return;
+    if (job !== thumbJob || !(tool === 'tpl' || (tool === 'txtpl' && txTab === 'judul') || (tool === 'text' && textTab !== 'cap' && opSub === 'tpl'))) return;
     const T1 = T; T = TT;
     for (const tp of TPLS) {
       const c = shBody.querySelector(`[data-thumb="${tp.id}"]`); if (!c) continue;
@@ -2792,6 +2792,10 @@ function makeThumbs() { if (tplTab === 'tema') return;   // draw each template o
     Object.assign(S, keep); tcache = new Map(); buildColorFields(); buildGlow(); buildWM(); buildFooter(); T = T1; draw();
   };
   setTimeout(shoot, 500); setTimeout(shoot, 1400);   // second pass once the clip frame has surely arrived
+}
+function judulTplGrid() {   // tab Template di Edit judul (19 Des 2026, permintaan pengguna; sama seperti caption & lower third)
+  const card = tp => `<button class="${S.opOn && tplId() === tp.id ? 'on' : ''}" data-a="tpl" data-v="${tp.id}"><canvas class="sq" width="240" height="240" data-thumb="${tp.id}"></canvas><span>${tp.n}</span></button>`;
+  return [...new Set([...TPLS].map(tp => tp.g))].map(g => `<h4>${g}</h4><div class="tpg">${[...TPLS].filter(tp => tp.g === g).map(card).join('')}</div>`).join('') + '<p class="hint">Klik template untuk mengganti gaya judul.</p>';
 }
 function themeColorUI() {
   const cur = colorPresetId();
@@ -4168,7 +4172,7 @@ inner.addEventListener('click', e => {
   const vq = e.target.closest('[data-vo]'); if (vq) { showCtx('vo', vq.dataset.vo); return; }
   const cp = e.target.closest('[data-cap]'); if (cp) { capFocus = cp.dataset.cap; if (tool === 'capone') renderSheet(); showCtx('cap', cp.dataset.cap); return; }
   const lt = e.target.closest('[data-lt]'); if (lt) { ltFocus = lt.dataset.lt; if (tool === 'ltone') renderSheet(); showCtx('lt', lt.dataset.lt); return; }   // one click selects and shows Ubah / Hapus below; double-click opens the edit form
-  const opMk = e.target.closest('.mk.op'); if (opMk) { const now = Date.now(); if (opTap && now - opTap < 380) { opTap = 0; textTab = 'judul'; opSub = 'text'; hideCtx(); if (playing) pause(true); T = 2.2; draw(); if (tool === 'text' && sheet.classList.contains('on')) renderSheet(); else openTool('text'); return; } opTap = now; showCtx('op', 'op'); return; }   // satu ketuk: menu; ketuk ganda: langsung Edit judul
+  const opMk = e.target.closest('.mk.op'); if (opMk) { const now = Date.now(); if (opTap && now - opTap < 380) { opTap = 0; textTab = 'judul'; opSub = 'text'; hideCtx(); if (playing) pause(true); T = 2.2; draw(); if (tool === 'text' && sheet.classList.contains('on')) renderSheet(); else openTool('text'); return; } opTap = now; showCtx('op', 'op'); if (dskOn) { textTab = 'judul'; opSub = 'text'; if (playing) pause(true); dskZone = 'insp'; if (tool === 'text' && sheet.classList.contains('on') && sheet.parentNode.id === 'insp') renderSheet(); else openTool('text'); } return; }   // desktop/tablet: klik = langsung Edit judul di panel kanan (19 Des 2026)   // satu ketuk: menu; ketuk ganda: langsung Edit judul
   if (e.target.closest('.seg.ou')) { if (isMalas()) return; adjTab = 'close'; hideCtx(); if (tool === 'adjust' && sheet.classList.contains('on')) renderSheet(); else openTool('adjust'); return; }   // penutup diatur di menu Atur -> Closing Video
   if (!e.target.closest('[data-tool]')) { hideCtx(); return; }
   const tl = e.target.closest('[data-tool]'); if (tl && tl.id === 'musBtn') { openMusLib(); return; } if (tl && tl.dataset.tool === 'audio' && dskOn && !music && tl.classList.contains('empty')) { if (playing) pause(true); musAddOpen(); return; }   // desktop: + Tambah musik → panel Musik di kanan (rancangan B)
@@ -5991,7 +5995,7 @@ function openTool(t) {
   }
   // 'mo' ikut dikecualikan: saat mengatur Motion, klip yang dipilih HARUS tetap bertanda seleksi
   // di timeline supaya jelas klip mana yang diberi motion (revisi pengguna 13 Des 2026).
-  if (!['capone', 'ltone', 'mo'].includes(t)) hideCtx();
+  if (!['capone', 'ltone', 'mo'].includes(t) && !(t === 'text' && dskOn && selItem && selItem.kind === 'op')) hideCtx();   // Edit judul dari klik judul: deret ikon (Hapus judul) tetap ada
   if (tool === t && sheet.classList.contains('on')) { closeSheet(); return; }
   tool = t; $('shTitle').textContent = TITLES[t]; renderSheet(); sheet.style.bottom = '0px'; document.body.classList.add('shon'); sheet.classList.add('on');
   document.querySelectorAll('.tools button').forEach(b => b.classList.toggle('on', b.dataset.tool === t));
@@ -6136,8 +6140,8 @@ function renderSheet() {
       <div class="f">Caption baru<textarea id="capNew" rows="2" placeholder="Mis. Rapat dihadiri perwakilan 13 kabupaten/kota se-Kalimantan Selatan"></textarea></div>${capStyleUI()}
       <button class="btn pri btn-main" data-a="capAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON.plus}</svg><span>Tambahkan di posisi playhead</span></button>
       <p class="hint">Tekan Enter atau tombol di atas, lalu tulis caption berikutnya. Lama tampilnya dihitung otomatis dari panjang teks (cukup untuk dibaca). Kotak hijau muncul di timeline: geser ke footage yang pas, double klik untuk mengubah. <b class="capinfo" style="font-weight:600">${capInfo()}</b></p>${capOutUI()}`;
-    else h = `<div class="tabs ctabs" style="margin-top:-2px">${[['text', 'Text'], ['blok', 'Blok'], ['gambar', 'Gambar']].map(([v, n]) => `<button class="${opSub === v ? 'on' : ''}" data-a="opSub" data-v="${v}">${n}</button>`).join('')}</div>
-      ${opSub === 'gambar' ? opImgUI() : opSub === 'text' ? `<h4>Judul pembuka (4 detik di atas klip pertama)</h4>${sw('opOn', 'Tampilkan judul pembuka')}<div style="height:10px"></div>${shUI('shJ', 'Bayangan latar')}${opAlignUI()}
+    else h = `<div class="tabs ctabs" style="margin-top:-2px">${[['text', 'Text'], ['blok', 'Blok'], ['gambar', 'Gambar'], ['tpl', 'Template']].map(([v, n]) => `<button class="${opSub === v ? 'on' : ''}" data-a="opSub" data-v="${v}">${n}</button>`).join('')}</div>
+      ${opSub === 'tpl' ? judulTplGrid() : opSub === 'gambar' ? opImgUI() : opSub === 'text' ? `<h4>Judul pembuka (4 detik di atas klip pertama)</h4>${sw('opOn', 'Tampilkan judul pembuka')}<div style="height:10px"></div>${shUI('shJ', 'Bayangan latar')}${opAlignUI()}
       <div class="f">Judul lengkap<textarea data-s="opFull" rows="3" placeholder="Tulis judul lengkap dalam satu kalimat, mis. Disbunnak Kalsel Perkuat Keberlanjutan Tata Kelola Sawit Tahun 2026 Banjarbaru, 1 Desember 2026">${esc(S.opFull || '')}</textarea></div>
       <p class="hint" style="margin-top:-4px">Aplikasi memecahnya sendiri. Kalau pembagiannya kurang pas, tekan Enter di tempat Anda ingin baris baru.</p>
       <div class="opv" id="opPrev">${opPreview()}</div>`
@@ -6246,7 +6250,7 @@ ${ltCaseUI()}
       <p class="hint">${S.rowOn ? 'Saat baris logo dipakai, logo utama tidak tampil sebagai watermark.' : 'Logo utama tampil sebagai watermark atas.'}</p>`;
   }
   shBody.innerHTML = h;
-  if (tool === 'tpl' || (tool === 'txtpl' && txTab === 'judul')) makeThumbs(); if ((tool === 'txtpl' && (txTab === 'cap' || txTab === 'lt')) || (tool === 'capone' && capTop === 'tpl') || (tool === 'ltone' && ltSub === 'tpl')) styleThumbs();
+  if (tool === 'tpl' || (tool === 'txtpl' && txTab === 'judul') || (tool === 'text' && textTab !== 'cap' && opSub === 'tpl')) makeThumbs(); if ((tool === 'txtpl' && (txTab === 'cap' || txTab === 'lt')) || (tool === 'capone' && capTop === 'tpl') || (tool === 'ltone' && ltSub === 'tpl')) styleThumbs();
 }
 shBody.addEventListener('input', e => {
   const sv = e.target.closest('[data-csnd]');

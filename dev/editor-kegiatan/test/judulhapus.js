@@ -17,7 +17,7 @@ const { chromium } = require('playwright');
   await p.click('.tpg [data-a="tpl"]'); await p.waitForTimeout(500); ok('pilih template menghidupkan judul lagi', await p.evaluate(() => __app.S.opOn && !!document.querySelector('.mk.op')));
   // 2. pilih judul di timeline → Properti → Hapus judul
   await p.click('.mk.op'); await p.waitForTimeout(700);
-  const btn = await p.$('#ctxbar [data-c="opdel"]'); ok('tombol Hapus judul ada di Properti', !!btn && await btn.isVisible());
+  const btn = await p.$('#insp .irail [data-ia="opdel"]'); ok('tombol Hapus judul ada di deret ikon Properti', !!btn && await btn.isVisible());
   await p.screenshot({ path: '/tmp/ek/judulhapus_prop.png' });
   await btn.click(); await p.waitForTimeout(400); ok('tombol Properti menghapus judul', await p.evaluate(() => !__app.S.opOn));
   // 3. Delete key
