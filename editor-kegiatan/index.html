@@ -1301,6 +1301,28 @@ body .seg .fxbd.mobd:hover{background:#fff;color:#001018}
 .moi.mono .monoic{display:grid;place-items:center;width:100%;aspect-ratio:1/1;border-radius:8px;background:#14161a;color:#8b9099}.moi.mono .monoic svg{width:34px;height:34px}
 .moi.mono.on .monoic{color:#2ea6ff;box-shadow:0 0 0 1px rgba(46,166,255,.45)}
 .schx{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:8px;color:#c6cbd2}.schx:hover{background:rgba(255,255,255,.08);color:#fff}.schx svg{width:20px;height:20px}
+/* panel Audio dirapikan (19 Des 2026) */
+.amu-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#1d2026;border:1px solid #2a2e36}
+.amu-ic{flex:0 0 40px;height:40px;border-radius:10px;display:grid;place-items:center;background:rgba(46,166,255,.15);color:#2ea6ff}
+.amu-ic .ic{width:20px;height:20px}
+.amu-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.amu-tx b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amu-tx span{font-size:12px;color:#8b909a}
+.amu-loop{margin:8px 2px 0;font-size:12px;color:#8b909a;line-height:1.4}
+.amu-btns{display:flex;gap:8px;margin:12px 0 4px}
+.amu-btns .btn{flex:1 1 0;min-width:0;justify-content:center;margin:0;padding:9px 6px;font-size:13px;white-space:nowrap}
+.amu-btns .btn.red{flex:0 0 auto;padding:9px 14px}
+.amu-h{margin:18px 0 8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7d828c}
+.amu .amu-vol{margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:13px;color:#c9ccd2}
+.amu .amu-vol b{font-size:13px}
+.amu .amu-vol input{flex:1 0 100%;margin-top:8px}
+.amu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.amu-grid label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#8b909a}
+.amu-grid input{width:100%;box-sizing:border-box;margin:0;padding:8px 10px;border-radius:8px;font-size:14px}
+.amu .amu-vo{width:100%;justify-content:center;margin:0 0 6px}
+.amu .amu-vo em{font-style:normal;font-size:11px;background:rgba(255,255,255,.22);border-radius:9px;padding:1px 7px;margin-left:6px}
+.amu .sw-row{margin:4px 0 0}
+
 </style>
 </head>
 <body>
@@ -6085,18 +6107,18 @@ function renderSheet() {
         <div class="trg">${TRANS.map(([k, n]) => `<button data-tr="${k}" draggable="true" class="${cur === k ? 'on' : ''}" title="Klik untuk memasang, atau seret ke sambungan mana pun di timeline"><svg viewBox="0 0 40 30" aria-hidden="true">${TRICON[k]}</svg><span class="trl">${n}</span></button>`).join('')}</div>
         ${cur !== 'cut' && cur !== 'leak' ? `<div class="f">Durasi transisi <b>${(+d).toFixed(1)} detik</b><input type="range" id="trDur" min="0.2" max="2" step="0.1" value="${d}"></div>` : ''}`;
     }
-  } else if (tool === 'audio') {
-    h = music ? `<p class="hint">${esc(music.name)}${music.def ? ' (bisa diganti)' : ''} · ${fmt(music.buf.duration)} · tempo terdeteksi ${music.beat.bpm.toFixed(1)} BPM${(() => { const L = musLoopOn(); return L ? ` · <b>lagu lebih pendek dari video: diulang mulus di birama ${fmt(L.e, true)} → ${fmt(L.s, true)}</b>` : ''; })()}</p>` : '<p class="hint">Belum ada musik. Potongan klip akan mengikuti ketukan musik yang dipilih.</p>';
-    h += `<div class="row" style="margin-bottom:14px"><button class="btn pri" data-a="muslib"><svg class="ic" viewBox="0 0 24 24">${ICON.note}</svg>${music ? 'Ganti musik' : 'Pilih musik'}</button><button class="btn" data-a="aext">Ekstrak dari video</button>${music ? '<button class="btn red" data-a="rmmusic">Hapus musik</button>' : ''}</div>
-      <div class="vocard"><button class="btn vo" data-a="vonew"><svg class="ic" viewBox="0 0 24 24">${ICON_MIC}</svg>Kutipan narasumber</button><p class="hint">Ambil suara narasumber dari video wawancara, lalu putar di atas footage kegiatan. Musik mengecil otomatis saat narasumber bicara.${(S.vos || []).length ? ' Terpasang ' + S.vos.length + ' kutipan.' : ''}</p></div>
+  } else if (tool === 'audio') {   // dirapikan 19 Des 2026 (permintaan pengguna: "tidak beraturan"): kartu lagu + tombol sebaris, pengaturan dalam kisi
+    const L = music ? musLoopOn() : null;
+    h = `<div class="amu">
+      <div class="amu-card"><span class="amu-ic"><svg class="ic" viewBox="0 0 24 24">${ICON.note}</svg></span><div class="amu-tx">${music ? `<b>${esc(music.name.replace(/\.(mp3|m4a|wav|aac|ogg|mpeg)(\.mp3)?$/i, ''))}</b><span>${fmt(music.buf.duration)} · ${music.beat.bpm.toFixed(0)} BPM</span>` : '<b>Belum ada musik</b><span>Potongan klip mengikuti ketukan musik</span>'}</div></div>
+      ${L ? `<p class="amu-loop">↻ Lagu lebih pendek dari video, diulang mulus di ${fmt(L.e, true)} → ${fmt(L.s, true)}</p>` : ''}
+      <div class="amu-btns"><button class="btn pri" data-a="muslib">${music ? 'Ganti musik' : 'Pilih musik'}</button><button class="btn" data-a="aext">Ekstrak audio</button>${music ? '<button class="btn red" data-a="rmmusic">Hapus</button>' : ''}</div>
+      <div class="amu-h">Volume</div>
+      <div class="f amu-vol">Musik <b>${Math.round(S.musVol * 100)}%</b><input type="range" data-s="musVol" min="0" max="1.5" step="0.05" value="${S.musVol}"></div>
+      <div class="amu-h">Kutipan narasumber</div>
+      <button class="btn vo amu-vo" data-a="vonew"><svg class="ic" viewBox="0 0 24 24">${ICON_MIC}</svg>Tambah kutipan narasumber${(S.vos || []).filter(v => !v.ext).length ? ` <em>${(S.vos || []).filter(v => !v.ext).length}</em>` : ''}</button>
       ${sw('voDuck', 'Kecilkan musik saat narasumber bicara')}
-
-      <div class="f">Volume musik <b>${Math.round(S.musVol * 100)}%</b><input type="range" data-s="musVol" min="0" max="1.5" step="0.05" value="${S.musVol}"></div>
-      <div class="f">Mulai musik dari detik ke-<input type="number" data-s="musOff" min="0" step="0.1" value="${S.musOff}"></div>
-      <div class="f">Musik mulai di detik video<input type="number" data-s="musIn" min="0" step="0.1" value="${+S.musIn || 0}"></div>
-      <div class="f">Musik berhenti di detik video (0 = sampai akhir)<input type="number" data-s="musEnd" min="0" step="0.1" value="${+S.musEnd || 0}"></div>
-      <p class="hint">Bisa juga langsung di timeline: tarik ujung kiri/kanan baris musik untuk memotong, geser barisnya untuk memindah.</p>
-      <div class="f">Tempo manual (BPM), kosongkan untuk otomatis<input type="number" data-s="bpmIn" min="50" max="200" step="0.1" placeholder="otomatis" value="${S.bpmIn}"></div>`;
+    </div>`;
   } else if (tool === 'text') {
     if (opSub === 'font' || opSub === 'close') opSub = 'text';   // tab Closing Video sudah pindah ke menu Atur
     const tabs = '';   // one form at a time: Edit judul or Tambah caption (chosen from the bar below)

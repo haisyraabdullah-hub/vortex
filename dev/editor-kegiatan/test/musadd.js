@@ -10,7 +10,7 @@ const { chromium } = require('playwright');
   console.log('tombol Tambah musik ada', has);
   await p.click('#ta .aud.empty'); await p.waitForTimeout(600);
   const r1 = await p.evaluate(() => ({ par: document.getElementById('sheet').parentNode.id, on: document.getElementById('sheet').classList.contains('on'), title: document.getElementById('shTitle').textContent, n: document.querySelectorAll('.mait').length, tab: (document.querySelector('.matabs .on') || {}).textContent }));
-  console.log(JSON.stringify(r1)); ok('panel di kanan', r1.par === 'insp' && r1.on); ok('tab Pilihan musik + 5 lagu', r1.tab === 'Pilihan musik' && r1.n === 5);
+  console.log(JSON.stringify(r1)); ok('panel di kanan', r1.par === 'insp' && r1.on); ok('tab Pilihan musik + 7 lagu', r1.tab === 'Pilihan musik' && r1.n === 7);
   await p.screenshot({ path: '/tmp/out/musadd1.png' });
   await p.click('.machips [data-v="semangat"]'); await p.waitForTimeout(200); ok('kategori Semangat = 3', await p.evaluate(() => document.querySelectorAll('.mait').length) === 3);
   await p.click('.machips [data-v="semua"]'); await p.fill('[data-maq]', 'reli'); await p.waitForTimeout(200); ok('cari "reli" = 1', await p.evaluate(() => document.querySelectorAll('.mait').length) === 1);
