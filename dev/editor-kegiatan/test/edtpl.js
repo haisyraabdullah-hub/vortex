@@ -11,7 +11,8 @@ const { chromium } = require('playwright');
   const ok = (c, m) => console.log(c ? 'OK   ' : 'GAGAL', m);
   // caption
   await p.click('.mk.cap'); await p.waitForTimeout(700);
-  await p.click('#sheet [data-a="capSub"][data-v="tpl"]'); await p.waitForTimeout(1400);
+  const ct = await p.evaluate(() => [...document.querySelectorAll('#sheet [data-a="capTop"]')].map(x => x.textContent)); console.log(ct.join() === 'Caption,Template' ? 'OK   ' : 'GAGAL', 'Edit caption punya tab ' + ct.join(' | '));
+  await p.click('#sheet [data-a="capTop"][data-v="tpl"]'); await p.waitForTimeout(1400);
   const kc = await p.evaluate(() => [...document.querySelectorAll('#sheet [data-a="capSt"]')].map(x => x.dataset.v));
   ok(kc.length === 3, 'tab Template caption: ' + kc.join(','));
   const blank = await p.evaluate(() => { const c = document.querySelector('#sheet [data-sthumb]'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] > 150) n++; return n; });
@@ -19,6 +20,9 @@ const { chromium } = require('playwright');
   await p.screenshot({ path: '/tmp/out/edtpl_cap.png', clip: { x: 1150, y: 0, width: 450, height: 600 } });
   await p.click('#sheet [data-a="capSt"][data-v="kotak"]'); await p.waitForTimeout(400);
   ok(await p.evaluate(() => __app.S.capStyle === 'kotak' && document.getElementById('sheet').classList.contains('on')), 'pilih Kotak Gelap → capStyle kotak, panel tetap terbuka');
+  await p.click('#sheet [data-a="capTop"][data-v="isi"]'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => !!document.querySelector('#sheet [data-cf="text"]')), 'tab Caption kembali ke kotak teks');
+  await p.screenshot({ path: '/tmp/out/edtpl_cap2.png', clip: { x: 1150, y: 0, width: 450, height: 300 } });
   // lower third
   await p.dblclick('.mk.lt'); await p.waitForTimeout(800);
   const tabs = await p.evaluate(() => [...document.querySelectorAll('#sheet [data-a="ltSub"]')].map(x => x.textContent));
