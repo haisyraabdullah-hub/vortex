@@ -4,6 +4,21 @@ Baca file ini dulu sebelum mengubah apa pun. Isinya ringkasan dari sesi panjang 
 sudah dibangun, keputusan desain yang sudah disetujui pengguna, dan cara build serta uji.
 Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
 
+## ⚠ VORTEX PC DIKUNCI — baca sebelum mengubah apa pun (20 Des 2026)
+
+Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simpan pengaturannya agar saat lanjut ke Vortex **tablet** tidak merusak Vortex PC".
+- **Versi PC stabil = installer `Vortex-PC-Setup-v1.0.0.148.exe`, commit `42ae8f8`, tag git `vortex-pc-stabil-v148`.** Bila PC rusak, bandingkan dengan tag ini
+  (`git diff vortex-pc-stabil-v148 -- editor-kegiatan/index.html`).
+- **Fokus pengembangan sekarang: TABLET** (`TABLET`, `body.tab`, tata letak B `body.lb`, APK). Semua perubahan tablet WAJIB dibatasi:
+  CSS di bawah `body.tab …` / `body.lb …` (jangan ubah aturan `body.dsk …` yang juga berlaku di PC), JS di dalam `if (TABLET)` / `if (MOBDEV || NATIVE)`.
+  Ingat: tablet JUGA punya `body.dsk` — aturan `body.dsk` = PC + tablet, jadi untuk tablet saja pakai `body.tab`, untuk PC saja `body.dsk:not(.tab)`.
+- **Jangan ubah tanpa permintaan pengguna:** `vortex-desktop/**` (main.js, preload.js — export, simpan sebelum render, Buka folder, `fixThumb` thumbnail
+  Windows, HDR ffmpeg, X = kembali ke beranda), dialog Export/hasil (`expDialog`, `showResult`, `thumbPick`), beranda PC (`pgPage`, `.hsheet` di tengah).
+- **Penjaga wajib:** sebelum SETIAP commit yang menyentuh `editor-kegiatan/index.html` atau `vortex-desktop/**` jalankan
+  `cd /tmp/ek && bash test/pc-cek.sh` (38 uji PC, ±12 menit, harus "VORTEX PC AMAN: 38/38"). Ada yang gagal = perbaiki dulu, jangan commit.
+  Uji baru untuk fitur PC ditambahkan ke daftar `UJI` di `pc-cek.sh`.
+- Uji tablet sendiri: `test/tablet.js`, `test/lbtab.js`, `test/tabmeasure.js`, `test/tabplay.js` (viewport 1280×800, sentuh, UA Android).
+
 ## Gambaran besar
 
 - **Editor Video Kegiatan** (`editor-kegiatan/index.html`) adalah editor video 9:16 untuk Disbunnak
