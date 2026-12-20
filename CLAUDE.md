@@ -432,6 +432,8 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
   kelas `.end` (`ctxEnd()` saat digeser; `ctxShort()` mengembalikan `scrollLeft` ke 0). Uji: `test/ctxgeser.js`.
   **Menu utama HP berjarak sama dengan bar aksi (21 Des 2026, permintaan pengguna):** `#tools` HP kini `flex:1 0 66px`, huruf 12 px (sama `#ctxbar`), `overflow-x:auto`,
   ujung kanan memudar kecuali `.end` (pendengar scroll/resize/hidden di boot `if (MOBILE)`). 7 menu = 466 px, jadi Atur muncul sesudah digeser sedikit. Uji: `test/hpb.js`.
+  **Notifikasi HP kecil (21 Des 2026, pengguna: "Proyek siap terlalu besar"):** `body.mob .toast.pill` padding 6/14, huruf 12 px, satu baris (113×29 px); di HP pesan buka
+  proyek cukup "✓ Proyek siap" (tanpa nama proyek, `MOBILE`). PC/tablet tetap.
   **Kartu Motion HP seukuran Transisi (20 Des 2026 malam, foto pengguna):** CSS `body.mob .mog/.moi` di `</style>` terakhir — 4 kolom, kartu `#1e2126` tinggi ±64 px,
   gambar animasi 48×28, nama 11,5 px di bawah (dulu 3 kolom kotak persegi besar). Uji: `test/mohp.js`.
   **Pemutaran pratinjau HP lebih mulus (20 Des 2026, pengguna: "kurang mulus"):** salinan ringan (`makeProxy`) dulu SELALU 24 fps padahal footage 30 fps & pratinjau
