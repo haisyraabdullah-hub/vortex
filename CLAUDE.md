@@ -7,8 +7,8 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
 ## ⚠ VORTEX PC DIKUNCI — baca sebelum mengubah apa pun (20 Des 2026)
 
 Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simpan pengaturannya agar saat lanjut ke Vortex **tablet** tidak merusak Vortex PC".
-- **Versi PC stabil = installer `Vortex-PC-Setup-v1.0.0.148.exe`, commit `42ae8f8`, tag git `vortex-pc-stabil-v148`.** Bila PC rusak, bandingkan dengan tag ini
-  (`git diff vortex-pc-stabil-v148 -- editor-kegiatan/index.html`).
+- **Versi PC stabil = installer `Vortex-PC-Setup-v1.0.0.148.exe`, commit `42ae8f8`, cabang git `vortex-pc-stabil` (tag tidak bisa dibuat dari sesi agen).** Bila PC rusak, bandingkan dengan tag ini
+  (`git fetch origin vortex-pc-stabil && git diff origin/vortex-pc-stabil -- editor-kegiatan/index.html`).
 - **Fokus pengembangan sekarang: TABLET** (`TABLET`, `body.tab`, tata letak B `body.lb`, APK). Semua perubahan tablet WAJIB dibatasi:
   CSS di bawah `body.tab …` / `body.lb …` (jangan ubah aturan `body.dsk …` yang juga berlaku di PC), JS di dalam `if (TABLET)` / `if (MOBDEV || NATIVE)`.
   Ingat: tablet JUGA punya `body.dsk` — aturan `body.dsk` = PC + tablet, jadi untuk tablet saja pakai `body.tab`, untuk PC saja `body.dsk:not(.tab)`.
