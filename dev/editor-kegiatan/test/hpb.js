@@ -12,7 +12,7 @@ const { chromium, devices } = require('playwright');
   cek('7 menu muat di layar', m.tools === 7 && m.last <= m.W, { n: m.tools, last: m.last });
   await p.tap('.seg >> nth=0'); await p.waitForTimeout(600);
   const cb = await p.evaluate(() => { const bs = [...document.querySelectorAll('#ctxbar > button')].filter(e => e.offsetParent); return { n: bs.length, last: Math.max(...bs.map(b => b.getBoundingClientRect().right)), del: bs.some(b => b.dataset.c === 'del'), txt: bs.map(b => b.textContent.trim()) }; });
-  cek('bar aksi klip muat semua (Hapus terlihat)', cb.del && cb.last <= 412, cb);
+  cek('bar aksi klip lengkap & bisa digeser (rancangan A)', cb.del && cb.n >= 8 && cb.last > 412, cb);
   await p.evaluate(() => document.querySelector('[data-c="back"]').click()); await p.waitForTimeout(400);
   await p.evaluate(() => document.querySelector('#tools [data-tool="audio"]').click()); await p.waitForTimeout(800);
   const sh = await p.evaluate(() => { const b = document.querySelector('#sheet .shb'); return { sc: b.scrollHeight, cl: b.clientHeight }; }); cek('panel Audio tidak terpotong', sh.sc <= sh.cl + 2, sh);

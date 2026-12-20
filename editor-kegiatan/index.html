@@ -1436,6 +1436,12 @@ body.mob .tools.ctx button{flex:1 1 0;min-width:0;padding:4px 0;gap:8px;font-siz
 body.mob .tools.ctx svg{width:22px;height:22px}
 body.mob .tools.ctx button[data-c="back"]{flex:0 0 38px;font-size:0;gap:0;border-right:1px solid var(--line);border-radius:0;margin-right:2px}
 body.mob .tools.ctx button[data-c="back"] svg{width:22px;height:22px}
+/* 20 Des 2026 23:34 (rancangan A dipilih pengguna dari rancangan-bar-aksi-hp.png): bar aksi HP digeser seperti CapCut — tombol lebar tetap ≥ 66 px,
+   sisanya digeser jari, Kembali menempel di kiri, ujung kanan memudar selama masih ada tombol (kelas .end saat sudah di ujung) */
+body.mob .tools.ctx{overflow-x:auto;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+body.mob .tools.ctx.end{-webkit-mask-image:none;mask-image:none}
+body.mob .tools.ctx button{flex:1 0 66px;white-space:nowrap}
+body.mob .tools.ctx button[data-c="back"]{flex:0 0 40px;position:sticky;left:0;z-index:2;background:var(--bar)}
 body.mob .sheet{max-height:min(55dvh,490px)}
 /* HP (20 Des 2026): tombol Kolase memakai warna aksen aplikasi (biru), bukan emas */
 body.mob .kop .go,body.mob .kop .hd button.kok{background:var(--cy)!important;border-color:var(--cy)!important;color:#04121c!important}
@@ -6046,7 +6052,11 @@ function showCtx(kind, id) {
 function ctxShort() {   // HP (20 Des 2026): label bar aksi diringkas supaya semua tombol muat tanpa digeser
   const M = { 'Suara asli': 'Suara', 'Ekstrak audio': 'Ekstrak', 'Ubah kolase': 'Ubah', 'Tambah caption': 'Caption', 'Tambah lower third': 'Lower third' };
   $('ctxbar').querySelectorAll('button').forEach(b => { const t = [...b.childNodes].find(n => n.nodeType === 3); if (t && M[t.textContent.trim()]) t.textContent = M[t.textContent.trim()]; });
+  const cb = $('ctxbar'); cb.scrollLeft = 0;   // HP: bar aksi digeser (rancangan A) — mulai dari kiri, pudar kanan hilang di ujung
+  if (!cb.dataset.sc) { cb.dataset.sc = 1; cb.addEventListener('scroll', ctxEnd, { passive: true }); }
+  requestAnimationFrame(ctxEnd);
 }
+function ctxEnd() { const cb = $('ctxbar'); cb.classList.toggle('end', cb.scrollLeft + cb.clientWidth >= cb.scrollWidth - 2); }
 function hideCtx() {
   if (!selItem && $('ctxbar').hidden) return;
   const was = selItem; selItem = null; $('ctxbar').hidden = true; $('tools').hidden = false;
