@@ -9,9 +9,11 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
 Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simpan pengaturannya agar saat lanjut ke Vortex **tablet** tidak merusak Vortex PC".
 - **Versi PC stabil = installer `Vortex-PC-Setup-v1.0.0.148.exe`, commit `42ae8f8`, cabang git `vortex-pc-stabil` (tag tidak bisa dibuat dari sesi agen).** Bila PC rusak, bandingkan dengan tag ini
   (`git fetch origin vortex-pc-stabil && git diff origin/vortex-pc-stabil -- editor-kegiatan/index.html`).
-- **Fokus pengembangan sekarang: TABLET** (`TABLET`, `body.tab`, tata letak B `body.lb`, APK). Semua perubahan tablet WAJIB dibatasi:
-  CSS di bawah `body.tab …` / `body.lb …` (jangan ubah aturan `body.dsk …` yang juga berlaku di PC), JS di dalam `if (TABLET)` / `if (MOBDEV || NATIVE)`.
-  Ingat: tablet JUGA punya `body.dsk` — aturan `body.dsk` = PC + tablet, jadi untuk tablet saja pakai `body.tab`, untuk PC saja `body.dsk:not(.tab)`.
+- **Fokus pengembangan sekarang: HP** (20 Des 2026 sore, pengguna: "sekarang kita lanjut pengembangan versi HP"; tablet ditunda). HP = `MOBILE`
+  (`MOBDEV && !TABLET`), CSS `body.mob …`, sheet bawah, beranda `#home.hm2`, APK. Semua perubahan HP WAJIB dibatasi: CSS di bawah `body.mob …`,
+  JS di dalam `if (MOBILE)` (atau `!dskOn`). JANGAN ubah aturan `body.dsk …` / `body:not(.mob) …` (PC + tablet). Uji HP: Playwright `devices['Galaxy S9+']`
+  412×892 (`test/hmhp.js`, `test/hptxt.js`, `test/mlhp.js`, `test/mustrimhp.js`).
+- Untuk tablet nanti: tablet JUGA punya `body.dsk` — aturan `body.dsk` = PC + tablet, jadi untuk tablet saja pakai `body.tab`, untuk PC saja `body.dsk:not(.tab)`.
 - **Jangan ubah tanpa permintaan pengguna:** `vortex-desktop/**` (main.js, preload.js — export, simpan sebelum render, Buka folder, `fixThumb` thumbnail
   Windows, HDR ffmpeg, X = kembali ke beranda), dialog Export/hasil (`expDialog`, `showResult`, `thumbPick`), beranda PC (`pgPage`, `.hsheet` di tengah).
 - **Penjaga wajib:** sebelum SETIAP commit yang menyentuh `editor-kegiatan/index.html` atau `vortex-desktop/**` jalankan
