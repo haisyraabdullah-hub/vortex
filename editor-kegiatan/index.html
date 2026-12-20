@@ -1429,6 +1429,8 @@ body.mob .tools.ctx button{flex:1 1 0;min-width:0;padding:4px 0;font-size:10.5px
 body.mob .tools.ctx button[data-c="back"]{flex:0 0 38px;font-size:0;gap:0;border-right:1px solid var(--line);border-radius:0;margin-right:2px}
 body.mob .tools.ctx button[data-c="back"] svg{width:22px;height:22px}
 body.mob .sheet{max-height:min(55dvh,490px)}
+/* HP (20 Des 2026): tombol Kolase memakai warna aksen aplikasi (biru), bukan emas */
+body.mob .kop .go,body.mob .kop .hd button.kok{background:var(--cy)!important;border-color:var(--cy)!important;color:#04121c!important}
 </style>
 </head>
 <body>
@@ -6251,7 +6253,7 @@ function renderSheet() {
     if (textTab === 'cap') h = tabs + `${sw('capOn', 'Tampilkan caption')}<div style="height:10px"></div>
       <div class="f">Caption baru<textarea id="capNew" rows="2" placeholder="Mis. Rapat dihadiri perwakilan 13 kabupaten/kota se-Kalimantan Selatan"></textarea></div>${capStyleUI()}
       <button class="btn pri btn-main" data-a="capAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON.plus}</svg><span>Tambahkan di posisi playhead</span></button>
-      <p class="hint">Tekan Enter atau tombol di atas, lalu tulis caption berikutnya. Lama tampilnya dihitung otomatis dari panjang teks (cukup untuk dibaca). Kotak hijau muncul di timeline: geser ke footage yang pas, double klik untuk mengubah. <b class="capinfo" style="font-weight:600">${capInfo()}</b></p>${capOutUI()}`;
+      <p class="hint">${MOBILE ? '' : 'Tekan Enter atau tombol di atas, lalu tulis caption berikutnya. Lama tampilnya dihitung otomatis dari panjang teks (cukup untuk dibaca). Kotak hijau muncul di timeline: geser ke footage yang pas, double klik untuk mengubah. '}<b class="capinfo" style="font-weight:600">${capInfo()}</b></p>${capOutUI()}`;
     else h = `<div class="tabs ctabs" style="margin-top:-2px">${[['text', 'Text'], ['blok', 'Blok'], ['gambar', 'Gambar'], ['tpl', 'Template']].map(([v, n]) => `<button class="${opSub === v ? 'on' : ''}" data-a="opSub" data-v="${v}">${n}</button>`).join('')}</div>
       ${opSub === 'tpl' ? judulTplGrid() : opSub === 'gambar' ? opImgUI() : opSub === 'text' ? `<h4>Judul pembuka (4 detik di atas klip pertama)</h4>${sw('opOn', 'Tampilkan judul pembuka')}<div style="height:10px"></div>${shUI('shJ', 'Bayangan latar')}${opAlignUI()}
       <div class="f">Judul lengkap<textarea data-s="opFull" rows="3" placeholder="Tulis judul lengkap dalam satu kalimat, mis. Disbunnak Kalsel Perkuat Keberlanjutan Tata Kelola Sawit Tahun 2026 Banjarbaru, 1 Desember 2026">${esc(S.opFull || '')}</textarea></div>
@@ -6284,7 +6286,7 @@ function renderSheet() {
       ${szUI('ltSc', 'Ukuran', 60, 140)}${szUI('ltJSc', 'Ukuran jabatan', 60, 160)}${shUI('shL', 'Bayangan latar')}
       ${dskOn ? '' : `<div class="row" style="gap:8px;margin-top:4px"><button class="btn red" data-a="ltDel" data-v="${l.id}">Hapus lower third</button></div>`}`;   // 19 Des 2026: pengaturan langsung di tab Teks, Hapus di deret ikon tegak (desktop/tablet)
   } else if (tool === 'lt') {
-    h = `<p class="hint" style="margin-top:0">Isi nama dan jabatan, lalu tekan Tambahkan. Kotak oranye muncul di timeline pada posisi playhead; geser ke footage yang tepat, ketuk dua kali untuk mengubahnya.</p>
+    h = `${MOBILE ? '' : '<p class="hint" style="margin-top:0">Isi nama dan jabatan, lalu tekan Tambahkan. Kotak oranye muncul di timeline pada posisi playhead; geser ke footage yang tepat, ketuk dua kali untuk mengubahnya.</p>'}
       <div class="f">Nama<input type="text" id="ltNewName" placeholder="Nama, mis. Budi Santoso" autocomplete="off"></div>
       <div class="f">Jabatan<input type="text" id="ltNewTitle" placeholder="Jabatan, mis. Kepala Dinas" autocomplete="off"></div>
       <button class="btn pri btn-main" data-a="ltAdd"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON.plus}</svg><span>Tambahkan di posisi playhead</span></button>
