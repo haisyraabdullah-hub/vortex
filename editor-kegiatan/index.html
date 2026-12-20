@@ -1406,12 +1406,12 @@ body.mob #projBtn,body.mob #resBtn{display:none}
 body.mob .top{gap:8px;padding:4px 10px}
 body.mob .top .pst{flex:1;min-width:0;font-size:14px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body.mob .exp{height:32px;padding:0 16px;font-size:13.5px;border-radius:16px}
-body.mob .tlw,body.mob .tlw.hasx{height:250px}
+body.mob .tlw,body.mob .tlw.hasx{height:178px}   /* 20 Des 2026 (foto HP pengguna): timeline dirapatkan 250 → 178 px, pratinjau lebih besar */
 body.mob .scroller{left:40px}
-body.mob .tv,body.mob .ro{top:32px;height:56px}body.mob .seg{height:56px}
-body.mob .jn{top:14px}body.mob .add{top:37px;width:46px;height:46px}body.mob .addf{top:39px}
-body.mob .to{top:96px;height:52px}body.mob .mk{height:24px;font-size:11px}body.mob .mk.cap{top:28px}
-body.mob .ta{top:156px;height:34px}body.mob .aud{height:34px;font-size:12px}
+body.mob .tv,body.mob .ro{top:30px;height:50px}body.mob .seg{height:50px}
+body.mob .jn{top:11px}body.mob .add{top:33px;width:44px;height:44px}body.mob .addf{top:33px}
+body.mob .to{top:86px;height:46px}body.mob .mk{height:21px;font-size:11px}body.mob .mk.cap{top:25px}
+body.mob .ta{top:138px;height:32px}body.mob .aud{height:32px;font-size:12px}
 body.mob .tlhead{display:block;position:absolute;left:0;top:0;bottom:0;width:40px;border-right:1px solid var(--line);background:var(--bg,#0b0c0f);z-index:6}
 body.mob .tlhead>div{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center}
 body.mob .tlhead>div>*{display:none}
@@ -1421,11 +1421,12 @@ body.mob .tlhead [data-th="to"]::before{-webkit-mask-image:url("data:image/svg+x
 body.mob .tlhead [data-th="ta"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E")}
 body.mob .tlhead [data-th="tq"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E")}
 body.mob .tlhead [data-th="tx"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 9c1.3 1.6 1.3 4.4 0 6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 9c1.3 1.6 1.3 4.4 0 6'/%3E%3C/svg%3E")}
-body.mob .tools:not(.ctx){padding:6px 2px 8px}
-body.mob .tools:not(.ctx) button{flex:1 1 0;min-width:0;padding:4px 0;font-size:10.5px}
-body.mob .tools:not(.ctx) svg{width:21px;height:21px}
-body.mob .tools.ctx{padding:6px 2px 8px}
-body.mob .tools.ctx button{flex:1 1 0;min-width:0;padding:4px 0;font-size:10.5px}
+body.mob .tools:not(.ctx){padding:8px 2px 10px}   /* 20 Des 2026: ukuran standar seperti menu CapCut HP (ikon 24, huruf 12) */
+body.mob .tools:not(.ctx) button{flex:1 1 0;min-width:0;padding:4px 0;gap:5px;font-size:12px;font-weight:500}
+body.mob .tools:not(.ctx) svg{width:24px;height:24px}
+body.mob .tools.ctx{padding:8px 2px 10px}
+body.mob .tools.ctx button{flex:1 1 0;min-width:0;padding:4px 0;gap:5px;font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
+body.mob .tools.ctx svg{width:24px;height:24px}
 body.mob .tools.ctx button[data-c="back"]{flex:0 0 38px;font-size:0;gap:0;border-right:1px solid var(--line);border-radius:0;margin-right:2px}
 body.mob .tools.ctx button[data-c="back"] svg{width:22px;height:22px}
 body.mob .sheet{max-height:min(55dvh,490px)}
