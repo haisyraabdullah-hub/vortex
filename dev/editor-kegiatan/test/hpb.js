@@ -7,7 +7,7 @@ const { chromium, devices } = require('playwright');
   const m = await p.evaluate(() => { const r = s => { const e = document.querySelector(s); if (!e || !e.offsetParent) return null; const q = e.getBoundingClientRect(); return [Math.round(q.x), Math.round(q.y), Math.round(q.width), Math.round(q.height)]; };
     const tb = [...document.querySelectorAll('#tools > button')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().right);
     return { res: r('#resBtn'), proj: r('#projBtn'), tlw: r('.tlw'), head: r('#tlHead'), heads: [...document.querySelectorAll('#tlHead [data-th]')].filter(d => d.offsetParent).length, tools: tb.length, last: Math.max(...tb), W: innerWidth }; });
-  cek('bar atas tanpa 1080P & folder', !m.res && !m.proj); cek('timeline ukuran CapCut 238 px', m.tlw && m.tlw[3] >= 230 && m.tlw[3] <= 245, m.tlw);
+  cek('bar atas tanpa 1080P & folder', !m.res && !m.proj); cek('timeline 200 px (musik dekat menu)', m.tlw && m.tlw[3] >= 195 && m.tlw[3] <= 205, m.tlw);
   cek('tanpa kolom ikon jalur (20 Des 2026 malam)', !m.head, m.head);
   cek('7 menu muat di layar', m.tools === 7 && m.last <= m.W, { n: m.tools, last: m.last });
   await p.tap('.seg >> nth=0'); await p.waitForTimeout(600);
