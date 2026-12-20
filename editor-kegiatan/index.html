@@ -1378,6 +1378,27 @@ body.dsk #sheet .f{gap:5px;margin-bottom:10px;font-size:12.5px}
 .thpv{position:relative;display:flex;align-items:center;justify-content:center;background:#000;border-radius:12px;overflow:hidden;margin:8px 0 12px;height:min(46dvh,420px)}
 .thpv canvas{max-width:100%;max-height:100%;display:block}.thpv span{position:absolute;color:var(--mute);font-size:13px}
 #thS{width:100%;margin:2px 0}.tht{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:2px 0 12px}
+
+/* Konfirmasi beranda di PC/tablet (20 Des 2026, permintaan pengguna): kotak melayang di tengah, ringkas, tombol kiri-kanan */
+body:not(.mob) .hsheet-panel{top:50%;bottom:auto;left:50%;right:auto;width:min(400px,calc(100vw - 40px));max-width:none;margin:0;border-radius:14px;padding:20px 20px 18px;box-sizing:border-box;
+  transform:translate(-50%,-46%) scale(.97);opacity:0;transition:transform .2s ease,opacity .2s ease;box-shadow:0 20px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+body:not(.mob) .hsheet.on .hsheet-panel{transform:translate(-50%,-50%);opacity:1}
+body:not(.mob) .hsheet-ttl{margin:0 0 6px;font-size:16px;font-weight:700;color:#fff;text-align:left}
+body:not(.mob) .hsheet-panel .hsheet-hint{text-align:left;margin:0 0 18px!important;font-size:13.5px}
+body:not(.mob) .hsheet-stack{flex-direction:row-reverse;gap:10px;margin:0}
+body:not(.mob) .hsheet-stack .btn{flex:1;min-height:40px;border-radius:9px;font-size:14px;background:#2a2e36;border:0}
+body:not(.mob) .hsheet-stack .btn + .btn{border-top:0}
+body:not(.mob) .hsheet-stack .btn.red{background:#e5484d;color:#fff}
+body:not(.mob) .hsheet-stack .btn.red:hover{background:#f05a5e}
+body:not(.mob) .hsheet-panel h3:not(.hsheet-ttl){margin:0 0 12px;font-size:16px;font-weight:700;color:#fff;text-align:left}
+body:not(.mob) .hsheet-panel .hsheet-field{margin:0 0 16px}
+body:not(.mob) .hsheet-panel .hsheet-field input{min-height:40px;padding:8px 12px;border-radius:9px;font-size:14px}
+body:not(.mob) .hsheet-ren{display:flex;flex-direction:row-reverse;gap:10px}
+body:not(.mob) .hsheet-ren>div{flex:1;padding:0;display:flex}
+body:not(.mob) .hsheet-ren .btn{flex:1;width:auto;min-height:40px;border-radius:9px;font-size:14px;font-weight:600;margin:0;border:0;background:#2a2e36}
+body:not(.mob) .hsheet-ren .btn.pri{background:var(--cy);color:#04121c}
+body:not(.mob) .hsheet-list{margin:0 -6px}
+body.mob .hsheet-ttl{display:none}
 </style>
 </head>
 <body>
@@ -8438,12 +8459,12 @@ async function renameStoredProject(id, name) {
   toast('Nama proyek diperbarui');
 }
 function confirmDeleteProject(id, onDone, onCancelMenu) {
-  openHomeSheet('<p class="hsheet-hint" style="margin-top:14px">Proyek ini akan dihapus permanen dan tidak bisa dikembalikan.</p><div class="hsheet-stack"><button type="button" class="btn red" id="mYes">Hapus</button><button type="button" class="btn" id="mNo">Batal</button></div>');
+  openHomeSheet('<h3 class="hsheet-ttl">Hapus proyek?</h3><p class="hsheet-hint" style="margin-top:14px">Proyek ini akan dihapus permanen dan tidak bisa dikembalikan.</p><div class="hsheet-stack"><button type="button" class="btn red" id="mYes">Hapus</button><button type="button" class="btn" id="mNo">Batal</button></div>');
   $('mNo').onclick = () => { if (onCancelMenu) onCancelMenu(); else closeHomeSheet(); };
   $('mYes').onclick = async () => { closeHomeSheet(); await DB.del('projects', id); if (curProj && curProj.id === id) { curProj = null; lastSaved = 0; } await gcFiles(); onDone && onDone(); toast('Proyek dihapus'); };
 }
 function openHomeRename(id, name, onBack) {
-  openHomeSheet(`<h3>Ganti nama</h3><div class="hsheet-field"><input type="text" id="hmName" value="${esc(name)}" maxlength="120" autocomplete="off"></div><div class="hsheet-submit"><button type="button" class="btn pri" id="hmSave">Simpan</button></div><div class="hsheet-cancel"><button type="button" class="btn" id="hmCancel">Batal</button></div>`);
+  openHomeSheet(`<h3>Ganti nama</h3><div class="hsheet-field"><input type="text" id="hmName" value="${esc(name)}" maxlength="120" autocomplete="off"></div><div class="hsheet-ren"><div class="hsheet-submit"><button type="button" class="btn pri" id="hmSave">Simpan</button></div><div class="hsheet-cancel"><button type="button" class="btn" id="hmCancel">Batal</button></div></div>`);
   $('hmCancel').onclick = () => { if (onBack) onBack(); else closeHomeSheet(); };
   $('hmSave').onclick = async () => { const v = $('hmName').value.trim(); if (!v) { toast('Nama tidak boleh kosong'); return; } closeHomeSheet(); await renameStoredProject(id, v); showHome(homeView || ''); };
   setTimeout(() => { const el = $('hmName'); if (el) { el.focus(); el.select(); } }, 80);
@@ -8511,7 +8532,7 @@ function pgNew(r) {   // proyek baru dengan rasio pilihan; rasio lain = kanvas d
 }
 async function pgDelete() {
   const ids = [...pgSel], n = ids.length; if (!n) return;
-  openHomeSheet(`<p class="hsheet-hint" style="margin-top:14px">${n} proyek akan dihapus permanen dan tidak bisa dikembalikan.</p><div class="hsheet-stack"><button type="button" class="btn red" id="mYes">Hapus ${n} proyek</button><button type="button" class="btn" id="mNo">Batal</button></div>`);
+  openHomeSheet(`<h3 class="hsheet-ttl">Hapus ${n} proyek?</h3><p class="hsheet-hint" style="margin-top:14px">${n} proyek akan dihapus permanen dan tidak bisa dikembalikan.</p><div class="hsheet-stack"><button type="button" class="btn red" id="mYes">Hapus ${n} proyek</button><button type="button" class="btn" id="mNo">Batal</button></div>`);
   $('mNo').onclick = closeHomeSheet;
   $('mYes').onclick = async () => { closeHomeSheet(); for (const id of ids) { await DB.del('projects', id); if (curProj && curProj.id === id) { curProj = null; lastSaved = 0; } } pgSel.clear(); await gcFiles(); showHome(); toast(n + ' proyek dihapus'); };
 }
