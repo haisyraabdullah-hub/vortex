@@ -1409,9 +1409,16 @@ body.mob .exp{height:32px;padding:0 16px;font-size:13.5px;border-radius:16px}
 body.mob .tlw,body.mob .tlw.hasx{height:178px}   /* 20 Des 2026 (foto HP pengguna): timeline dirapatkan 250 → 178 px, pratinjau lebih besar */
 body.mob .scroller{left:40px}
 body.mob .tv,body.mob .ro{top:30px;height:50px}body.mob .seg{height:50px}
-body.mob .jn{top:11px}body.mob .add{top:33px;width:44px;height:44px}body.mob .addf{top:33px}
-body.mob .to{top:86px;height:46px}body.mob .mk{height:21px;font-size:11px}body.mob .mk.cap{top:25px}
-body.mob .ta{top:138px;height:32px}body.mob .aud{height:32px;font-size:12px}
+/* 20 Des 2026 malam (foto HP pengguna): kolom ikon jalur DIHAPUS, jalur musik tipis (cukup penanda), timeline 178 → 150 px seperti TikTok */
+body.mob .tlw,body.mob .tlw.hasx{height:238px}   /* 20 Des 2026 22:00: ukuran CapCut HP (video 56, teks 38, musik 34, ±56 px ke menu) */
+body.mob #tlHead.tlhead{display:none!important}
+body.mob .scroller{left:0}
+
+body.mob .tv,body.mob .ro{top:36px;height:56px}body.mob .seg{height:56px}
+body.mob .jn{top:16px}body.mob .add{top:41px;width:46px;height:46px}body.mob .addf{top:41px}
+body.mob .to{top:101px;height:38px}body.mob .mk{height:18px;font-size:10.5px}body.mob .mk.cap{top:20px}
+body.mob .ta{top:148px;height:34px}body.mob .aud{height:34px;font-size:12.5px;padding-top:0;padding-bottom:0}
+body.mob .aud svg{width:16px;height:16px}body.mob .aud .bt{height:7px}
 body.mob .tlhead{display:block;position:absolute;left:0;top:0;bottom:0;width:40px;border-right:1px solid var(--line);background:var(--bg,#0b0c0f);z-index:6}
 body.mob .tlhead>div{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:center}
 body.mob .tlhead>div>*{display:none}
@@ -1421,17 +1428,27 @@ body.mob .tlhead [data-th="to"]::before{-webkit-mask-image:url("data:image/svg+x
 body.mob .tlhead [data-th="ta"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18V5l11-2v13'/%3E%3Ccircle cx='6' cy='18' r='3'/%3E%3Ccircle cx='17' cy='16' r='3'/%3E%3C/svg%3E")}
 body.mob .tlhead [data-th="tq"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E")}
 body.mob .tlhead [data-th="tx"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 9c1.3 1.6 1.3 4.4 0 6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 9c1.3 1.6 1.3 4.4 0 6'/%3E%3C/svg%3E")}
-body.mob .tools:not(.ctx){padding:8px 2px 10px}   /* 20 Des 2026: ukuran standar seperti menu CapCut HP (ikon 24, huruf 12) */
-body.mob .tools:not(.ctx) button{flex:1 1 0;min-width:0;padding:4px 0;gap:5px;font-size:12px;font-weight:500}
-body.mob .tools:not(.ctx) svg{width:24px;height:24px}
-body.mob .tools.ctx{padding:8px 2px 10px}
-body.mob .tools.ctx button{flex:1 1 0;min-width:0;padding:4px 0;gap:5px;font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis}
-body.mob .tools.ctx svg{width:24px;height:24px}
+body.mob .tools:not(.ctx){padding:14px 2px 16px}   /* 20 Des 2026: ukuran standar seperti menu CapCut HP (ikon 24, huruf 12) */
+body.mob .tools:not(.ctx) button{flex:1 1 0;min-width:0;padding:4px 0;gap:8px;font-size:12.5px;font-weight:400}
+body.mob .tools:not(.ctx) svg{width:22px;height:22px}
+body.mob .tools.ctx{padding:14px 2px 16px}
+body.mob .tools.ctx button{flex:1 1 0;min-width:0;padding:4px 0;gap:8px;font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis}
+body.mob .tools.ctx svg{width:22px;height:22px}
 body.mob .tools.ctx button[data-c="back"]{flex:0 0 38px;font-size:0;gap:0;border-right:1px solid var(--line);border-radius:0;margin-right:2px}
 body.mob .tools.ctx button[data-c="back"] svg{width:22px;height:22px}
 body.mob .sheet{max-height:min(55dvh,490px)}
 /* HP (20 Des 2026): tombol Kolase memakai warna aksen aplikasi (biru), bukan emas */
 body.mob .kop .go,body.mob .kop .hd button.kok{background:var(--cy)!important;border-color:var(--cy)!important;color:#04121c!important}
+/* Motion HP = ukuran kartu Transisi (20 Des 2026 malam, foto HP pengguna): 4 kolom, gambar kecil + nama di bawah */
+body.mob .mog{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0}
+body.mob .moi{align-items:center;text-align:center;gap:5px;padding:6px 2px 5px;min-height:64px;box-sizing:border-box;border-radius:8px;background:#1e2126;border:1px solid #2a2e34;color:#a8b0b8}
+body.mob .moi.on{border-color:var(--cy);background:#1a2428;color:#fff}
+body.mob .moi canvas{width:48px;height:28px;aspect-ratio:auto;flex-shrink:0;border-radius:6px}
+body.mob .moi.on canvas{box-shadow:none}
+body.mob .moi span{font-size:11.5px;font-weight:500;max-width:100%;margin-top:0}
+body.mob .moi.on span{font-weight:600}
+body.mob .moi.mono .monoic{width:48px;height:28px;aspect-ratio:auto;border-radius:6px}body.mob .moi.mono .monoic svg{width:20px;height:20px}
+body.mob .moi.mono.on .monoic{box-shadow:none}
 </style>
 </head>
 <body>

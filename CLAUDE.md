@@ -423,6 +423,12 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
   **Pratinjau HP lebih besar + menu standar CapCut (20 Des 2026, foto HP pengguna):** `body.mob .tlw` 250 → **178 px** (jalur: klip top 30 h50, teks top 86 h46 `.mk` 21,
   musik top 138 h32; `.tlw.hasx` tetap tumbuh lewat `drawTL`), pratinjau 9:16 di 412×892 483 → 545 px tinggi. Menu bawah & bar aksi: ikon 24 px, huruf 12 px/500,
   padding 8/10 (pengguna: "jangan terlalu kecil, standar seperti CapCut HP"). Uji: `test/hpb.js` (tlw ≥ 170).
+  **Timeline & menu HP mengikuti CapCut (20 Des 2026 malam, foto CapCut pengguna):** kolom ikon jalur HP DIHAPUS (`body.mob #tlHead.tlhead{display:none!important}`,
+  `.scroller` left 0; `#tlHead` tetap dipindah ke `#tlw` tapi tersembunyi). Ukuran diambil dari foto CapCut: klip top 36 h56, teks top 101 h38 (`.mk` 18), musik
+  top 148 h34, `.tlw` **238 px** (±56 px kosong ke menu); menu bawah & bar aksi padding 14/16, ikon 22, jarak ikon-label 8, huruf 12,5/400. Pratinjau 9:16 di
+  412×892 = 471 px tinggi. (Sempat 150 px dengan musik 20 px — pengguna lalu minta persis CapCut.) Uji: `test/hpb.js` (tlw 230–245, tanpa kolom ikon).
+  **Kartu Motion HP seukuran Transisi (20 Des 2026 malam, foto pengguna):** CSS `body.mob .mog/.moi` di `</style>` terakhir — 4 kolom, kartu `#1e2126` tinggi ±64 px,
+  gambar animasi 48×28, nama 11,5 px di bawah (dulu 3 kolom kotak persegi besar). Uji: `test/mohp.js`.
   **Pemutaran pratinjau HP lebih mulus (20 Des 2026, pengguna: "kurang mulus"):** salinan ringan (`makeProxy`) dulu SELALU 24 fps padahal footage 30 fps & pratinjau
   digambar 30×/dtk → ±40% gambar tampil dobel. Di HP kini fps salinan = fps asli (`bacaFps`: 24/25/30; 50/60 → 30), versi `PX_Q` 3 (salinan lama dibuat ulang);
   ambang `loop` 32 → 26 ms (HP saja). Terukur `test/hpsmooth.js test/slowsrc.mp4`: gambar diam/dobel 40% → ±22%. Tablet tetap 24 fps / 32 ms. Sinkron lewat
