@@ -4811,7 +4811,8 @@ function pause(quiet) { playing = false; loopSkip = 0; stopAudio(); players.forE
 let loopSkip = 0;
 function loop(ts) {
   if (!playing) return;
-  if (fastPreview() && !inTransPreview(T) && ts - loopSkip < 32) { requestAnimationFrame(loop); return; }
+  // HP (20 Des 2026): ambang 26 ms (dulu 32) — getaran waktu layar membuat gambar kadang dilewati (jeda 50/17 ms); kini tiap ±33 ms rata. Tablet tetap 32.
+  if (fastPreview() && !inTransPreview(T) && ts - loopSkip < (MOBILE ? 26 : 32)) { requestAnimationFrame(loop); return; }
   if (fastPreview() && !inTransPreview(T)) loopSkip = ts;
   T = playT0 + Math.max(0, actx.currentTime - ctxT0);
   if (T >= TOTAL) { T = TOTAL - .001; render(T); frameUI(); if (exporting) finishExport(); else pause(); return; }
@@ -4993,7 +4994,7 @@ function addFiles(list, done) {
 var PXQ = [], pxBusy = false, pxCur = null, pxTotal = 0;
 function useProxy() { return S.proxy == null ? !!MOBDEV : !!S.proxy; }   // edit on light copies; export always originals (CapCut-style)
 function proxyRange(c) { const p0 = Math.max(0, c.inp - 1), p1 = c.pieces > 1 ? Math.min(c.dur, p0 + 60) : Math.min(c.dur, p0 + 14); return [p0, Math.max(p1, Math.min(c.dur, p0 + 1))]; }
-function needsProxy(c) { if (!useProxy() || c.type !== 'video' || c.err || c.missing || !(c.dur > 0) || (c.pxFail || 0) >= 2) return false; const px = c.proxy; if (!px || px.q !== 2) return true; const [a, b] = proxyRange(c); return a < px.p0 - .05 || b > px.p1 + .1; }
+function needsProxy(c) { if (!useProxy() || c.type !== 'video' || c.err || c.missing || !(c.dur > 0) || (c.pxFail || 0) >= 2) return false; const px = c.proxy; if (!px || px.q !== PX_Q) return true; const [a, b] = proxyRange(c); return a < px.p0 - .05 || b > px.p1 + .1; }
 function queueProxies() {
   if (typeof clips === 'undefined') return;
   clips.forEach(c => { if (needsProxy(c) && !PXQ.includes(c) && c !== pxCur) PXQ.push(c); });
@@ -5015,12 +5016,17 @@ async function pumpProxy() {
   finally { pxBusy = false; pxCur = null; if (!PXQ.length && pxReady()) toast('Pratinjau ringan siap untuk ' + pxReady() + ' klip'); pumpProxy(); }
 }
 function pxUI() { const el = $('pxInfo'); if (el) el.textContent = !useProxy() ? 'Mati: pratinjau memakai video asli.' : pxBusy || PXQ.length ? 'Menyiapkan… ' + pxReady() + ' dari ' + pxTotal + ' klip siap.' : pxReady() + ' dari ' + pxTotal + ' klip memakai pratinjau ringan.'; }
+/* HP (20 Des 2026, pengguna: "pemutaran preview kurang mulus"): salinan ringan dulu SELALU 24 fps padahal footage umumnya 30 fps dan
+   pratinjau digambar 30×/dtk → ±6 gambar per detik tampil dobel (tersendat). Di HP kini fps salinan = fps asli (24/25/30; 50/60 → 30).
+   Versi salinan PX_Q 3 supaya salinan lama 24 fps dibuat ulang. Tablet tetap 24 fps (q 2). */
+const PX_Q = MOBILE ? 3 : 2;
 async function makeProxy(c) {
   const [p0, p1] = proxyRange(c);
   const v = attachV(document.createElement('video')); v.muted = true; v.preload = 'auto';
   await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('baca')); v.src = c.url; });
   const sc = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight)), w = Math.max(2, Math.round(v.videoWidth * sc / 2) * 2), h = Math.max(2, Math.round(v.videoHeight * sc / 2) * 2);   // sharp enough for a phone screen (was 960 px at 1.6 Mbps: blocky)
-  const can = mk(w, h), cx = can.getContext('2d'), FPS = 24;
+  let FPS = 24; if (MOBILE) { const sf = await bacaFps(c).catch(() => 0); FPS = !sf ? 30 : sf < 24.5 ? 24 : sf < 27 ? 25 : 30; }
+  const can = mk(w, h), cx = can.getContext('2d');
   const enc = await createVideoEncoder(w, h, can, FPS, { bitrate: 5e6, keyEvery: 12 });
   cx.imageSmoothingQuality = 'high';
   v.playbackRate = 2;
@@ -5037,7 +5043,7 @@ async function makeProxy(c) {
     }
   } finally { await gen.return(); unloadV(v); v.remove(); }
   const video = await enc.finish();
-  return { url: URL.createObjectURL(muxMP4({ width: w, height: h, video, audio: null })), p0: base, p1: base + i / FPS, q: 2 };
+  return { url: URL.createObjectURL(muxMP4({ width: w, height: h, video, audio: null })), p0: base, p1: base + i / FPS, q: PX_Q };
 }
 /* read each video's length and thumbnail one after another: phones can only decode a few videos at once */
 const probeQ = []; let probing = 0;
