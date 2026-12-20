@@ -1429,7 +1429,10 @@ body.mob .tlhead [data-th="ta"]::before{-webkit-mask-image:url("data:image/svg+x
 body.mob .tlhead [data-th="tq"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='3' width='6' height='11' rx='3'/%3E%3Cpath d='M5 11a7 7 0 0 0 14 0M12 18v3'/%3E%3C/svg%3E")}
 body.mob .tlhead [data-th="tx"]::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 9c1.3 1.6 1.3 4.4 0 6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 9h4l5-4v14l-5-4H4z'/%3E%3Cpath d='M16.5 9c1.3 1.6 1.3 4.4 0 6'/%3E%3C/svg%3E")}
 body.mob .tools:not(.ctx){padding:14px 2px 16px}   /* 20 Des 2026: ukuran standar seperti menu CapCut HP (ikon 24, huruf 12) */
-body.mob .tools:not(.ctx) button{flex:1 1 0;min-width:0;padding:4px 0;gap:8px;font-size:12.5px;font-weight:400}
+body.mob .tools:not(.ctx) button{flex:1 0 66px;min-width:0;padding:4px 0;gap:8px;font-size:12px;font-weight:400;white-space:nowrap}
+/* 21 Des 2026: menu utama HP berjarak sama dengan bar aksi (tombol ≥ 66 px, digeser, ujung kanan memudar kecuali .end) */
+body.mob .tools:not(.ctx){overflow-x:auto;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+body.mob .tools:not(.ctx).end{-webkit-mask-image:none;mask-image:none}
 body.mob .tools:not(.ctx) svg{width:22px;height:22px}
 body.mob .tools.ctx{padding:14px 2px 16px}
 body.mob .tools.ctx button{flex:1 1 0;min-width:0;padding:4px 0;gap:8px;font-size:12px;font-weight:400;overflow:hidden;text-overflow:ellipsis}
@@ -5879,7 +5882,8 @@ if (TABLET) {   // tablet: cubit dua jari di timeline = perbesar/perkecil, berja
 }
 $('tlbZo').onclick = () => setZoom(zoom / 1.25); $('tlbZi').onclick = () => setZoom(zoom * 1.25);
 $('ruler').addEventListener('dblclick', e => { const b = e.target.closest('[data-mrk]'); if (!b) return; (S.marks || []).splice(+b.dataset.mrk, 1); save(); drawTL(); commit(); toast('Penanda dihapus', 1); });
-if (MOBILE) $('tlw').prepend($('tlHead'));   // HP (rancangan B, 20 Des 2026): kolom ikon jalur di dalam timeline, bukan setinggi layar
+if (MOBILE) $('tlw').prepend($('tlHead'));
+if (MOBILE) { const tb = $('tools'), te = () => tb.classList.toggle('end', tb.scrollLeft + tb.clientWidth >= tb.scrollWidth - 2); tb.addEventListener('scroll', te, { passive: true }); addEventListener('resize', te); setTimeout(te, 300); new MutationObserver(te).observe(tb, { attributes: true, attributeFilter: ['hidden'] }); }   // 21 Des 2026: menu utama HP digeser, pudar kanan hilang di ujung   // HP (rancangan B, 20 Des 2026): kolom ikon jalur di dalam timeline, bukan setinggi layar
 $('tlHead').addEventListener('click', e => { const b = e.target.closest('[data-thb]'); if (!b) return; const k = b.dataset.thb; S[k] = !S[k]; save(); commit();
   if (playing) { const t = T; pause(true); T = t; play(); } draw(); drawTL();
   toast({ muteV: S.muteV ? 'Suara video dibisukan' : 'Suara video aktif', hideV: S.hideV ? 'Video disembunyikan' : 'Video tampil', muteM: S.muteM ? 'Musik dibisukan' : 'Musik aktif', muteX: S.muteX ? 'Audio ekstrak & kutipan dibisukan' : 'Audio aktif' }[k], 1); });

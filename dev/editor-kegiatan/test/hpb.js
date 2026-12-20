@@ -9,7 +9,7 @@ const { chromium, devices } = require('playwright');
     return { res: r('#resBtn'), proj: r('#projBtn'), tlw: r('.tlw'), head: r('#tlHead'), heads: [...document.querySelectorAll('#tlHead [data-th]')].filter(d => d.offsetParent).length, tools: tb.length, last: Math.max(...tb), W: innerWidth }; });
   cek('bar atas tanpa 1080P & folder', !m.res && !m.proj); cek('timeline 200 px (musik dekat menu)', m.tlw && m.tlw[3] >= 195 && m.tlw[3] <= 205, m.tlw);
   cek('tanpa kolom ikon jalur (20 Des 2026 malam)', !m.head, m.head);
-  cek('7 menu muat di layar', m.tools === 7 && m.last <= m.W, { n: m.tools, last: m.last });
+  cek('7 menu ada, lebar seperti bar aksi & bisa digeser (21 Des 2026)', m.tools === 7 && m.last > m.W, { n: m.tools, last: m.last });
   await p.tap('.seg >> nth=0'); await p.waitForTimeout(600);
   const cb = await p.evaluate(() => { const bs = [...document.querySelectorAll('#ctxbar > button')].filter(e => e.offsetParent); return { n: bs.length, last: Math.max(...bs.map(b => b.getBoundingClientRect().right)), del: bs.some(b => b.dataset.c === 'del'), txt: bs.map(b => b.textContent.trim()) }; });
   cek('bar aksi klip lengkap & bisa digeser (rancangan A)', cb.del && cb.n >= 8 && cb.last > 412, cb);
