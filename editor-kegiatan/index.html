@@ -1508,6 +1508,11 @@ body.mob .ta .aud{height:30px}
 /* HP: ikon jalur menempel di kiri saat digeser — latar gelap memudar ke kanan seperti VN (21 Des 2026) */
 body.mob .hpic{z-index:4}
 body.mob .hpic.stk{background:linear-gradient(90deg,#141518 0,#141518 62%,rgba(20,21,24,0) 100%);width:64px;justify-items:start;padding-left:8px;margin-left:-4px}
+/* HP: tombol + tetap di tepi kanan jalur Video, seperti VN (21 Des 2026) */
+body.mob #hpAdd{position:absolute;right:0;width:66px;height:44px;z-index:7;display:grid;place-items:center;background:#2b2d33;border:0;border-radius:6px 0 0 6px;box-shadow:-4px 0 0 #141518;color:#fff;padding:0}
+body.mob #hpAdd svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
+body.mob #hpAdd:active{background:#3a3d44}
+body:not(.mob) #hpAdd{display:none}
 </style>
 </head>
 <body>
@@ -4183,8 +4188,7 @@ function hpLanes(X) {
   const capE = !CAPS.length, ovE = !LTS.length && !S.opOn;
   let h = `<div class="hpbg" data-hp="cap" style="top:${Y.cap}px;left:${x0}px;width:${w}px">${capE ? 'Ketuk untuk menambahkan caption' : ''}</div>`
     + `<div class="hpbg" data-hp="ov" style="top:${Y.ov}px;left:${x0}px;width:${w}px">${ovE ? 'Ketuk untuk menambahkan judul / lower third' : ''}</div>`;
-  { const vx = clips.length ? X(TOTAL) + 4 : x0, vw = Math.max(200, half() - 8);   // 21 Des 2026 (permintaan pengguna): ketuk jalur Video yang kosong = tambah klip
-    h += `<div class="hpbg hpvid" data-hp="add" style="top:${Y.vid}px;left:${vx}px;width:${vw}px;height:${Y.vidH}px">Ketuk untuk tambah klip</div>`; }
+  if (!clips.length) h += `<div class="hpbg hpvid" style="top:${Y.vid}px;left:${x0}px;width:${Math.max(200, half() + 60)}px;height:${Y.vidH}px"></div>`;   // jalur Video kosong: latar abu saja (tambah klip lewat tombol + di kanan)
   if (clips.length) h += segs.map(g => `<div class="hpsnd${g.c.snd && !S.muteV ? ' on' : ''}" style="top:${Y.snd}px;left:${X(g.start)}px;width:${Math.max(4, (g.end - g.start) * PPS - 2)}px"></div>`).join('');
   const ic = (k, top, hh, svg, lbl) => `<button class="hpic" data-hp="${k}" aria-label="${lbl}" style="left:${IX}px;top:${top}px;height:${hh}px"><svg viewBox="0 0 24 24">${svg}</svg></button>`;   // tanda + = SVG simetris (21 Des 2026: dulu dua garis CSS, lengan tidak sama panjang)
   h += ic('mus', Y.mus, 30, HP_IC.mus, 'Tambah musik') + ic('cap', Y.cap, 30, HP_IC.cap, 'Tambah caption') + ic('ov', Y.ov, 30, HP_IC.ov, 'Tambah judul / lower third')
@@ -5016,6 +5020,12 @@ if (MOBILE) {   // bar atas HP: ‹ kembali · 9:16 di tengah · Export ikon per
   $('xBtn').innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'; $('xBtn').setAttribute('aria-label', 'Kembali ke beranda');
   $('expBtn').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>'; $('expBtn').setAttribute('aria-label', 'Export');
   $('stage').append($('fsBtn')); $('fsBtn').classList.add('hpfs');
+  // 21 Des 2026 (contoh VN pengguna): tombol + menempel di tepi kanan layar sejajar jalur Video, tidak ikut bergeser
+  const ha = document.createElement('button'); ha.id = 'hpAdd'; ha.setAttribute('aria-label', 'Tambah klip');
+  ha.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+  ha.style.top = HP_Y.vid + 'px'; ha.onclick = e => { e.stopPropagation(); if (playing) pause(true); hideCtx(); pickClips(); };
+  ha.addEventListener('pointerdown', e => e.stopPropagation());
+  $('tlw').append(ha);
 }
 { const bar = $('fsBar'); let drag = false;   // fullscreen progress bar: shows where playback is; tap or drag to jump
   const seek = e => { if (playing) pause(true); const r = bar.getBoundingClientRect(); T = clamp((e.clientX - r.left) / r.width, 0, 1) * TOTAL; draw(); uiTime(); };
