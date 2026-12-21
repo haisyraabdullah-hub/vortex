@@ -44,6 +44,24 @@ export function drawLiveBackground(scene, p = 0) {
   drawPlaceholder('[ VIDEO / FOTO BELUM DIPILIH ]');
 }
 
+const PREROLL = 0.35; // detik
+
+/**
+ * Jaga video tetap sejalan dengan jam pratinjau tanpa seek (seek = gambar tersendat): video yang tertinggal
+ * diputar sedikit lebih cepat, yang mendahului sedikit lebih lambat. Hanya selisih besar yang di-seek.
+ */
+function keepInSync(v, seg, t) {
+  if (v.ended || v.seeking) return;
+  const expected = seg.start + (t - seg.from) * seg.rate;
+  if (expected >= (v.duration || Infinity) - 0.05) return; // video habis: frame terakhir ditahan
+  const d = v.currentTime - expected;
+  let rate = seg.rate;
+  if (Math.abs(d) > 0.6) { v.currentTime = expected; return; }
+  if (d < -0.05) rate = seg.rate * (d < -0.2 ? 1.15 : 1.06);
+  else if (d > 0.05) rate = seg.rate * (d > 0.2 ? 0.87 : 0.95);
+  if (Math.abs(v.playbackRate - rate) > 0.001) v.playbackRate = rate;
+}
+
 function pickMime() {
   const types = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
   return types.find(t => window.MediaRecorder?.isTypeSupported(t)) || '';
@@ -87,25 +105,37 @@ async function play(tl, record, onTick, isCancelled, from = 0) {
   const whooshes = transitionTimes(tl).filter(w => w + 0.03 >= from).map(w => scheduleWhoosh(ac, [recordDest, monitor], t0Audio + w - from + 0.03));
   const music = scheduleMusic(ac, [recordDest, monitor], tl.music, tl.musicVol, t0Audio - from, tl.total, from);
 
-  const started = new Set(), stopped = new Set(), t0 = performance.now() + 50 - from * 1000;
+  const started = new Set(), stopped = new Set(), primed = new Set(), t0 = performance.now() + 50 - from * 1000;
   segs.forEach((seg, i) => { if (from >= seg.from + seg.len) { started.add(i); stopped.add(i); } });
-  let lastTick = 0;
+  let lastTick = 0, lastDraw = -1e9;
   await new Promise(done => {
-    const loop = () => {
+    const loop = now => {
       const t = Math.max(from, (performance.now() - t0) / 1000);
       segs.forEach((seg, i) => {
         const v = seg.clip.video;
-        if (t >= seg.from && !started.has(i)) { started.add(i); v.play().catch(() => {}); }
-        if (t >= seg.from + seg.len && !stopped.has(i)) { stopped.add(i); v.pause(); }
+        // mulai sedikit lebih awal (tanpa suara) bila ada footage sebelum titik potong: dekoder sudah berjalan saat berita tampil
+        if (!started.has(i) && !primed.has(i) && t >= seg.from - PREROLL && seg.start >= PREROLL * seg.rate) {
+          primed.add(i);
+          v.muted = true;
+          v.currentTime = Math.max(0, seg.start - (seg.from - t) * seg.rate);
+          v.play().catch(() => {});
+        }
+        if (t >= seg.from && !started.has(i)) { started.add(i); v.muted = false; if (v.paused) v.play().catch(() => {}); }
+        if (t >= seg.from + seg.len && !stopped.has(i)) { stopped.add(i); v.pause(); v.playbackRate = seg.rate; }
+        if (started.has(i) && !stopped.has(i)) keepInSync(v, seg, t);
       });
-      drawFrame(tl, Math.min(t, tl.total - 0.001), drawLiveBackground);
-      if (!record) document.dispatchEvent(new CustomEvent('preview-time', { detail: { t, total: tl.total } }));
+      // pratinjau cukup 30 gambar/detik (sama dengan video): beban menggambar setengahnya di layar 60 Hz → lebih mulus di HP
+      if (record || now - lastDraw >= 1000 / 31 || t >= tl.total) {
+        lastDraw = now;
+        drawFrame(tl, Math.min(t, tl.total - 0.001), drawLiveBackground);
+        if (!record) document.dispatchEvent(new CustomEvent('preview-time', { detail: { t, total: tl.total } }));
+      }
       if (t - lastTick >= 0.1) { lastTick = t; onTick(t, tl.total); } // perbarui teks status 10×/detik, bukan tiap frame
       if (t < tl.total && !isCancelled()) requestAnimationFrame(loop); else done();
     };
     requestAnimationFrame(loop);
   });
-  segs.forEach(seg => seg.clip.video.pause());
+  segs.forEach(seg => { const v = seg.clip.video; v.pause(); v.muted = false; v.playbackRate = v.defaultPlaybackRate = seg.rate; });
   if (!record) document.dispatchEvent(new CustomEvent('preview-stop'));
   for (const src of [music, ...whooshes]) { try { src?.stop(); } catch { /* sudah berhenti */ } }
 

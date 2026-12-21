@@ -9,6 +9,7 @@ import { initMusic } from './music.js';
 import { initStageEdit } from './stage-edit.js';
 import { initProject } from './project.js';
 import { initCapcutUI } from './ui-cc.js';
+import { initHpUI, HP, nativeSaveVideo, keepAwake } from './ui-hp.js';
 import { visibleDesigns, loadChoice, saveChoice, STORE_KEY, HIDDEN_KEY } from './designs.js';
 
 let cancelled = false, pausedAt = 0; // posisi pratinjau terakhir saat dijeda (detik)
@@ -16,14 +17,21 @@ const isCancelled = () => cancelled;
 
 function setBusy(busy) {
   state.busy = busy;
+  keepAwake(busy); // APK: layar tetap menyala selama pratinjau diputar / render
   cancelled = false;
   $('render').disabled = busy;
   $('putar').textContent = busy ? '❚❚ Jeda' : pausedAt > 0 ? '▶ Lanjutkan pratinjau' : '▶ Putar pratinjau';
 }
 
-function download(blob, ext, periode) {
-  const url = URL.createObjectURL(blob);
+async function download(blob, ext, periode) {
   const name = `Lensa_Sepekan_Disbunnak_Kalsel_${periode.replace(/[^0-9A-Za-z]+/g, '_')}.${ext}`;
+  if (window.Capacitor?.isNativePlatform?.()) { // APK: langsung ke Galeri (Movies/Lensa Sepekan)
+    setStatus('Menyimpan video ke Galeri…');
+    const r = await nativeSaveVideo(blob, name, f => setProgress(0.9 + f * 0.1));
+    state.lastSaved = { name, size: blob.size, ...r };
+    return;
+  }
+  const url = URL.createObjectURL(blob);
   const link = Object.assign(document.createElement('a'), { className: 'btn btn-navy', href: url, download: name,
     textContent: `⬇ Unduh ${ext.toUpperCase()} (${(blob.size / 1048576).toFixed(1)} MB)` });
   $('hasil').replaceChildren(link);
@@ -65,6 +73,7 @@ async function preview() {
 }
 
 async function render() {
+  state.lastSaved = null;
   const tl = timeline();
   const err = problem(tl, true);
   if (err) return setStatus(err, true);
@@ -76,16 +85,18 @@ async function render() {
     if (isPhoneLayout()) goTab('pratinjau');
     if (canRenderFast()) {
       const blob = await renderVideo(tl, { onProgress: (r, msg) => { setProgress(r); setStatus(msg); }, isCancelled });
+      await download(blob, 'mp4', tl.periode);
       setProgress(1);
-      download(blob, 'mp4', tl.periode);
-      setStatus(`Selesai dalam ${Math.round((performance.now() - started) / 1000)} detik. Video MP4 30 fps sudah diunduh.`);
+      const secs = Math.round((performance.now() - started) / 1000);
+      setStatus(state.lastSaved ? (state.lastSaved.gallery ? `Selesai dalam ${secs} detik. Video tersimpan di Galeri › ${state.lastSaved.folder}.` : `Selesai dalam ${secs} detik.`)
+        : `Selesai dalam ${secs} detik. Video MP4 30 fps sudah diunduh.`);
     } else { // browser tanpa WebCodecs: rekam real-time
       const { blob, ext } = await playTimeline(tl, {
         record: true,
         onTick: (t, total) => { setProgress(Math.min(1, t / total)); setStatus(`Merekam… ${t.toFixed(1)} / ${total.toFixed(1)} detik`); },
         isCancelled,
       });
-      download(blob, ext, tl.periode);
+      await download(blob, ext, tl.periode);
       setStatus(ext === 'mp4' ? 'Selesai. Video sudah diunduh.' : 'Selesai (WebM). Untuk MP4 gunakan Chrome/Edge terbaru.');
     }
   } catch (e) {
@@ -161,7 +172,7 @@ async function init() {
   await initProject();
   initDesign();
   initStageEdit($('cv'), $('stageHint'));
-  initCapcutUI();
+  if (HP) initHpUI({ problem }); else initCapcutUI();
   showStill();
 }
 

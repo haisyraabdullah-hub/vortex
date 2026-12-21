@@ -4,11 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lensa Sepekan — Disbunnak Kalsel</title>
-<script>if(new URLSearchParams(location.search).get('ui')!=='lama'){document.documentElement.classList.add('cc-pre');setTimeout(function(){document.documentElement.classList.remove('cc-pre')},8000)}</script>
+<meta name="theme-color" content="#000000">
+<script>(function(){var q=new URLSearchParams(location.search),c=document.documentElement.classList,C=window.Capacitor;
+/* tampilan HP ala CapCut: di APK (Capacitor) atau dengan ?ui=hp */
+if(q.get('ui')==='hp'||(C&&C.isNativePlatform&&C.isNativePlatform())||(location.hostname==='localhost'&&/; wv\)/.test(navigator.userAgent))){c.add('hp');return}
+if(q.get('ui')!=='lama'){c.add('cc-pre');setTimeout(function(){c.remove('cc-pre')},8000)}})();</script>
   <link rel="icon" href="assets/logos/kalsel.webp">
 <link rel="stylesheet" href="css/fonts.css?v=__BUILD_ID__">
 <link rel="stylesheet" href="css/app.css?v=__BUILD_ID__">
 <link rel="stylesheet" href="css/cc.css?v=__BUILD_ID__">
+<link rel="stylesheet" href="css/hp.css?v=__BUILD_ID__">
 <script>/* Catat kunjungan untuk panel admin (api/track.php). Tidak berjalan di aplikasi desktop/lokal. */
 (function(){try{if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;var u='../api/track.php',d=JSON.stringify({p:location.pathname,r:document.referrer});if(!(navigator.sendBeacon&&navigator.sendBeacon(u,new Blob([d],{type:'text/plain'}))))fetch(u,{method:'POST',body:d,keepalive:true}).catch(function(){});}catch(e){}})();</script>
 </head>

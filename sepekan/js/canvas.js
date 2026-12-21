@@ -10,7 +10,9 @@ const mainCtx = canvas.getContext('2d');
 let ctx = mainCtx; // ditukar sementara saat menggambar ke kanvas cache overlay
 
 /** Resolusi kanvas: 1 untuk render, PREVIEW_SCALE untuk pratinjau. Koordinat gambar tetap 1080×1920. */
+let curScale = PREVIEW_SCALE;
 export function setScale(scale) {
+  curScale = scale;
   if (canvas.width !== Math.round(W * scale)) { canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale); }
   mainCtx.setTransform(scale, 0, 0, scale, 0, 0);
 }
@@ -222,12 +224,14 @@ export function drawPhotos(scene, p) {
 const overlayCache = new WeakMap(); // scene → kanvas overlay yang sudah jadi
 
 function settledOverlay(scene) {
-  const key = choiceKey();
+  // cache seukuran kanvas saat ini (pratinjau 540×960, render 1080×1920): hemat memori & cepat digambar di HP
+  const key = `${choiceKey()}@${curScale}`;
   let c = overlayCache.get(scene);
   if (!c || c.key !== key) {
     c = document.createElement('canvas');
-    c.width = W; c.height = H; c.key = key;
+    c.width = Math.round(W * curScale); c.height = Math.round(H * curScale); c.key = key;
     ctx = c.getContext('2d');
+    ctx.setTransform(curScale, 0, 0, curScale, 0, 0);
     try { drawOverlayFront(scene.data, 1, 0); } finally { ctx = mainCtx; }
     overlayCache.set(scene, c);
   }
@@ -251,7 +255,7 @@ export function drawFrame(tl, t, drawBackground) {
     const s = sceneAt(tl, t);
     drawBackground(s, Math.min(1, (t - s.start) / s.len));
     // overlay statis setelah animasi masuk selesai → pakai versi cache; kaca buram selalu digambar langsung dari latar
-    if (t >= s.start + 0.8 && t >= firstStart + 0.4) { drawOverlayBack(s.data, 1, 0); ctx.drawImage(settledOverlay(s), 0, 0); }
+    if (t >= s.start + 0.8 && t >= firstStart + 0.4) { drawOverlayBack(s.data, 1, 0); ctx.drawImage(settledOverlay(s), 0, 0, W, H); }
     else {
       // header tampil sejak berita pertama; panel tiap berita memudar masuk sambil naik
       const a = fade(t, s.start + 0.2, 0.45), dy = 110 * ease(t, s.start + 0.2, 0.6);

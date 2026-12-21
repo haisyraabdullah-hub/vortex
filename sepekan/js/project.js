@@ -66,9 +66,10 @@ async function save() {
   try {
     const { data, fresh } = snapshot();
     const name = $('projName').value.trim() || 'Project tanpa nama';
+    const thumb = state.busy ? (await get('projects', activeId).catch(() => null))?.thumb || '' : snapThumb();
     await tx(['projects', 'media'], 'readwrite', t => {
       for (const [id, file] of fresh) t.objectStore('media').put(file, id);
-      t.objectStore('projects').put({ id: activeId, name, updated: Date.now(), data });
+      t.objectStore('projects').put({ id: activeId, name, updated: Date.now(), data, thumb });
     });
     localStorage.setItem(ACTIVE, activeId);
     showState(`Tersimpan otomatis · ${fmtTime(Date.now())}`);
@@ -82,6 +83,15 @@ async function save() {
     saving = false;
     if (again) { again = false; schedule(); }
   }
+}
+/** Gambar kecil project (dari pratinjau saat ini) untuk daftar project di beranda HP. */
+function snapThumb() {
+  try {
+    const cv = $('cv'), c = document.createElement('canvas');
+    c.width = 90; c.height = 160;
+    c.getContext('2d').drawImage(cv, 0, 0, 90, 160);
+    return c.toDataURL('image/jpeg', 0.7);
+  } catch { return ''; }
 }
 function schedule() { clearTimeout(timer); timer = setTimeout(save, DELAY); }
 function showState(text, err = false) { const el = $('projState'); el.textContent = text; el.classList.toggle('err', err); }
@@ -204,4 +214,47 @@ export async function initProject() {
       await renderList();
     }
   });
+}
+
+/* ---------- dipakai tampilan HP (js/ui-hp.js): beranda daftar project ---------- */
+export const currentProjectId = () => activeId;
+export async function listProjects() {
+  if (!db) return [];
+  return (await getAll('projects')).sort((a, b) => b.updated - a.updated)
+    .map(p => ({ id: p.id, name: p.name, updated: p.updated, thumb: p.thumb || '', n: p.data.items.length,
+      media: p.data.items.filter(it => it.clips.length || it.photos.length).length }));
+}
+export async function openProject(id) {
+  if (state.busy || !db) return false;
+  if (id === activeId) return true;
+  clearTimeout(timer);
+  await save();
+  const r = await get('projects', id);
+  if (!r) return false;
+  await load(r);
+  return true;
+}
+/** Project baru (opsional: periode & isi berita awal). */
+export async function createProject({ dari, sampai, items } = {}) {
+  if (state.busy) return;
+  if (db) { clearTimeout(timer); await save(); }
+  activeId = newId();
+  restoring = true;
+  $('projName').value = `Lensa Sepekan ${new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  if (dari) $('pDari').value = dari;
+  if (sampai) $('pSampai').value = sampai;
+  restoreItems(items?.length ? items : [{}]);
+  restoreMusic('default');
+  setTimeout(() => { restoring = false; save(); }, 300);
+}
+export async function deleteProject(id) {
+  if (!db) return;
+  await tx(['projects'], 'readwrite', t => t.objectStore('projects').delete(id));
+  if (id === activeId) { activeId = newId(); schedule(); }
+  await sweep();
+  mediaId = new WeakMap();
+}
+export async function renameProject(name) {
+  $('projName').value = name;
+  schedule();
 }

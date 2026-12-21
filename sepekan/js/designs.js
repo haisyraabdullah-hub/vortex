@@ -137,11 +137,15 @@ function socials(top, h, { text, iconColor, chip = null, size = 19 }) {
 }
 /** Efek kaca buram murah: latar di area (x,y,w,h) diperkecil 1/6 lalu diperbesar dengan blur kecil. */
 const frostSmall = document.createElement('canvas');
+let frostCtx = null;
 function frost(x, y, w, h, r) {
   const m = ctx.getTransform(), D = 6;
   const sx = x * m.a + m.e, sy = y * m.d + m.f, sw = w * m.a, sh = h * m.d;
-  frostSmall.width = Math.max(1, Math.round(sw / D)); frostSmall.height = Math.max(1, Math.round(sh / D));
-  frostSmall.getContext('2d').drawImage(ctx.canvas, sx, sy, sw, sh, 0, 0, frostSmall.width, frostSmall.height);
+  const fw = Math.max(1, Math.round(sw / D)), fh = Math.max(1, Math.round(sh / D));
+  // ukuran kanvas kecil hanya diubah bila berbeda (mengubah width/height tiap frame = alokasi ulang, berat di HP)
+  if (frostSmall.width !== fw || frostSmall.height !== fh) { frostSmall.width = fw; frostSmall.height = fh; frostCtx = null; }
+  frostCtx ||= frostSmall.getContext('2d');
+  frostCtx.drawImage(ctx.canvas, sx, sy, sw, sh, 0, 0, fw, fh);
   ctx.save();
   ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.clip();
   ctx.filter = 'blur(4px)';

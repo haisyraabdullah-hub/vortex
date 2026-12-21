@@ -24,6 +24,22 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
   Uji baru untuk fitur PC ditambahkan ke daftar `UJI` di `pc-cek.sh`.
 - Uji tablet sendiri: `test/tablet.js`, `test/lbtab.js`, `test/tabmeasure.js`, `test/tabplay.js` (viewport 1280×800, sentuh, UA Android).
 
+## Lensa Sepekan versi HP / APK (21 Des 2026)
+
+- Pengguna minta APK Lensa Sepekan untuk HP dengan tampilan **mirip CapCut** (rancangan disetujui di kanvas desain: beranda, editor hitam, timeline
+  playhead di tengah, menu ikon bawah, lembar dari bawah, layar ekspor). **Tanpa logo provinsi di UI aplikasi** (hanya di template video), tanpa tulisan
+  "Lensa Sepekan" di beranda, **tanpa notifikasi besar** dan tanpa tombol "Berita contoh".
+- Kode: `sepekan/js/ui-hp.js` + `sepekan/css/hp.css`, aktif bila `<html class="hp">` (skrip awal `index.html`: di APK/Capacitor atau `?ui=hp`; web biasa
+  tetap tampilan `ui-cc.js`). Kontrol lama tetap sumber data: kartu berita (`it.el`) DIPINDAH SEMENTARA ke lembar (`borrow`/`giveBack`) — jangan pindahkan
+  input satu-satu, karena `it.read()` mencari input di dalam `it.el`. Tab lembar memakai `data-mode` + CSS (`.col-text > :nth-child(n)`).
+- `project.js` kini mengekspor `listProjects/openProject/createProject/deleteProject/renameProject` dan menyimpan `thumb` (90×160) untuk beranda.
+- Pratinjau lebih mulus (`preview.js`): gambar dibatasi 30/dtk, video dijaga sinkron dengan mengubah `playbackRate` sedikit (bukan seek), video berikut
+  dimulai 0,35 dtk lebih awal tanpa suara bila ada footage sebelum titik potong. Cache overlay seukuran kanvas aktif (`canvas.js`), `frost` tidak
+  mengalokasi ulang kanvas tiap frame.
+- APK: folder `apk-sepekan/` (appId `id.go.kalselprov.disbunnak.lensasepekan`, plugin MediaImport/SaveToGallery(param `folder`)/KeepAwake, `@capacitor/app`
+  untuk tombol kembali), workflow manual `.github/workflows/sepekan-apk.yml` → release `sepekan-apk-v1.0.<N>` berisi `Lensa-Sepekan-HP-v1.0.<N>.apk`.
+  Hasil render disimpan ke Galeri › Movies/Lensa Sepekan. Uji: Playwright Galaxy S9+ dengan `?ui=hp`.
+
 ## Gambaran besar
 
 - **Editor Video Kegiatan** (`editor-kegiatan/index.html`) adalah editor video 9:16 untuk Disbunnak

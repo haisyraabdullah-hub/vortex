@@ -1,0 +1,125 @@
+name: Build APK Lensa Sepekan (HP)
+
+# APK Android (Capacitor) Lensa Sepekan dengan tampilan HP ala CapCut (js/ui-hp.js, aktif otomatis di APK).
+# Seluruh aplikasi sepekan/ dibundel di dalam APK. Hasil render langsung tersimpan di Galeri › Movies/Lensa Sepekan.
+# HANYA dijalankan manual (hemat kuota GitHub Actions):
+#   gh workflow run sepekan-apk.yml -R haisyraabdullah-hub/vortex --ref main
+# Hasil: Releases (tag sepekan-apk-v1.0.<N>), berkas Lensa-Sepekan-HP-v1.0.<N>.apk
+# Kunci tanda tangan: Secrets yang sama dengan APK Vortex (APK_KEYSTORE_B64, APK_KEYSTORE_PASSWORD, APK_KEY_ALIAS).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-sepekan-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Pasang Capacitor
+        working-directory: apk-sepekan
+        run: npm install --no-audit --no-fund
+
+      - name: Salin aplikasi ke dalam APK
+        working-directory: apk-sepekan
+        run: |
+          VER=$(node -p "require('./package.json').version" | cut -d. -f1-2)
+          N=$GITHUB_RUN_NUMBER
+          echo "VER=$VER" >> "$GITHUB_ENV"; echo "N=$N" >> "$GITHUB_ENV"
+          rm -rf www && cp -r ../sepekan www
+          rm -rf www/download www/.htaccess
+          sed -i "s|__BUILD_ID__|apk-$VER.$N|g; s|__BUILD_TIME__|$(date -u +%Y-%m-%d)|g" www/index.html
+          du -sh www
+
+      - name: Buat proyek Android
+        working-directory: apk-sepekan
+        run: |
+          npx cap add android
+          JAVA_DIR=android/app/src/main/java/id/go/kalselprov/disbunnak/lensasepekan
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          cp -r res/. android/app/src/main/res/
+          sed -i "s/versionCode [0-9]\+/versionCode ${N}/; s/versionName \"[^\"]*\"/versionName \"$VER.${N}\"/" android/app/build.gradle
+          sed -i 's/<application/<application android:largeHeap="true"/' android/app/src/main/AndroidManifest.xml
+          cp native/*.java "$JAVA_DIR/"
+          # Media3 Transformer: video HDR iPhone diubah ke SDR saat impor (MediaImportPlugin.toSdr)
+          sed -i "/^dependencies {/a\\    implementation 'androidx.media3:media3-transformer:1.4.1'\n    implementation 'androidx.media3:media3-effect:1.4.1'\n    implementation 'androidx.media3:media3-common:1.4.1'\n    implementation 'androidx.annotation:annotation-experimental:1.4.1'" android/app/build.gradle
+          sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <application#' android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/res/xml && cp native/res/xml/media_capabilities.xml android/app/src/main/res/xml/
+          sed -i 's#</application>#    <property android:name="android.media.PROPERTY_MEDIA_CAPABILITIES" android:resource="@xml/media_capabilities" />\n    </application>#' android/app/src/main/AndroidManifest.xml
+          ls "$JAVA_DIR"
+          grep -n "versionCode\|versionName" android/app/build.gradle
+          npx cap sync android
+
+      - name: Siapkan kunci tanda tangan
+        env:
+          KS_B64: ${{ secrets.APK_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
+        run: |
+          echo "KS_ALIAS=${KS_ALIAS:-editor}" >> "$GITHUB_ENV"
+          KS="$RUNNER_TEMP/sepekan.keystore"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > "$KS"
+            echo "KS_PASS=$KS_PASS" >> "$GITHUB_ENV"
+            echo "SIGNED=tetap" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secrets kunci belum diisi, memakai kunci sementara."
+            TMP_PASS="sementara-${GITHUB_RUN_ID}"
+            keytool -genkeypair -keystore "$KS" -alias editor -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass "$TMP_PASS" -keypass "$TMP_PASS" -dname "CN=Sementara" >/dev/null
+            echo "KS_PASS=$TMP_PASS" >> "$GITHUB_ENV"
+            echo "KS_ALIAS=editor" >> "$GITHUB_ENV"
+            echo "SIGNED=sementara" >> "$GITHUB_ENV"
+          fi
+          echo "KS=$KS" >> "$GITHUB_ENV"
+
+      - name: Bangun & tanda tangani APK
+        working-directory: apk-sepekan/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          IN=app/build/outputs/apk/release/app-release-unsigned.apk
+          "$BT/zipalign" -p -f 4 "$IN" aligned.apk
+          "$BT/apksigner" sign --ks "$KS" --ks-pass env:KS_PASS --ks-key-alias "$KS_ALIAS" --key-pass env:KS_PASS \
+            --min-sdk-version 22 --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+            --out app-signed.apk aligned.apk
+          "$BT/apksigner" verify --verbose app-signed.apk | head -8
+
+      - name: Siapkan file unduhan
+        run: |
+          mkdir -p upload
+          APKNAME="Lensa-Sepekan-HP-v$VER.${N}.apk"
+          echo "APKNAME=$APKNAME" >> "$GITHUB_ENV"
+          cp apk-sepekan/android/app-signed.apk "upload/$APKNAME"
+          unzip -l "upload/$APKNAME" | grep -E "assets/public/index.html|assets/public/js/ui-hp.js" || (echo "isi aplikasi tidak ada di APK" && exit 1)
+          ls -la upload
+
+      - name: Lampirkan ke Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: sepekan-apk-v${{ env.VER }}.${{ env.N }}
+          target_commitish: ${{ github.sha }}
+          name: Lensa Sepekan HP ${{ env.VER }}.${{ env.N }} (Android)
+          files: upload/${{ env.APKNAME }}
+          prerelease: ${{ env.SIGNED != 'tetap' }}
+          body: |
+            APK Android Lensa Sepekan (tampilan HP ala CapCut), Android 7.0 ke atas.
+            Hasil render tersimpan di Galeri › Movies/Lensa Sepekan. Kunci tanda tangan: ${{ env.SIGNED }}.
+            Cara pasang: unduh APK di HP, buka, lalu izinkan "Instal dari sumber ini".
