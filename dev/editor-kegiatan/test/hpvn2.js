@@ -1,0 +1,20 @@
+// HP tata letak VN: playhead tetap di tengah saat digeser, ikon jalur bekerja
+const { chromium, devices } = require('playwright');
+(async () => { const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['Galaxy S9+'], viewport: { width: 412, height: 892 } }); const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); let ok = true; const cek = (n, v, d) => { console.log((v ? 'OK  ' : 'GAGAL ') + n, d ? JSON.stringify(d) : ''); if (!v) ok = false; };
+  await p.goto('http://127.0.0.1:8765/index.html?home=0'); await p.waitForTimeout(1500);
+  await (await p.$('#inClips')).setInputFiles(['test/asn.mp4']); await p.waitForTimeout(5000);
+  await p.evaluate(() => { const s = document.getElementById('scroller'); s.scrollLeft = 150; s.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(400);
+  const r = await p.evaluate(() => ({ T: __app.T, ph: Math.round(document.querySelector('.phd').getBoundingClientRect().left), tc: document.getElementById('tcNow').textContent }));
+  cek('geser timeline: playhead tetap di tengah, waktu ikut', r.ph >= 200 && r.ph <= 210 && r.T > 1, r);
+  await p.evaluate(() => { const s = document.getElementById('scroller'); s.scrollLeft = 1e6; s.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(400);
+  const e = await p.evaluate(() => ({ T: __app.T, tot: document.getElementById('tcTot').textContent }));
+  cek('bisa digeser sampai akhir', e.T > 9, e);
+  await p.click('#prevBtn'); await p.waitForTimeout(300); cek('tombol |◀ ke awal potongan', await p.evaluate(() => __app.T) < 9.9);
+  await p.click('[data-hp="snd"]'); await p.waitForTimeout(300); cek('ikon suara membisukan video', await p.evaluate(() => __app.S.muteV) === true); await p.click('[data-hp="snd"]'); await p.waitForTimeout(300);
+  await p.evaluate(() => { const s = document.getElementById('scroller'); s.scrollLeft = 0; s.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(300);
+  await p.click('[data-hp="cap"].hpic'); await p.waitForTimeout(600); cek('ikon T+ membuka panel caption', await p.evaluate(() => document.getElementById('sheet').classList.contains('on')));
+  await p.evaluate(() => document.getElementById('shOk').click()); await p.waitForTimeout(400);
+  await p.click('[data-hp="mus"]'); await p.waitForTimeout(600); cek('ikon musik membuka Audio', await p.evaluate(() => document.getElementById('sheet').classList.contains('on')));
+  await p.evaluate(() => document.getElementById('shOk').click()); await p.waitForTimeout(400);
+  cek('tanpa galat', !errs.length, errs); console.log(ok ? 'SEMUA OK' : 'ADA GAGAL'); await b.close(); })();

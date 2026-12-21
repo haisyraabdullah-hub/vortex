@@ -432,6 +432,13 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
   kelas `.end` (`ctxEnd()` saat digeser; `ctxShort()` mengembalikan `scrollLeft` ke 0). Uji: `test/ctxgeser.js`.
   **Menu utama HP berjarak sama dengan bar aksi (21 Des 2026, permintaan pengguna):** `#tools` HP kini `flex:1 0 66px`, huruf 12 px (sama `#ctxbar`), `overflow-x:auto`,
   ujung kanan memudar kecuali `.end` (pendengar scroll/resize/hidden di boot `if (MOBILE)`). 7 menu = 466 px, jadi Atur muncul sesudah digeser sedikit. Uji: `test/hpb.js`.
+  **Tata letak HP seperti contoh editor kiriman pengguna (21 Des 2026, "persis seperti ini, ada logo di timeline"):** bar atas ‹ (beranda) · ▯ 9:16 ▾ di tengah ·
+  Export = ikon persegi biru (nama proyek disembunyikan); tombol layar penuh `#fsBtn.hpfs` dipindah ke pojok kanan bawah pratinjau; kontrol = waktu `hpTc` m:ss.cc ·
+  `#prevBtn` |◀ / Putar / `#nextBtn` ▶| (`hpJump`, ke awal potongan) · `#adjBtn` Atur · urung · ulang. **Playhead di TENGAH**: `half()` HP = setengah lebar `scroller`
+  (waktu 0 di tengah, isi bergulir). Jalur `HP_Y` (tlw 268 px): Musik 12 · Caption 56 · Judul/lower third 100 (`#to` 78 px, `.mk` top 44, `.mk.cap` top 0) · Video 143 h68 ·
+  strip suara video 213 (`.hpsnd`, kuning bila `c.snd`) · penggaris 238 di BAWAH (kutipan/ekstrak disisipkan di atas penggaris). `#hpL` (`hpLanes`, di dalam `#inner`):
+  latar jalur kosong "Ketuk untuk menambahkan caption / judul / lower third", ikon + per jalur di kiri waktu 0 (musik → Audio, T → Tambah caption, gambar → Teks,
+  video → `pickClips`, speaker → `S.muteV`) dan tombol **Sampul** (→ `openTool('logo')`). Tombol + mengambang & `#addBtn` disembunyikan. Uji: `test/hpvn.js`, `test/hpvn2.js`.
   **Notifikasi HP kecil (21 Des 2026, pengguna: "Proyek siap terlalu besar"):** `body.mob .toast.pill` padding 6/14, huruf 12 px, satu baris (113×29 px); di HP pesan buka
   proyek cukup "✓ Proyek siap" (tanpa nama proyek, `MOBILE`). PC/tablet tetap.
   **Kartu Motion HP seukuran Transisi (20 Des 2026 malam, foto pengguna):** CSS `body.mob .mog/.moi` di `</style>` terakhir — 4 kolom, kartu `#1e2126` tinggi ±64 px,
