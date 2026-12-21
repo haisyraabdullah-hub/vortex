@@ -1505,6 +1505,9 @@ body.mob .ta .aud{height:30px}
 /* HP: tombol Sampul menampilkan gambar sampul pilihan (21 Des 2026) */
 .hpcov.has{background-size:cover;background-position:center;border-color:#fff;justify-content:flex-end;padding-bottom:3px;text-shadow:0 1px 3px #000}
 .hpcov.has svg{display:none}
+/* HP: ikon jalur menempel di kiri saat digeser — latar gelap memudar ke kanan seperti VN (21 Des 2026) */
+body.mob .hpic{z-index:4}
+body.mob .hpic.stk{background:linear-gradient(90deg,#141518 0,#141518 62%,rgba(20,21,24,0) 100%);width:64px;justify-items:start;padding-left:8px;margin-left:-4px}
 </style>
 </head>
 <body>
@@ -4187,8 +4190,14 @@ function hpLanes(X) {
   h += ic('mus', Y.mus, 30, HP_IC.mus, 'Tambah musik') + ic('cap', Y.cap, 30, HP_IC.cap, 'Tambah caption') + ic('ov', Y.ov, 30, HP_IC.ov, 'Tambah judul / lower third')
     + ic('add', Y.vid, Y.vidH, HP_IC.add, 'Tambah video');   // ikon speaker (bisukan suara video) dihapus 21 Des 2026, permintaan pengguna
   h += `<button class="hpcov${THUMB ? ' has' : ''}" data-hp="cov" style="left:${IX - 60}px;top:${Y.vid - 2}px${THUMB ? `;background-image:url(${THUMB.prev})` : ''}"><svg viewBox="0 0 24 24"><path d="M5 19h3l10-10-3-3L5 16z"/><path d="M4 21h16" stroke-width="1.4"/></svg>Sampul</button>`;
-  $('hpL').innerHTML = h;
+  $('hpL').innerHTML = h; $('hpL').dataset.ix = IX; hpStick();
 }
+// 21 Des 2026 (contoh VN pengguna): ikon jalur tetap di tepi kiri saat timeline digeser; Sampul ikut bergeser
+function hpStick() {
+  const L = $('hpL'); if (!L || !MOBILE) return; const ix = +L.dataset.ix || 0, x = Math.max(ix, scroller.scrollLeft + 4), st = x > ix + .5;
+  L.querySelectorAll('.hpic').forEach(b => { b.style.left = x + 'px'; b.classList.toggle('stk', st); });
+}
+scroller.addEventListener('scroll', hpStick, { passive: true });
 $('hpL').addEventListener('click', e => {
   const b = e.target.closest('[data-hp]'); if (!b || exporting) return; e.stopPropagation(); const k = b.dataset.hp; if (playing) pause(true); hideCtx();
   if (k === 'mus') openTool('audio');

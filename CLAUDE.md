@@ -469,6 +469,7 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
   **Jalur Video kosong = "Ketuk untuk tambah klip"** (21 Des 2026, permintaan pengguna): `.hpbg.hpvid` (`data-hp="add"` di `hpLanes`) setinggi klip, di awal jalur
   bila proyek kosong dan tepat sesudah klip terakhir bila ada klip → `pickClips`; `.seg.ph` HP dibuang. Tombol + tetap di kanan (seperti VN, `#hpAdd`) sempat dibuat
   lalu DITUNDA atas permintaan pengguna ("tidak usah dulu pakai tanda tambah"); nanti diuji lagi. Uji: `test/hpvidtap.js`.
+  **Ikon jalur HP menempel di kiri saat digeser** (21 Des 2026, contoh VN pengguna): `hpStick()` (pendengar `scroll` di `scroller`, juga di akhir `hpLanes`) menyetel `left` tiap `.hpic` = max(posisi asal, `scrollLeft` + 4); saat menempel diberi `.stk` (latar gelap memudar ke kanan). Sampul tetap ikut bergeser. Uji: `test/hpstick.js`.
   **Tanda + di ikon jalur HP DIHAPUS** (21 Des 2026, pengguna: "terlalu ramai"); ikon jalur tetap bisa diketuk.
   **Sampul video di HP seperti PC** (21 Des 2026, permintaan pengguna): tombol **Sampul** di timeline (`data-hp="cov"`) → `hpCover()` = pemilih `thumbPick(done)`
   yang sama dengan PC (slider frame timeline + Unggah gambar; `done` mengatur tujuan sesudahnya, bawaan PC tetap `expDialog`). Frame dipilih disimpan `S.coverT`
