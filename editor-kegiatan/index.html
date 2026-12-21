@@ -1479,27 +1479,29 @@ body.mob #fsBtn.hpfs{position:absolute;right:10px;bottom:8px;z-index:6;width:36p
 body.mob #fsBtn.hpfs svg{width:24px;height:24px}
 .app.fs #fsBtn.hpfs{display:none}
 /* timeline: Musik · Caption · Judul/lower third · Video · suara video · penggaris di bawah; playhead di tengah */
-body.mob .tlw,body.mob .tlw.hasx{height:268px}
+body.mob .tlw,body.mob .tlw.hasx{height:212px}
 body.mob .hpl{display:block;position:absolute;inset:0;pointer-events:none}
 body.mob .hpl > *{pointer-events:auto}
-body.mob .ta{top:12px;height:34px}
-body.mob #to{top:56px;height:78px}
-body.mob #to .mk{top:44px;height:34px;font-size:12px;border-radius:6px}
+body.mob .ta{top:10px;height:30px}
+body.mob #to{top:46px;height:66px}
+body.mob #to .mk{top:36px;height:30px;font-size:12px;border-radius:6px}
 body.mob #to .mk.cap{top:0}
-body.mob .tv,body.mob .ro{top:143px;height:68px}body.mob .seg{height:68px}
-body.mob .jn{top:19px}
+body.mob .tv,body.mob .ro{top:118px;height:44px}body.mob .seg{height:44px}
+body.mob .jn{top:7px}
 body.mob .addf,body.mob #addBtn{display:none!important}
-body.mob #ruler{top:238px;height:28px;border:0;background:none}
+body.mob #ruler{top:182px;height:28px;border:0;background:none}
 body.mob .phd{top:8px;bottom:12px}
-.hpbg{position:absolute;height:34px;border-radius:4px;background:#24262c;color:#8a8e96;font-size:13px;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden}
-.hpsnd{position:absolute;height:20px;border-radius:2px;background:#2a2b2e}
+.hpbg{position:absolute;height:30px;border-radius:4px;background:#24262c;color:#8a8e96;font-size:13px;display:flex;align-items:center;padding:0 12px;white-space:nowrap;overflow:hidden}
+.hpsnd{position:absolute;height:12px;border-radius:2px;background:#2a2b2e}
 .hpsnd.on{background:repeating-linear-gradient(90deg,#a8941c 0 2px,#5c5320 2px 4px)}
 .hpic{position:absolute;width:52px;display:grid;place-items:center;color:#c9ccd2;background:none;border:0;padding:0}
 .hpic svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .hpic i{position:absolute;right:5px;bottom:50%;margin-bottom:-15px;width:12px;height:12px;display:block}
 .hpic i svg{width:12px;height:12px;display:block;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round}
-.hpcov{position:absolute;width:56px;height:56px;border:1.5px solid #5a5d64;border-radius:0;color:#fff;font-size:11.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;padding:0}
+.hpcov{position:absolute;width:48px;height:48px;border:1.5px solid #5a5d64;border-radius:0;color:#fff;font-size:10.5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;padding:0}
 .hpcov svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hpic svg{width:26px;height:26px}
+body.mob .ta .aud{height:30px}
 </style>
 </head>
 <body>
@@ -4161,7 +4163,7 @@ const PAD_L = 12;                     // jarak trek dari tepi rail
 function half() { return MOBILE && !dskOn ? Math.round((scroller.clientWidth || innerWidth) / 2) : PAD_L; }   // HP (21 Des 2026, contoh pengguna): playhead di tengah, ikon jalur di kiri waktu 0   // timeline mulai di tepi kiri, tanpa rail
 /* HP (21 Des 2026, contoh editor kiriman pengguna): jalur dari atas = Musik, Caption, Judul/lower third, Video, suara video, penggaris di bawah;
    ikon + tiap jalur & tombol Sampul di kiri waktu 0 (ikut bergulir), playhead di tengah layar. */
-const HP_Y = { mus: 12, cap: 56, ov: 100, vid: 143, vidH: 68, snd: 213, sndH: 20, ruler: 238 };
+const HP_Y = { mus: 10, cap: 46, ov: 82, vid: 118, vidH: 44, snd: 165, sndH: 12, ruler: 182 };   // 21 Des 2026 malam (foto pengguna): timeline 268 → 212 px, klip 68 → 44 px
 function hpTc(t) { const cs = Math.max(0, Math.floor(t * 100 + 1e-6)), m = Math.floor(cs / 6000), sc = Math.floor(cs / 100) % 60, c = cs % 100; return m + ':' + String(sc).padStart(2, '0') + '.' + String(c).padStart(2, '0'); }
 const HP_IC = {
   mus: '<path d="M9 17V5l10-2v12"/><circle cx="6.5" cy="17" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/>',
@@ -4177,9 +4179,9 @@ function hpLanes(X) {
     + `<div class="hpbg" data-hp="ov" style="top:${Y.ov}px;left:${x0}px;width:${w}px">${ovE ? 'Ketuk untuk menambahkan judul / lower third' : ''}</div>`;
   if (clips.length) h += segs.map(g => `<div class="hpsnd${g.c.snd && !S.muteV ? ' on' : ''}" style="top:${Y.snd}px;left:${X(g.start)}px;width:${Math.max(4, (g.end - g.start) * PPS - 2)}px"></div>`).join('');
   const ic = (k, top, hh, svg, lbl) => `<button class="hpic" data-hp="${k}" aria-label="${lbl}" style="left:${IX}px;top:${top}px;height:${hh}px"><svg viewBox="0 0 24 24">${svg}</svg><i><svg viewBox="0 0 12 12"><path d="M6 1.6v8.8M1.6 6h8.8"/></svg></i></button>`;   // tanda + = SVG simetris (21 Des 2026: dulu dua garis CSS, lengan tidak sama panjang)
-  h += ic('mus', Y.mus, 34, HP_IC.mus, 'Tambah musik') + ic('cap', Y.cap, 34, HP_IC.cap, 'Tambah caption') + ic('ov', Y.ov, 34, HP_IC.ov, 'Tambah judul / lower third')
+  h += ic('mus', Y.mus, 30, HP_IC.mus, 'Tambah musik') + ic('cap', Y.cap, 30, HP_IC.cap, 'Tambah caption') + ic('ov', Y.ov, 30, HP_IC.ov, 'Tambah judul / lower third')
     + ic('add', Y.vid, Y.vidH, HP_IC.add, 'Tambah video');   // ikon speaker (bisukan suara video) dihapus 21 Des 2026, permintaan pengguna
-  h += `<button class="hpcov" data-hp="cov" style="left:${IX - 70}px;top:${Y.vid + 6}px"><svg viewBox="0 0 24 24"><path d="M5 19h3l10-10-3-3L5 16z"/><path d="M4 21h16" stroke-width="1.4"/></svg>Sampul</button>`;
+  h += `<button class="hpcov" data-hp="cov" style="left:${IX - 60}px;top:${Y.vid - 2}px"><svg viewBox="0 0 24 24"><path d="M5 19h3l10-10-3-3L5 16z"/><path d="M4 21h16" stroke-width="1.4"/></svg>Sampul</button>`;
   $('hpL').innerHTML = h;
 }
 $('hpL').addEventListener('click', e => {

@@ -16,7 +16,10 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
 - **JANGAN utak-atik versi tablet** (pengguna 20 Des 2026: "jangan utak atik versi tablet, kita fokus versi hp dulu"). Untuk tablet nanti: tablet JUGA punya `body.dsk` — aturan `body.dsk` = PC + tablet, jadi untuk tablet saja pakai `body.tab`, untuk PC saja `body.dsk:not(.tab)`.
 - **Jangan ubah tanpa permintaan pengguna:** `vortex-desktop/**` (main.js, preload.js — export, simpan sebelum render, Buka folder, `fixThumb` thumbnail
   Windows, HDR ffmpeg, X = kembali ke beranda), dialog Export/hasil (`expDialog`, `showResult`, `thumbPick`), beranda PC (`pgPage`, `.hsheet` di tengah).
-- **Penjaga wajib:** sebelum SETIAP commit yang menyentuh `editor-kegiatan/index.html` atau `vortex-desktop/**` jalankan
+- **UJI PC TIDAK DIJALANKAN LAGI untuk perubahan HP (21 Des 2026, pengguna: "aplikasi PC sudah sampai versi terakhir, nggak usah dikait-kaitin
+  lagi sama versi APK, uji PC memperlambat proses").** Versi PC dibekukan di cabang `vortex-pc-stabil`; bila suatu saat installer PC dibuat lagi, bangun dari
+  cabang itu (bukan `main`). Untuk perubahan HP cukup uji HP (+ tablet bila menyentuh aturan bersama). `pc-cek.sh` hanya bila pengguna kembali mengerjakan PC.
+- ~~**Penjaga wajib:**~~ (tidak berlaku lagi untuk pekerjaan HP, lihat butir di atas) sebelum SETIAP commit yang menyentuh `editor-kegiatan/index.html` atau `vortex-desktop/**` jalankan
   `cd /tmp/ek && bash test/pc-cek.sh` (38 uji PC, ±12 menit, harus "VORTEX PC AMAN: 38/38"). Ada yang gagal = perbaiki dulu, jangan commit.
   Uji baru untuk fitur PC ditambahkan ke daftar `UJI` di `pc-cek.sh`.
 - Uji tablet sendiri: `test/tablet.js`, `test/lbtab.js`, `test/tabmeasure.js`, `test/tabplay.js` (viewport 1280×800, sentuh, UA Android).
@@ -436,7 +439,7 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
   Export = ikon persegi biru (nama proyek disembunyikan); tombol layar penuh `#fsBtn.hpfs` dipindah ke pojok kanan bawah pratinjau; kontrol = waktu `hpTc` m:ss.cc ·
   `#prevBtn` |◀ / Putar / `#nextBtn` ▶| (`hpJump`, ke awal potongan) · `#adjBtn` Atur · urung · ulang. **Playhead di TENGAH**: `half()` HP = setengah lebar `scroller`
   (waktu 0 di tengah, isi bergulir). Jalur `HP_Y` (tlw 268 px): Musik 12 · Caption 56 · Judul/lower third 100 (`#to` 78 px, `.mk` top 44, `.mk.cap` top 0) · Video 143 h68 ·
-  strip suara video 213 (`.hpsnd`, kuning bila `c.snd`) · penggaris 238 di BAWAH (kutipan/ekstrak disisipkan di atas penggaris). `#hpL` (`hpLanes`, di dalam `#inner`; tanda + ikon = SVG 12×12 `M6 1.6v8.8M1.6 6h8.8` — dulu 2 garis CSS dan lengan tidak sama panjang):
+  strip suara video 213 (`.hpsnd`, kuning bila `c.snd`) · penggaris 238 di BAWAH (kutipan/ekstrak disisipkan di atas penggaris). **Timeline HP dirampingkan (21 Des 2026 malam, foto pengguna "timeline terlalu besar, preview jadi kecil"):** `HP_Y` musik 10 · caption 46 · judul 82 (jalur 30 px) · video 118 h44 (dulu 68) · suara 165 h12 · penggaris 182, tlw 268 → 212, Sampul 48×48; pratinjau 430 → 486 px. `#hpL` (`hpLanes`, di dalam `#inner`; tanda + ikon = SVG 12×12 `M6 1.6v8.8M1.6 6h8.8` — dulu 2 garis CSS dan lengan tidak sama panjang):
   latar jalur kosong "Ketuk untuk menambahkan caption / judul / lower third", ikon + per jalur di kiri waktu 0 (musik → Audio, T → Tambah caption, Tt (pilihan B pengguna 21 Des 2026, `rancangan-ikon-judul.png`) → Teks,
   video → `pickClips`; ikon speaker DIHAPUS 21 Des 2026 atas permintaan pengguna) dan tombol **Sampul** (kotak persegi 56×56 tanpa sudut lengkung, permintaan pengguna 21 Des 2026; → `openTool('logo')`). Tombol + mengambang & `#addBtn` disembunyikan. Uji: `test/hpvn.js`, `test/hpvn2.js`.
   **Notifikasi HP kecil (21 Des 2026, pengguna: "Proyek siap terlalu besar"):** `body.mob .toast.pill` padding 6/14, huruf 12 px, satu baris (113×29 px); di HP pesan buka
