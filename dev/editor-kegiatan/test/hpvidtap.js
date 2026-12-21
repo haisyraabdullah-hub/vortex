@@ -1,0 +1,20 @@
+// HP: jalur Video kosong = "Ketuk untuk tambah klip" (kosong & sesudah klip terakhir) → pemilih video
+const { chromium, devices } = require('playwright');
+(async () => { const b = await chromium.launch(); const p = await (await b.newContext({ ...devices['Galaxy S9+'], viewport: { width: 412, height: 892 } })).newPage();
+  const errs = []; p.on('pageerror', e => errs.push(e.message)); let ok = true; const cek = (n, v, d) => { console.log((v ? 'OK  ' : 'GAGAL ') + n, d ? JSON.stringify(d) : ''); if (!v) ok = false; };
+  let dipilih = 0; await p.exposeFunction('__pk', () => { dipilih++; });
+  await p.goto('http://127.0.0.1:8765/index.html?home=0'); await p.waitForTimeout(1500);
+  await p.screenshot({ path: 'hpvid_kosong.png' });
+  const r0 = await p.evaluate(() => { const v = document.querySelector('.hpvid').getBoundingClientRect(); return { t: document.querySelector('.hpvid').textContent, x: v.left, w: v.width, ph: !!document.querySelector('.seg.ph') }; });
+  cek('proyek kosong: jalur video bertulisan "Ketuk untuk tambah klip"', /Ketuk untuk tambah klip/.test(r0.t) && !r0.ph && r0.x < 412, r0);
+  await p.evaluate(() => { const i = document.getElementById('inClips'); i.click = () => window.__pk(); });
+  await p.click('.hpvid', { position: { x: 30, y: 20 } }); await p.waitForTimeout(400);
+  cek('ketuk jalur kosong membuka pemilih video', dipilih === 1);
+  await (await p.$('#inClips')).setInputFiles(['test/asn.mp4']); await p.waitForTimeout(4000);
+  await p.evaluate(() => { const sc = document.querySelector('.scroller'); sc.scrollLeft = sc.scrollWidth; }); await p.waitForTimeout(500);
+  const r1 = await p.evaluate(() => { const v = document.querySelector('.hpvid').getBoundingClientRect(), segs = [...document.querySelectorAll('.seg')].map(s => s.getBoundingClientRect().right); return { x: v.left, w: v.width, akhirKlip: Math.max(...segs) }; });
+  cek('sesudah ada klip: area ketuk tepat sesudah klip terakhir', r1.x >= r1.akhirKlip - 1 && r1.x - r1.akhirKlip < 12 && r1.w > 100, r1);
+  await p.screenshot({ path: 'hpvid_akhir.png' });
+  await p.click('.hpvid', { position: { x: 30, y: 20 } }); await p.waitForTimeout(400);
+  cek('ketuk area sesudah klip membuka pemilih video', dipilih === 2);
+  cek('tanpa galat', !errs.length, errs); console.log(ok ? 'SEMUA OK' : 'ADA GAGAL'); await b.close(); })();

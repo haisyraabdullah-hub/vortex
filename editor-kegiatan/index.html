@@ -1505,11 +1505,6 @@ body.mob .ta .aud{height:30px}
 /* HP: tombol Sampul menampilkan gambar sampul pilihan (21 Des 2026) */
 .hpcov.has{background-size:cover;background-position:center;border-color:#fff;justify-content:flex-end;padding-bottom:3px;text-shadow:0 1px 3px #000}
 .hpcov.has svg{display:none}
-/* HP: tombol + tetap di kanan jalur Video (21 Des 2026) */
-body.mob #hpAdd{position:absolute;right:0;width:56px;height:44px;z-index:7;display:grid;place-items:center;background:#2a2c31;border:0;border-left:1px solid #1a1b1f;box-shadow:-10px 0 14px rgba(0,0,0,.45);color:#fff;padding:0}
-body.mob #hpAdd svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round}
-body.mob #hpAdd:active{background:#3a3d44}
-body:not(.mob) #hpAdd{display:none}
 </style>
 </head>
 <body>
@@ -4185,6 +4180,8 @@ function hpLanes(X) {
   const capE = !CAPS.length, ovE = !LTS.length && !S.opOn;
   let h = `<div class="hpbg" data-hp="cap" style="top:${Y.cap}px;left:${x0}px;width:${w}px">${capE ? 'Ketuk untuk menambahkan caption' : ''}</div>`
     + `<div class="hpbg" data-hp="ov" style="top:${Y.ov}px;left:${x0}px;width:${w}px">${ovE ? 'Ketuk untuk menambahkan judul / lower third' : ''}</div>`;
+  { const vx = clips.length ? X(TOTAL) + 4 : x0, vw = Math.max(200, half() - 8);   // 21 Des 2026 (permintaan pengguna): ketuk jalur Video yang kosong = tambah klip
+    h += `<div class="hpbg hpvid" data-hp="add" style="top:${Y.vid}px;left:${vx}px;width:${vw}px;height:${Y.vidH}px">Ketuk untuk tambah klip</div>`; }
   if (clips.length) h += segs.map(g => `<div class="hpsnd${g.c.snd && !S.muteV ? ' on' : ''}" style="top:${Y.snd}px;left:${X(g.start)}px;width:${Math.max(4, (g.end - g.start) * PPS - 2)}px"></div>`).join('');
   const ic = (k, top, hh, svg, lbl) => `<button class="hpic" data-hp="${k}" aria-label="${lbl}" style="left:${IX}px;top:${top}px;height:${hh}px"><svg viewBox="0 0 24 24">${svg}</svg></button>`;   // tanda + = SVG simetris (21 Des 2026: dulu dua garis CSS, lengan tidak sama panjang)
   h += ic('mus', Y.mus, 30, HP_IC.mus, 'Tambah musik') + ic('cap', Y.cap, 30, HP_IC.cap, 'Tambah caption') + ic('ov', Y.ov, 30, HP_IC.ov, 'Tambah judul / lower third')
@@ -4213,7 +4210,7 @@ function drawTL() {
   (S.marks || []).forEach((m, i) => { r += `<b class="mrk" data-mrk="${i}" style="left:${X(m)}px" title="Penanda ${tcF(m)} · klik dua kali untuk menghapus"></b>`; });
   $('ruler').innerHTML = r;
   const tv = $('tv');
-  if (!clips.length) tv.innerHTML = !MOBILE ? '' : `<div class="seg ph" style="left:${X(0)}px;width:${TM * PPS}px">Ketuk + untuk menambah klip</div>`;
+  if (!clips.length) tv.innerHTML = '';   // HP: jalur kosong kini area "Ketuk untuk menambahkan klip" di #hpL (21 Des 2026)
   else tv.innerHTML = segs.map((s, i) => { const fl = fxLabel(s.c); const bd = fl ? `<span class="fxbd">${esc(fl)}</span>` : ''; const mnm = s.c.mo && s.c.mo.id ? (MOTION.find(m => m[0] === s.c.mo.id) || [, ''])[1] : ''; const mb = mnm ? `<span class="fxbd mobd">${esc(mnm)}</span>` : ''; return `<div class="seg${s.c.missing ? ' miss' : ''}${s.c.col ? ' kol' : ''}${s.c.vo ? (s.c.vr === 'n' ? ' gN' : ' gS') : ''}${i === 0 ? ' first' : ''}${sel && s.c === sel ? ' sel' : ''}" data-id="${s.c.id}" data-j="${s.j || 0}" style="left:${X(s.start)}px;width:${(s.end - s.start) * PPS}px;${s.c.thumb ? `background-image:url(${s.c.thumb})` : ''}">${bd}${mb}${s.c.col ? `<span class="kolb">KOLASE${s.c.col.key ? ' · 🔊' : ''}</span>` : s.c.snd ? '<span class="kolb sndb">🔊 SUARA</span>' : ''}</div>`; }).join('');
   if (clips.length) tv.innerHTML += segs.map((sg, k) => { if (!k) return ''; if (grpEdge(k)) return `<i class="gbh" data-gb="${k}" title="Tarik untuk memindah batas · menempel ke jeda bicara" style="left:${X(sg.start)}px"></i>`; const tr = trOf(k), on = tr ? tr.type !== 'cut' && tr.type !== 'leak' : false; return `<button class="jn${on ? ' on' : ''}${selTr === k ? ' sel' : ''}" data-jn="${k}" aria-label="Transisi sambungan ${k}" style="left:${X(sg.start)}px"><svg viewBox="0 0 24 24">${on ? '<path d="M4 5l7 7-7 7zM20 5l-7 7 7 7z" fill="currentColor"/>' : '<path d="M12 6v12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>'}</svg></button>`; }).join('');
   if (S.ouOn) tv.innerHTML += `<div class="seg ou" data-tool="adjust" style="left:${X(TM)}px;width:${(TOTAL - TM) * PPS}px">${S.closeMode === 'video' ? 'Video penutup' : 'Penutup'}</div>`;
@@ -5010,12 +5007,6 @@ if (MOBILE) {   // bar atas HP: ‹ kembali · 9:16 di tengah · Export ikon per
   $('xBtn').innerHTML = '<svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'; $('xBtn').setAttribute('aria-label', 'Kembali ke beranda');
   $('expBtn').innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>'; $('expBtn').setAttribute('aria-label', 'Export');
   $('stage').append($('fsBtn')); $('fsBtn').classList.add('hpfs');
-  // 21 Des 2026 (contoh pengguna): tombol + tetap di tepi kanan jalur Video untuk menambah klip
-  const ha = document.createElement('button'); ha.id = 'hpAdd'; ha.setAttribute('aria-label', 'Tambah klip');
-  ha.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
-  ha.style.top = HP_Y.vid + 'px'; ha.onclick = e => { e.stopPropagation(); if (playing) pause(true); pickClips(); };
-  ha.addEventListener('pointerdown', e => e.stopPropagation());
-  $('tlw').append(ha);
 }
 { const bar = $('fsBar'); let drag = false;   // fullscreen progress bar: shows where playback is; tap or drag to jump
   const seek = e => { if (playing) pause(true); const r = bar.getBoundingClientRect(); T = clamp((e.clientX - r.left) / r.width, 0, 1) * TOTAL; draw(); uiTime(); };
