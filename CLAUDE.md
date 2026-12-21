@@ -39,6 +39,8 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
 - APK: folder `apk-sepekan/` (appId `id.go.kalselprov.disbunnak.lensasepekan`, plugin MediaImport/SaveToGallery(param `folder`)/KeepAwake, `@capacitor/app`
   untuk tombol kembali), workflow manual `.github/workflows/sepekan-apk.yml` → release `sepekan-apk-v1.0.<N>` berisi `Lensa-Sepekan-HP-v1.0.<N>.apk`.
   Hasil render disimpan ke Galeri › Movies/Lensa Sepekan. Uji: Playwright Galaxy S9+ dengan `?ui=hp`.
+- **Pakai keterangan / judul saja** (21 Des 2026, permintaan pengguna): sakelar "Tampilkan keterangan" di Teks › Keterangan (HP), berlaku untuk semua berita.
+  `state.design.noKet` (ikut `saveChoice` & project); `drawDesign` mengosongkan `ket` bila aktif; kunci cache overlay ikut `noKet`.
 
 ## Gambaran besar
 

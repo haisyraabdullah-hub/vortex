@@ -778,6 +778,7 @@ export function visibleDesigns(current = loadChoice().design) {
  */
 export function drawDesign(c, n, choice, part = 'all') {
   ctx = c;
+  if (choice.noKet) n = { ...n, ket: '' }; // pilihan "judul saja": keterangan tidak ditampilkan di semua berita
   const d = DESIGNS.find(x => x.id === choice.design) || DESIGNS[0];
   dateInPanel = choice.header === 'center';
   if (part === 'back') { if (d.live) d.draw(n, 'back'); return; }

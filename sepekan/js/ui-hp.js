@@ -6,7 +6,7 @@ import { $, toast } from './dom.js';
 import { INTRO } from './config.js';
 import { showStill, timeline, moveItem } from './form.js';
 import { drawAt } from './preview.js';
-import { visibleDesigns, drawDesign, setLogos } from './designs.js';
+import { visibleDesigns, drawDesign, setLogos, saveChoice } from './designs.js';
 import { listProjects, openProject, createProject, deleteProject, renameProject, currentProjectId } from './project.js';
 
 const qs = new URLSearchParams(location.search);
@@ -319,12 +319,14 @@ function openSheet(name, which) {
   tab = which && def.tabs.some(([k]) => k === which) ? which : def.tabs[0][0];
   const body = $('hpBody');
   body.innerHTML = '';
+  body.classList.remove('noket');
   body.dataset.mode = tab;
   $('hpSheet').dataset.sheet = name;
   if (def.card) {
     borrow(sel.el, body);
     sel.el.classList.remove('collapsed');
     sel.el.querySelector('.adv')?.setAttribute('open', '');
+    if (tab === 'ket') body.prepend(ketToggle());
     if (name === 'scale') body.insertAdjacentHTML('beforeend', '<p class="hp-hint">Bisa juga langsung di pratinjau: geser untuk memindah, cubit dua jari untuk memperbesar, ketuk dua kali untuk mengatur ulang.</p>');
     showStill(sel);
   } else fillSheet(name, body);
@@ -371,7 +373,8 @@ function renderFoot() {
   if (!def.nav || !sel) { foot.hidden = true; return; }
   const i = state.items.indexOf(sel), n = state.items.length;
   foot.hidden = false;
-  foot.innerHTML = `<button type="button" data-nav="-1" ${i <= 0 ? 'disabled' : ''}>‹ Berita ${String(i).padStart(2, '0')}</button><b>${String(i + 1).padStart(2, '0')} / ${n}</b><button type="button" data-nav="1" ${i >= n - 1 ? 'disabled' : ''}>Berita ${String(i + 2).padStart(2, '0')} ›</button>`;
+  const nb = (d, ok, label) => `<button type="button" data-nav="${d}" ${ok ? '' : 'disabled style="visibility:hidden"'}>${label}</button>`;
+  foot.innerHTML = nb(-1, i > 0, `‹ Berita ${String(i).padStart(2, '0')}`) + `<b>${String(i + 1).padStart(2, '0')} / ${n}</b>` + nb(1, i < n - 1, `Berita ${String(i + 2).padStart(2, '0')} ›`);
 }
 
 function closeSheet() {
@@ -381,6 +384,25 @@ function closeSheet() {
   $('hpBody').innerHTML = '';
   document.body.classList.remove('hp-sheet-open');
   renderTimeline();
+}
+
+/** Pakai keterangan atau judul saja (berlaku untuk semua berita, ikut tersimpan di project). */
+function ketToggle() {
+  const row = document.createElement('label');
+  row.className = 'hp-swrow';
+  row.innerHTML = '<span><b>Tampilkan keterangan</b><small>Berlaku untuk semua berita. Matikan untuk judul saja.</small></span><input type="checkbox" class="switch">';
+  const box = row.querySelector('input');
+  box.checked = !state.design.noKet;
+  $('hpBody').classList.toggle('noket', !box.checked);
+  box.addEventListener('change', () => {
+    state.design = { ...state.design, noKet: !box.checked };
+    saveChoice(state.design);
+    $('hpBody').classList.toggle('noket', !box.checked);
+    designThumbs?.clear();
+    document.dispatchEvent(new Event('project-dirty'));
+    if (sel) showStill(sel);
+  });
+  return row;
 }
 
 /* desain: kartu bergambar desain asli (digambar sekali dengan contoh berita) */
@@ -398,7 +420,7 @@ function designGrid() {
   const step = () => { // satu desain per frame agar lembar langsung terbuka
     const b = grid.children[k++];
     if (!b) return;
-    const id = b.dataset.d, key = `${id}/${state.design.header}`;
+    const id = b.dataset.d, key = `${id}/${state.design.header}/${state.design.noKet ? 0 : 1}`;
     let c = designThumbs.get(key);
     if (!c) {
       c = document.createElement('canvas');
@@ -409,7 +431,7 @@ function designGrid() {
       ctx.fillStyle = g; ctx.fillRect(0, 0, 180, 320);
       ctx.save(); ctx.scale(180 / 1080, 320 / 1920);
       setLogos(state.logos);
-      try { drawDesign(ctx, sample, { design: id, header: state.design.header }); } catch (e) { console.warn(e); }
+      try { drawDesign(ctx, sample, { ...state.design, design: id }); } catch (e) { console.warn(e); }
       ctx.restore();
       designThumbs.set(key, c);
     }

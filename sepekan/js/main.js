@@ -128,7 +128,7 @@ function initDesign() {
   const fill = () => { sel.innerHTML = visibleDesigns(state.design.design).map(d => `<option value="${d.id}">${d.name.replace(/^\d+ · /, '')}</option>`).join(''); };
   const sync = () => { fill(); sel.value = state.design.design; hdr.value = state.design.header; };
   const redraw = () => { if (!state.busy) showStill(state.items.find(i => !i.el.classList.contains('collapsed')) || state.items[0]); };
-  const change = () => { state.design = { design: sel.value, header: hdr.value }; saveChoice(state.design); redraw(); };
+  const change = () => { state.design = { ...state.design, design: sel.value, header: hdr.value }; saveChoice(state.design); redraw(); };
   sel.addEventListener('change', change);
   hdr.addEventListener('change', change);
   document.addEventListener('design-restored', () => { sync(); redraw(); });

@@ -104,7 +104,7 @@ function drawLines(lines, x, y, lineHeight, spacing = '0px') {
 
 /* ---------- layer ---------- */
 /* ---------- overlay berita: digambar oleh desain pilihan (js/designs.js) ---------- */
-const choiceKey = () => `${state.design.design}/${state.design.header}`;
+const choiceKey = () => `${state.design.design}/${state.design.header}/${state.design.noKet ? 0 : 1}`;
 /** Header + panel (bagian yang bisa di-cache). */
 function drawOverlayFront(n, alpha, dy, part = 'front') {
   if (alpha <= 0) return;
