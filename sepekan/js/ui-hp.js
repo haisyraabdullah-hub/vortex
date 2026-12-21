@@ -311,6 +311,8 @@ const SHEETS = {
 let tab = null;
 
 function openSheet(name, which) {
+  // Android: kolom yang masih fokus saat lembar dibangun ulang meninggalkan 'hantu' teks/keyboard di posisi lama.
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   const def = SHEETS[name];
   if (!def) return;
   if (def.card) { if (!sel) { const it = itemAtHead(); if (!it) return toast('Tambahkan berita dulu'); selectItem(it); } }
@@ -379,6 +381,8 @@ function renderFoot() {
 }
 
 function closeSheet() {
+  // Android: kolom yang masih fokus saat lembar dibangun ulang meninggalkan 'hantu' teks/keyboard di posisi lama.
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
   giveBack();
   sheet = null;
   $('hpSheet').hidden = true;
