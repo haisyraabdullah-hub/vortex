@@ -1509,9 +1509,10 @@ body.mob .ta .aud{height:30px}
 body.mob .hpic{z-index:4}
 body.mob .hpic.stk{background:linear-gradient(90deg,#141518 0,#141518 62%,rgba(20,21,24,0) 100%);width:64px;justify-items:start;padding-left:8px;margin-left:-4px}
 /* HP: tombol + tetap di tepi kanan jalur Video, seperti VN (21 Des 2026) */
-body.mob #hpAdd{position:absolute;right:0;width:66px;height:44px;z-index:7;display:grid;place-items:center;background:#2b2d33;border:0;border-radius:6px 0 0 6px;box-shadow:-4px 0 0 #141518;color:#fff;padding:0}
+body.mob #hpAdd{position:absolute;width:66px;height:44px;z-index:7;display:grid;place-items:center;background:#2b2d33;border:0;border-radius:6px;box-shadow:-4px 0 0 #141518;color:#fff;padding:0}
 body.mob #hpAdd svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round}
 body.mob #hpAdd:active{background:#3a3d44}
+body.mob #hpAdd.edge{border-radius:6px 0 0 6px}
 body:not(.mob) #hpAdd{display:none}
 </style>
 </head>
@@ -4200,6 +4201,9 @@ function hpLanes(X) {
 function hpStick() {
   const L = $('hpL'); if (!L || !MOBILE) return; const ix = +L.dataset.ix || 0, x = Math.max(ix, scroller.scrollLeft + 4), st = x > ix + .5;
   L.querySelectorAll('.hpic').forEach(b => { b.style.left = x + 'px'; b.classList.toggle('stk', st); });
+  // tombol +: menempel di tepi kanan layar, tetapi saat akhir video terlihat ia mengikuti ujung video (contoh VN pengguna, 21 Des 2026)
+  const a = $('hpAdd'); if (a) { const W0 = scroller.clientWidth, aw = 66, endX = half() + TOTAL * PPS - scroller.scrollLeft + 4, ax = Math.min(W0 - aw, endX);
+    a.style.left = ax + 'px'; a.classList.toggle('edge', ax >= W0 - aw - .5); }
 }
 scroller.addEventListener('scroll', hpStick, { passive: true });
 $('hpL').addEventListener('click', e => {
@@ -5025,7 +5029,7 @@ if (MOBILE) {   // bar atas HP: ‹ kembali · 9:16 di tengah · Export ikon per
   ha.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
   ha.style.top = HP_Y.vid + 'px'; ha.onclick = e => { e.stopPropagation(); if (playing) pause(true); hideCtx(); pickClips(); };
   ha.addEventListener('pointerdown', e => e.stopPropagation());
-  $('tlw').append(ha);
+  $('tlw').append(ha); hpStick();
 }
 { const bar = $('fsBar'); let drag = false;   // fullscreen progress bar: shows where playback is; tap or drag to jump
   const seek = e => { if (playing) pause(true); const r = bar.getBoundingClientRect(); T = clamp((e.clientX - r.left) / r.width, 0, 1) * TOTAL; draw(); uiTime(); };
