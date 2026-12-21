@@ -411,7 +411,7 @@ function sizeSlider(key, label) {
   const box = document.createElement('label');
   box.className = 'hp-size';
   const v = state.design[key] || 100;
-  box.innerHTML = `<span><b>${label}</b><em>${v}%</em></span><input type="range" min="70" max="140" step="5" value="${v}">`;
+  box.innerHTML = `<b>${label}</b><span class="hp-srow"><input type="range" min="70" max="140" step="5" value="${v}" aria-label="${label}"><em>${v}%</em></span>`;
   const input = box.querySelector('input'), out = box.querySelector('em');
   let raf = 0, t = 0;
   input.addEventListener('input', () => {
@@ -641,6 +641,10 @@ export function initHpUI({ problem }) {
   $('hpExpBtn').addEventListener('click', closeExport);
   $('hpExpX').addEventListener('click', closeExport);
   $('hpDone').addEventListener('click', closeSheet);
+  // slider minimalis: bagian kiri garis berwarna putih (--p)
+  const fill = el => { const a = +el.min || 0, b = +el.max || 100; el.style.setProperty('--p', `${((el.value - a) / (b - a)) * 100}%`); };
+  $('hpBody').addEventListener('input', e => { if (e.target.type === 'range') fill(e.target); }, true);
+  new MutationObserver(() => $('hpBody').querySelectorAll('input[type=range]').forEach(fill)).observe($('hpBody'), { childList: true, subtree: true });
   // APK: kotak pilih video/foto di lembar memakai pemilih Galeri Android
   $('hpBody').addEventListener('click', e => {
     const d = e.target.closest('.drop'), inp = d?.querySelector('input.fVideo, input.fVideo2');
