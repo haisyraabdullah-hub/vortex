@@ -730,26 +730,24 @@ function headerNumber(n) {
 
 export const DESIGNS = [
   { id: 'navy', name: '1 · Gelap Elegan', desc: 'Video memudar ke hitam kebiruan, judul putih + biru cerah, footer biru tua. Paling elegan.', draw: panelNavy },
-  { id: 'sky', name: '2 · Pita Biru', desc: 'Paling mirip contoh: judul arang di blok abu terang, keterangan putih miring di pita biru cerah, garis biru tua.', draw: panelSky },
-  { id: 'glass', name: '3 · Kaca', live: true, desc: 'Kartu kaca abu terang melayang, aksen biru cerah → biru tua, footer biru tua. Paling modern.', draw: panelGlass },
-  { id: 'diag', name: '4 · Diagonal', desc: 'Penyempurnaan gambar contoh: blok abu bertepi miring, pita biru tua, keterangan putih miring di pita biru cerah.', draw: panelDiagonal },
-  { id: 'tab', name: '5 · Tab', desc: 'Tab biru tua berisi kota & tanggal menempel di atas panel abu terang. Rapi seperti map dokumen.', draw: panelTab },
-  { id: 'dark', name: '6 · Kaca Gelap', live: true, desc: 'Kartu kaca gelap, judul putih + biru cerah, garis atas biru cerah. Mewah, cocok untuk video terang.', draw: panelDarkGlass },
-  { id: 'center', name: '7 · Simetris', desc: 'Semua rata tengah, senada header logo tengah. Paling sedikit elemen, video paling terlihat.', draw: panelCenter },
-  { id: 'soft', name: '8 · Futuristik', desc: 'Futuristik tanpa kotak: gaya HUD — angka berita bergaris bercahaya, label BERITA 03/10, garis & braket bercahaya, bar urutan berita.', draw: panelSoft },
-  { id: 'lower', name: '9 · Lower Third', desc: 'Gaya berita TV yang ringkas: label kota/tanggal bergaris merah, blok judul putih miring, pita keterangan biru cerah, footer biru tua.', draw: panelLower },
-  { id: 'poster', name: '10 · Poster', desc: 'Versi terang dari tata letak Futuristik: nomor berita bergaris, label BERITA 01/10, braket sudut, garis ›››, bar urutan; latar putih, navy + biru royal.', draw: panelPoster },
-  { id: 'posterTgl', name: '11 · Poster Tanggal', header: headerNumber, desc: 'Seperti Poster, posisi ditukar: nomor berita besar di header kanan, angka tanggal besar + hari & bulan di panel bawah.', draw: panelPosterDate },
+  { id: 'glass', name: '2 · Kaca', live: true, desc: 'Kartu kaca abu terang melayang, aksen biru cerah → biru tua, footer biru tua. Paling modern.', draw: panelGlass },
+  { id: 'tab', name: '3 · Tab', desc: 'Tab biru tua berisi kota & tanggal menempel di atas panel abu terang. Rapi seperti map dokumen.', draw: panelTab },
+  { id: 'dark', name: '4 · Kaca Gelap', live: true, desc: 'Kartu kaca gelap, judul putih + biru cerah, garis atas biru cerah. Mewah, cocok untuk video terang.', draw: panelDarkGlass },
+  { id: 'soft', name: '5 · Futuristik', desc: 'Futuristik tanpa kotak: gaya HUD — angka berita bergaris bercahaya, label BERITA 03/10, garis & braket bercahaya, bar urutan berita.', draw: panelSoft },
+  { id: 'poster', name: '6 · Poster', desc: 'Versi terang dari tata letak Futuristik: nomor berita bergaris, label BERITA 01/10, braket sudut, garis ›››, bar urutan; latar putih, navy + biru royal.', draw: panelPoster },
+  { id: 'posterTgl', name: '7 · Poster Tanggal', header: headerNumber, desc: 'Seperti Poster, posisi ditukar: nomor berita besar di header kanan, angka tanggal besar + hari & bulan di panel bawah.', draw: panelPosterDate },
 ];
 
 
 export const DEFAULT_DESIGN = { design: 'glass', header: 'center' };
+/** Desain yang sudah dihapus (21 Des 2026: Pita Biru, Diagonal, Simetris, Lower Third) diganti desain bawaan. */
+export const fixChoice = c => (c && DESIGNS.some(d => d.id === c.design) ? c : { ...(c || {}), design: DEFAULT_DESIGN.design, header: c?.header || DEFAULT_DESIGN.header });
 const STORE = 'lensa.desain';
 /** Pilihan desain tersimpan (dibagi antara halaman utama & uji coba lewat localStorage). */
 export function loadChoice() {
   try {
     const v = JSON.parse(localStorage.getItem(STORE));
-    if (v && DESIGNS.some(d => d.id === v.design) && HEADERS[v.header]) return v;
+    if (v && HEADERS[v.header]) return fixChoice(v);
   } catch { /* penyimpanan tidak tersedia */ }
   return { ...DEFAULT_DESIGN };
 }

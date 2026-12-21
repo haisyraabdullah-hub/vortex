@@ -4,7 +4,7 @@ import { state } from './state.js';
 import { $, toast, setStatus } from './dom.js';
 import { serializeItem, restoreItems } from './form.js';
 import { restoreMusic } from './music.js';
-import { saveChoice } from './designs.js';
+import { saveChoice, fixChoice } from './designs.js';
 
 const DB = 'lensa-sepekan', ACTIVE = 'lensa.project.aktif', DELAY = 1500;
 let db = null, activeId = null, timer = 0, saving = false, again = false, restoring = false;
@@ -113,7 +113,7 @@ async function load(rec) {
     if (s.intro != null) $('pakaiOpening').checked = s.intro;
     if (s.outro != null) $('pakaiPenutup').checked = s.outro;
     for (const id of ['musicVol', 'origVol']) if (s[id] != null) { $(id).value = s[id]; $(id).dispatchEvent(new Event('input')); }
-    if (d.design) { state.design = d.design; saveChoice(d.design); document.dispatchEvent(new Event('design-restored')); }
+    if (d.design) { state.design = fixChoice(d.design); saveChoice(state.design); document.dispatchEvent(new Event('design-restored')); }
     restoreMusic(d.music?.file ? { file: files[d.music.file] } : d.music);
     restoreItems(d.items.map(it => ({
       ...it,

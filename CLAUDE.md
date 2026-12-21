@@ -44,6 +44,9 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
 - **Slider Ukuran judul / Ukuran keterangan** (21 Des 2026, permintaan pengguna): di Teks › Judul dan Teks › Keterangan (HP), 70–140%, semua berita.
   `state.design.jSc` / `kSc` (%) → `JS`/`KS` di `designs.js` (dipasang di `drawDesign`): mengalikan ukuran huruf judul (`titleRuns` + judul literal 4 desain)
   dan keterangan, juga `hLH`/`lLH`; panel tumbuh ke atas. 150% membuat judul Diagonal terpotong miringnya, jadi maks 140%.
+- **Tema dihapus** (21 Des 2026, permintaan pengguna "hapus tema nomor 2, 4, 7, 9"): Pita Biru (`sky`), Diagonal (`diag`), Simetris (`center`),
+  Lower Third (`lower`) dikeluarkan dari `DESIGNS` (sisa 7, dinomori ulang). `fixChoice` (dipakai `loadChoice` & `project.js` load) mengganti desain
+  terhapus dengan bawaan `glass`. Fungsi gambarnya masih ada di `designs.js` tetapi tidak terjangkau.
 
 ## Gambaran besar
 
