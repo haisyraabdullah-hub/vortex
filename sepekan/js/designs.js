@@ -79,9 +79,10 @@ function drawLines(lines, x, y, lh, spacing = '0px') {
   });
   ctx.letterSpacing = '0px';
 }
+let JS = 1, KS = 1; // skala huruf judul & keterangan pilihan pengguna (drawDesign, choice.jSc / choice.kSc dalam %)
 const titleRuns = (n, c1, c2, size = 50) => [
-  { text: n.navy.toUpperCase(), font: `900 ${size}px Montserrat`, color: c1 },
-  { text: n.biru.toUpperCase(), font: `900 ${size}px Montserrat`, color: c2 },
+  { text: n.navy.toUpperCase(), font: `900 ${size * JS}px Montserrat`, color: c1 },
+  { text: n.biru.toUpperCase(), font: `900 ${size * JS}px Montserrat`, color: c2 },
 ];
 
 /* ---------- bantuan ---------- */
@@ -203,8 +204,8 @@ export const HEADERS = { side: headerSide, center: headerCenter };
 /** 1 · Navy Langit: video memudar ke navy, judul putih + biru muda, garis biru muda tipis. */
 function panelNavy(n) {
   const head = wrap(titleRuns(n, '#fff', SKY, 52), 950, '-0.6px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: '500 28px Montserrat', color: 'rgba(255,255,255,.9)' }], 950, '0.8px');
-  const hLH = 58, lLH = 44, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `500 ${28 * KS}px Montserrat`, color: 'rgba(255,255,255,.9)' }], 950, '0.8px');
+  const hLH = 58 * JS, lLH = 44 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   const leadT = 1764 - 34 - lH, ruleY = leadT - 32, headT = ruleY - 30 - hH, kotaY = headT - 42;
   const g = ctx.createLinearGradient(0, kotaY - 420, 0, 1920);
   g.addColorStop(0, 'rgba(11,14,22,0)'); g.addColorStop(0.35, 'rgba(11,14,22,.8)'); g.addColorStop(0.6, 'rgba(11,14,22,.95)'); g.addColorStop(1, DARK);
@@ -223,8 +224,8 @@ function panelNavy(n) {
 /** 2 · Pita Langit: judul navy di panel putih, keterangan navy di pita biru muda, footer navy. */
 function panelSky(n) {
   const head = wrap(titleRuns(n, NAVY, SKY_D, 52), 950, '-0.6px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: 'italic 600 28px Montserrat', color: '#fff' }], 950, '0.6px');
-  const hLH = 58, lLH = 44, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `italic 600 ${28 * KS}px Montserrat`, color: '#fff' }], 950, '0.6px');
+  const hLH = 58 * JS, lLH = 44 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   const capT = 1800 - (lH + 60), headT = capT - (hH + 64), kotaY = headT - 8, top = kotaY - 52;
   const g = ctx.createLinearGradient(0, top - 220, 0, top + 30);
   g.addColorStop(0, 'rgba(234,234,234,0)'); g.addColorStop(1, PAPER);
@@ -265,8 +266,8 @@ function outerShadow(x, y, w, h, r, blur = 50, oy = 18, a = 0.35) {
 function panelGlass(n, part = 'all') {
   const X = 40, CW = W - 80, P = 48;
   const head = wrap(titleRuns(n, NAVY, SKY_D, 48), CW - P * 2 - 10, '-0.6px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: '500 27px Montserrat', color: '#3A3F4A' }], CW - P * 2 - 10, '0.6px');
-  const hLH = 54, lLH = 42, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `500 ${27 * KS}px Montserrat`, color: '#3A3F4A' }], CW - P * 2 - 10, '0.6px');
+  const hLH = 54 * JS, lLH = 42 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   const CH = P + 30 + 22 + hH + 26 + 2 + 24 + lH + P - 4, CB = 1800 - 32, CT = CB - CH;
   const g = ctx.createLinearGradient(0, CT - 260, 0, 1800);
   if (part !== 'front') {
@@ -332,8 +333,8 @@ function wrapCenter(lines, cx, y, lh, spacing) {
 /** 4 · Diagonal: blok abu terang bertepi miring + pita biru tua, keterangan putih miring (penyempurnaan gambar contoh). */
 function panelDiagonal(n) {
   const head = wrap(titleRuns(n, CHAR, DEEP, 50), 880, '-0.6px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: 'italic 600 27px Montserrat', color: '#fff' }], 960, '0.5px');
-  const hLH = 56, lLH = 42, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `italic 600 ${27 * KS}px Montserrat`, color: '#fff' }], 960, '0.5px');
+  const hLH = 56 * JS, lLH = 42 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   const capT = 1800 - (lH + 56), headT = capT - (hH + 100);
   const g = ctx.createLinearGradient(0, headT - 240, 0, capT);
   g.addColorStop(0, 'rgba(11,14,22,0)'); g.addColorStop(1, 'rgba(11,14,22,.55)');
@@ -354,8 +355,8 @@ function panelDiagonal(n) {
 /** 5 · Tab: tab biru tua (kota·tanggal) menempel di atas panel abu terang. */
 function panelTab(n) {
   const head = wrap(titleRuns(n, CHAR, DEEP, 50), 950, '-0.6px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: '500 27px Montserrat', color: '#3A3F4A' }], 950, '0.6px');
-  const hLH = 56, lLH = 42, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `500 ${27 * KS}px Montserrat`, color: '#3A3F4A' }], 950, '0.6px');
+  const hLH = 56 * JS, lLH = 42 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   const PT = 1800 - (36 + hH + 28 + 2 + 24 + lH + 40), tabH = 58;
   const g = ctx.createLinearGradient(0, PT - 300, 0, PT);
   g.addColorStop(0, 'rgba(11,14,22,0)'); g.addColorStop(1, 'rgba(11,14,22,.5)');
@@ -390,8 +391,8 @@ function panelTab(n) {
 function panelDarkGlass(n, part = 'all') {
   const X = 40, CW = W - 80, P = 48, TX = X + P;
   const head = wrap(titleRuns(n, '#fff', BRIGHT, 48), CW - P * 2, '-0.6px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: '500 27px Montserrat', color: 'rgba(255,255,255,.86)' }], CW - P * 2, '0.6px');
-  const hLH = 54, lLH = 42, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `500 ${27 * KS}px Montserrat`, color: 'rgba(255,255,255,.86)' }], CW - P * 2, '0.6px');
+  const hLH = 54 * JS, lLH = 42 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   const CH = P + 30 + 22 + hH + 26 + 2 + 24 + lH + P - 4, CB = 1800 - 32, CT = CB - CH;
   const g = ctx.createLinearGradient(0, CT - 260, 0, 1800);
   if (part !== 'front') {
@@ -422,8 +423,8 @@ function panelDarkGlass(n, part = 'all') {
 /** 7 · Simetris: semua rata tengah (senada header logo tengah), di atas gradasi gelap, garis biru cerah di tengah. */
 function panelCenter(n) {
   const head = wrap(titleRuns(n, '#fff', BRIGHT, 52), 920, '-0.6px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: '500 27px Montserrat', color: 'rgba(255,255,255,.88)' }], 900, '0.6px');
-  const hLH = 58, lLH = 42, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `500 ${27 * KS}px Montserrat`, color: 'rgba(255,255,255,.88)' }], 900, '0.6px');
+  const hLH = 58 * JS, lLH = 42 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   const leadT = 1800 - 50 - lH, ruleY = leadT - 32, headT = ruleY - 30 - hH, metaY = headT - 40;
   const g = ctx.createLinearGradient(0, metaY - 420, 0, 1800);
   g.addColorStop(0, 'rgba(11,14,22,0)'); g.addColorStop(0.4, 'rgba(11,14,22,.78)'); g.addColorStop(1, 'rgba(11,14,22,.95)');
@@ -455,11 +456,11 @@ function bracket(x, y, sx, sy, L = 46) {
 function panelSoft(n) {
   const no = n.no || 1, total = Math.max(no, n.total || 1);
   const head = wrap([
-    { text: n.navy.toUpperCase(), font: '800 48px Montserrat', color: '#fff' },
-    { text: n.biru.toUpperCase(), font: '800 48px Montserrat', color: GLOW },
+    { text: n.navy.toUpperCase(), font: `800 ${48 * JS}px Montserrat`, color: '#fff' },
+    { text: n.biru.toUpperCase(), font: `800 ${48 * JS}px Montserrat`, color: GLOW },
   ], 940, '-0.3px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: '500 26px Montserrat', color: 'rgba(255,255,255,.86)' }], 940, '0.6px');
-  const hLH = 56, lLH = 40, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `500 ${26 * KS}px Montserrat`, color: 'rgba(255,255,255,.86)' }], 940, '0.6px');
+  const hLH = 56 * JS, lLH = 40 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   const FY = 1812, progY = FY - 34, leadT = progY - 30 - lH, ruleY = leadT - 24, headT = ruleY - 26 - hH, hudY = headT - 110;
   // gradasi gelap (tanpa batas keras)
   const g = ctx.createLinearGradient(0, hudY - 300, 0, H);
@@ -518,11 +519,11 @@ function panelSoft(n) {
 const RED = '#DA3428';
 function panelLower(n) {
   const head = wrap([
-    { text: n.navy.toUpperCase(), font: '800 44px Montserrat', color: CHAR },
-    { text: n.biru.toUpperCase(), font: '800 44px Montserrat', color: DEEP },
+    { text: n.navy.toUpperCase(), font: `800 ${44 * JS}px Montserrat`, color: CHAR },
+    { text: n.biru.toUpperCase(), font: `800 ${44 * JS}px Montserrat`, color: DEEP },
   ], 860, '-0.5px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: '500 26px Montserrat', color: '#fff' }], 950, '0.4px');
-  const hLH = 54, lLH = 40, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `500 ${26 * KS}px Montserrat`, color: '#fff' }], 950, '0.4px');
+  const hLH = 54 * JS, lLH = 40 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   const FT = 1800, capB = FT, capT = capB - (lH + 52), headB = capT + 12, headT = headB - (hH + 44), labT = headT - 64;
   const k = SLANT, hb = headB - headT;
   // gradasi gelap halus
@@ -605,11 +606,11 @@ function drawJustified(lines, x, y, lh, width, spacing = '0px', maxStretch = 2.5
 function panelPoster(n) {
   const TW = 960, no = n.no || 1, total = Math.max(no, n.total || 1), nn = String(no).padStart(2, '0');
   const head = wrap([
-    { text: n.navy.toUpperCase(), font: '900 52px Montserrat', color: POS.navy },
-    { text: n.biru.toUpperCase(), font: '900 52px Montserrat', color: POS.royal },
+    { text: n.navy.toUpperCase(), font: `900 ${52 * JS}px Montserrat`, color: POS.navy },
+    { text: n.biru.toUpperCase(), font: `900 ${52 * JS}px Montserrat`, color: POS.royal },
   ], TW, '-0.3px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: '600 28px Montserrat', color: '#2E3A50' }], TW, '0.2px');
-  const hLH = 60, lLH = 40, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `600 ${28 * KS}px Montserrat`, color: '#2E3A50' }], TW, '0.2px');
+  const hLH = 60 * JS, lLH = 40 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   // tata letak rapat agar foto/video tidak banyak tertutup
   const FT = 1800, progY = FT - 32, leadT = progY - 26 - lH, ruleY = leadT - 22, headT = ruleY - 24 - hH, hudY = headT - 100, top = hudY + 6;
   // video memudar ke putih; putih pekat di belakang semua teks
@@ -660,11 +661,11 @@ function panelPoster(n) {
 function panelPosterDate(n) {
   const TW = 960, no = n.no || 1, total = Math.max(no, n.total || 1), nn = String(no).padStart(2, '0');
   const head = wrap([
-    { text: n.navy.toUpperCase(), font: '900 52px Montserrat', color: POS.navy },
-    { text: n.biru.toUpperCase(), font: '900 52px Montserrat', color: POS.royal },
+    { text: n.navy.toUpperCase(), font: `900 ${52 * JS}px Montserrat`, color: POS.navy },
+    { text: n.biru.toUpperCase(), font: `900 ${52 * JS}px Montserrat`, color: POS.royal },
   ], TW, '-0.3px');
-  const lead = wrap([{ text: n.ket.toUpperCase(), font: '600 28px Montserrat', color: '#2E3A50' }], TW, '0.2px');
-  const hLH = 60, lLH = 40, hH = head.length * hLH, lH = lead.length * lLH;
+  const lead = wrap([{ text: n.ket.toUpperCase(), font: `600 ${28 * KS}px Montserrat`, color: '#2E3A50' }], TW, '0.2px');
+  const hLH = 60 * JS, lLH = 40 * KS, hH = head.length * hLH, lH = lead.length * lLH;
   // tata letak rapat agar foto/video tidak banyak tertutup
   const FT = 1800, progY = FT - 32, leadT = progY - 26 - lH, ruleY = leadT - 22, headT = ruleY - 24 - hH, hudY = headT - 100, top = hudY + 6;
   // video memudar ke putih; putih pekat di belakang semua teks
@@ -778,7 +779,8 @@ export function visibleDesigns(current = loadChoice().design) {
  */
 export function drawDesign(c, n, choice, part = 'all') {
   ctx = c;
-  if (choice.noKet) n = { ...n, ket: '' }; // pilihan "judul saja": keterangan tidak ditampilkan di semua berita
+  if (choice.noKet) n = { ...n, ket: '' };
+  JS = (choice.jSc || 100) / 100; KS = (choice.kSc || 100) / 100; // pilihan "judul saja": keterangan tidak ditampilkan di semua berita
   const d = DESIGNS.find(x => x.id === choice.design) || DESIGNS[0];
   dateInPanel = choice.header === 'center';
   if (part === 'back') { if (d.live) d.draw(n, 'back'); return; }

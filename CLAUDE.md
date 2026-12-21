@@ -41,6 +41,9 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
   Hasil render disimpan ke Galeri › Movies/Lensa Sepekan. Uji: Playwright Galaxy S9+ dengan `?ui=hp`.
 - **Pakai keterangan / judul saja** (21 Des 2026, permintaan pengguna): sakelar "Tampilkan keterangan" di Teks › Keterangan (HP), berlaku untuk semua berita.
   `state.design.noKet` (ikut `saveChoice` & project); `drawDesign` mengosongkan `ket` bila aktif; kunci cache overlay ikut `noKet`.
+- **Slider Ukuran judul / Ukuran keterangan** (21 Des 2026, permintaan pengguna): di Teks › Judul dan Teks › Keterangan (HP), 70–140%, semua berita.
+  `state.design.jSc` / `kSc` (%) → `JS`/`KS` di `designs.js` (dipasang di `drawDesign`): mengalikan ukuran huruf judul (`titleRuns` + judul literal 4 desain)
+  dan keterangan, juga `hLH`/`lLH`; panel tumbuh ke atas. 150% membuat judul Diagonal terpotong miringnya, jadi maks 140%.
 
 ## Gambaran besar
 

@@ -326,7 +326,8 @@ function openSheet(name, which) {
     borrow(sel.el, body);
     sel.el.classList.remove('collapsed');
     sel.el.querySelector('.adv')?.setAttribute('open', '');
-    if (tab === 'ket') body.prepend(ketToggle());
+    if (tab === 'ket') body.prepend(ketToggle(), sizeSlider('kSc', 'Ukuran keterangan'));
+    if (tab === 'judul') body.prepend(sizeSlider('jSc', 'Ukuran judul'));
     if (name === 'scale') body.insertAdjacentHTML('beforeend', '<p class="hp-hint">Bisa juga langsung di pratinjau: geser untuk memindah, cubit dua jari untuk memperbesar, ketuk dua kali untuk mengatur ulang.</p>');
     showStill(sel);
   } else fillSheet(name, body);
@@ -405,6 +406,25 @@ function ketToggle() {
   return row;
 }
 
+/** Besar huruf judul / keterangan (70–140%, berlaku untuk semua berita, ikut tersimpan di project). */
+function sizeSlider(key, label) {
+  const box = document.createElement('label');
+  box.className = 'hp-size';
+  const v = state.design[key] || 100;
+  box.innerHTML = `<span><b>${label}</b><em>${v}%</em></span><input type="range" min="70" max="140" step="5" value="${v}">`;
+  const input = box.querySelector('input'), out = box.querySelector('em');
+  let raf = 0, t = 0;
+  input.addEventListener('input', () => {
+    out.textContent = `${input.value}%`;
+    state.design = { ...state.design, [key]: Number(input.value) };
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (sel) showStill(sel); });
+    clearTimeout(t);
+    t = setTimeout(() => { saveChoice(state.design); designThumbs?.clear(); document.dispatchEvent(new Event('project-dirty')); }, 400);
+  });
+  box.addEventListener('dblclick', () => { input.value = 100; input.dispatchEvent(new Event('input')); });
+  return box;
+}
+
 /* desain: kartu bergambar desain asli (digambar sekali dengan contoh berita) */
 let designThumbs = null;
 function designGrid() {
@@ -420,7 +440,7 @@ function designGrid() {
   const step = () => { // satu desain per frame agar lembar langsung terbuka
     const b = grid.children[k++];
     if (!b) return;
-    const id = b.dataset.d, key = `${id}/${state.design.header}/${state.design.noKet ? 0 : 1}`;
+    const id = b.dataset.d, key = `${id}/${state.design.header}/${state.design.noKet ? 0 : 1}/${state.design.jSc || 100}/${state.design.kSc || 100}`;
     let c = designThumbs.get(key);
     if (!c) {
       c = document.createElement('canvas');
