@@ -11,7 +11,7 @@ const { chromium, devices } = require('playwright');
   const e = await p.evaluate(() => ({ T: __app.T, tot: document.getElementById('tcTot').textContent }));
   cek('bisa digeser sampai akhir', e.T > 9, e);
   await p.click('#prevBtn'); await p.waitForTimeout(300); cek('tombol |◀ ke awal potongan', await p.evaluate(() => __app.T) < 9.9);
-  await p.click('[data-hp="snd"]'); await p.waitForTimeout(300); cek('ikon suara membisukan video', await p.evaluate(() => __app.S.muteV) === true); await p.click('[data-hp="snd"]'); await p.waitForTimeout(300);
+  cek('ikon speaker sudah dihapus', await p.evaluate(() => !document.querySelector('[data-hp="snd"]')));
   await p.evaluate(() => { const s = document.getElementById('scroller'); s.scrollLeft = 0; s.dispatchEvent(new Event('scroll')); }); await p.waitForTimeout(300);
   await p.click('[data-hp="cap"].hpic'); await p.waitForTimeout(600); cek('ikon T+ membuka panel caption', await p.evaluate(() => document.getElementById('sheet').classList.contains('on')));
   await p.evaluate(() => document.getElementById('shOk').click()); await p.waitForTimeout(400);
