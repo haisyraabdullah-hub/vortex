@@ -436,7 +436,7 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
   Export = ikon persegi biru (nama proyek disembunyikan); tombol layar penuh `#fsBtn.hpfs` dipindah ke pojok kanan bawah pratinjau; kontrol = waktu `hpTc` m:ss.cc ·
   `#prevBtn` |◀ / Putar / `#nextBtn` ▶| (`hpJump`, ke awal potongan) · `#adjBtn` Atur · urung · ulang. **Playhead di TENGAH**: `half()` HP = setengah lebar `scroller`
   (waktu 0 di tengah, isi bergulir). Jalur `HP_Y` (tlw 268 px): Musik 12 · Caption 56 · Judul/lower third 100 (`#to` 78 px, `.mk` top 44, `.mk.cap` top 0) · Video 143 h68 ·
-  strip suara video 213 (`.hpsnd`, kuning bila `c.snd`) · penggaris 238 di BAWAH (kutipan/ekstrak disisipkan di atas penggaris). `#hpL` (`hpLanes`, di dalam `#inner`):
+  strip suara video 213 (`.hpsnd`, kuning bila `c.snd`) · penggaris 238 di BAWAH (kutipan/ekstrak disisipkan di atas penggaris). `#hpL` (`hpLanes`, di dalam `#inner`; tanda + ikon = SVG 12×12 `M6 1.6v8.8M1.6 6h8.8` — dulu 2 garis CSS dan lengan tidak sama panjang):
   latar jalur kosong "Ketuk untuk menambahkan caption / judul / lower third", ikon + per jalur di kiri waktu 0 (musik → Audio, T → Tambah caption, Tt (pilihan B pengguna 21 Des 2026, `rancangan-ikon-judul.png`) → Teks,
   video → `pickClips`; ikon speaker DIHAPUS 21 Des 2026 atas permintaan pengguna) dan tombol **Sampul** (kotak persegi 56×56 tanpa sudut lengkung, permintaan pengguna 21 Des 2026; → `openTool('logo')`). Tombol + mengambang & `#addBtn` disembunyikan. Uji: `test/hpvn.js`, `test/hpvn2.js`.
   **Notifikasi HP kecil (21 Des 2026, pengguna: "Proyek siap terlalu besar"):** `body.mob .toast.pill` padding 6/14, huruf 12 px, satu baris (113×29 px); di HP pesan buka
