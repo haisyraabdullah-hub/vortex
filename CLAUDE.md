@@ -442,6 +442,12 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
   strip suara video 213 (`.hpsnd`, kuning bila `c.snd`) · penggaris 238 di BAWAH (kutipan/ekstrak disisipkan di atas penggaris). **Timeline HP dirampingkan (21 Des 2026 malam, foto pengguna "timeline terlalu besar, preview jadi kecil"):** `HP_Y` musik 10 · caption 46 · judul 82 (jalur 30 px) · video 118 h44 (dulu 68) · suara 165 h12 · penggaris 182, tlw 268 → 212, Sampul 48×48; pratinjau 430 → 486 px. `#hpL` (`hpLanes`, di dalam `#inner`; tanda + ikon = SVG 12×12 `M6 1.6v8.8M1.6 6h8.8` — dulu 2 garis CSS dan lengan tidak sama panjang):
   latar jalur kosong "Ketuk untuk menambahkan caption / judul / lower third", ikon + per jalur di kiri waktu 0 (musik → Audio, T → Tambah caption, Tt (pilihan B pengguna 21 Des 2026, `rancangan-ikon-judul.png`) → Teks,
   video → `pickClips`; ikon speaker DIHAPUS 21 Des 2026 atas permintaan pengguna) dan tombol **Sampul** (kotak persegi 56×56 tanpa sudut lengkung, permintaan pengguna 21 Des 2026; → `openTool('logo')`). Tombol + mengambang & `#addBtn` disembunyikan. Uji: `test/hpvn.js`, `test/hpvn2.js`.
+  **Tanda + di ikon jalur HP DIHAPUS** (21 Des 2026, pengguna: "terlalu ramai"); ikon jalur tetap bisa diketuk.
+  **Sampul video di HP seperti PC** (21 Des 2026, permintaan pengguna): tombol **Sampul** di timeline (`data-hp="cov"`) → `hpCover()` = pemilih `thumbPick(done)`
+  yang sama dengan PC (slider frame timeline + Unggah gambar; `done` mengatur tujuan sesudahnya, bawaan PC tetap `expDialog`). Frame dipilih disimpan `S.coverT`
+  (ikut proyek; unggahan hanya selama aplikasi terbuka), kotak Sampul menampilkan gambarnya (`.hpcov.has`). Dialog Export HP (`mobExpDialog`) punya baris
+  **Sampul** (Pilih/Ganti). Mulai render → `hpCoverReady(true)` (frame diambil ulang) → `EXPORT_COVER`/`EXPORT_FIRST` seperti PC (frame pertama + `covr`).
+  Tanpa pilihan = tanpa sampul. `THUMB` direset di `openProject`/`freshProject`. Uji: `test/hpcover.js` (Chrome).
   **Notifikasi HP kecil (21 Des 2026, pengguna: "Proyek siap terlalu besar"):** `body.mob .toast.pill` padding 6/14, huruf 12 px, satu baris (113×29 px); di HP pesan buka
   proyek cukup "✓ Proyek siap" (tanpa nama proyek, `MOBILE`). PC/tablet tetap.
   **Kartu Motion HP seukuran Transisi (20 Des 2026 malam, foto pengguna):** CSS `body.mob .mog/.moi` di `</style>` terakhir — 4 kolom, kartu `#1e2126` tinggi ±64 px,
