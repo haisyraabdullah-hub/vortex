@@ -5440,14 +5440,17 @@ document.addEventListener('drop', async e => { e.preventDefault(); drop.classLis
 var MEDIA = [], binSig = '', binT = 0, binDrag = null;
 const binKey = f => f.name + '|' + f.size + '|' + (f.lastModified || 0);
 const binUsed = m => clips.filter(c => c.file && binKey(c.file) === m.key).length;
+const binOrd = (a, b) => (a.name || '').localeCompare(b.name || '', undefined, { numeric: true, sensitivity: 'base' }) || (a.file.lastModified || 0) - (b.file.lastModified || 0);
 function binAdd(list, quiet) {
   let n = 0;
-  for (const f of list) {
+  for (const f of [...list].filter(Boolean).sort((a, b) => binOrd({ name: a.name, file: a }, { name: b.name, file: b }))) {
     if (!f || !f.type || !(f.type.startsWith('video/') || f.type.startsWith('image/'))) continue;
     const key = binKey(f); if (MEDIA.some(m => m.key === key)) continue;
     const m = { key, file: f, name: f.name, type: f.type.startsWith('image/') ? 'image' : 'video', thumb: '', dur: 0 };
     MEDIA.push(m); binThumb(m); n++;
   }
+  /* Media selalu urut nama file secara alami (22 Des 2026, keluhan pengguna: urutan impor acak, mengikuti urutan dari Windows/seret folder) */
+  if (n) MEDIA.sort(binOrd);
   if (n && !quiet) toast(n + ' footage masuk ke Media · seret ke timeline atau klik +');
   if (n) binRender(true); return n;
 }
