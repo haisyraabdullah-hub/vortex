@@ -5027,7 +5027,7 @@ if (MOBILE) {   // bar atas HP: ‹ kembali · 9:16 di tengah · Export ikon per
   // 21 Des 2026 (contoh VN pengguna): tombol + menempel di tepi kanan layar sejajar jalur Video, tidak ikut bergeser
   const ha = document.createElement('button'); ha.id = 'hpAdd'; ha.setAttribute('aria-label', 'Tambah klip');
   ha.innerHTML = '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
-  ha.style.top = HP_Y.vid + 'px'; ha.onclick = e => { e.stopPropagation(); if (playing) pause(true); hideCtx(); pickClips(); };
+  ha.style.top = HP_Y.vid + 'px'; ha.onclick = e => { e.stopPropagation(); if (playing) pause(true); hideCtx(); pickClips(true); };
   ha.addEventListener('pointerdown', e => e.stopPropagation());
   $('tlw').append(ha); hpStick();
 }
@@ -5106,7 +5106,8 @@ async function nativePick() {
   finally { if (h) try { h.remove(); } catch (e) {} box.classList.remove('on'); }
 }
 const nClean = () => { const P = NPICK(); if (P) P.cleanup().catch(() => {}); };
-function pickClips() { if (!NPICK()) { $('inClips').click(); return; } nativePick().then(v => { if (v.length) addFiles(v, nClean); }); }
+let ADD_END = false;   // 22 Des 2026 (permintaan pengguna): tombol + HP menambah footage di UJUNG timeline, bukan di playhead
+function pickClips(end) { ADD_END = end === true; if (!NPICK()) { $('inClips').click(); return; } nativePick().then(v => { if (v.length) addFiles(v, nClean); }); }
 function pickRelink() { if (!NPICK()) { $('inRelink').click(); return; } nativePick().then(async fs => { if (!fs.length) return; const out = []; await importAll(fs, (f, name) => { Object.defineProperty(f, '_opfs', { value: name }); out.push(f); }); nClean(); relink(out); }); }
 function insertAt() {   // indeks di array klip untuk menyisipkan klip baru pada posisi playhead
   if (!clips.length) return 0;
@@ -5125,7 +5126,7 @@ function addFiles(list, done) {
   if (S.order === 'time') v.sort((x, y) => (x.lastModified || 0) - (y.lastModified || 0));
   else if (S.order === 'name') v.sort((x, y) => x.name.localeCompare(y.name, undefined, { numeric: true }));
   // klip baru disisipkan di posisi playhead (di batas potongan terdekat, tanpa memotong klip lain); proyek kosong = ditambahkan biasa
-  let at = v.length ? insertAt() : clips.length; const at0 = at, mid = at < clips.length, first = [];
+  let at = v.length && !ADD_END ? insertAt() : clips.length; ADD_END = false; const at0 = at, mid = at < clips.length, first = [];
   const place = c => { const i = clips.indexOf(c); if (i >= 0 && i !== at) { clips.splice(i, 1); clips.splice(at, 0, c); } at++; if (!first.length) first.push(c); };
   const fin = msg => { buildTimeline(); if (mid && first[0]) { const sg = segs.find(x => x.c === first[0]); if (sg) { T = clamp(sg.start + .05, 0, TOTAL - .05); syncScroll(); draw(); } } toast(msg + (mid ? ' · disisipkan di ' + fmt(segs.find(x => x.c === first[0])?.start || 0, true) : '') + ' · tekan lama klip untuk menggeser'); };
   if (OPFS_OK && v.length) {

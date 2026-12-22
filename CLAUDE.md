@@ -469,6 +469,7 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
   **Tombol + tetap di tepi kanan jalur Video HP** (21 Des 2026, contoh VN pengguna): `#hpAdd` (dibuat di boot `if (MOBILE)`, di dalam `#tlw`, `top = HP_Y.vid`,
   66×44) → `pickClips`; posisi diatur `hpStick()`: menempel di kanan layar selama ujung video belum terlihat, lalu tepat sesudah ujung video (+4 px) saat akhir klip terlihat (`.edge` = di tepi). Pengguna MENOLAK area "Ketuk untuk tambah klip" sesudah klip terakhir / di
   belakang video penutup — jangan dibuat lagi; proyek kosong cukup latar abu `.hpbg.hpvid` tanpa tulisan. `.seg.ph` HP dibuang. Uji: `test/hpadd.js`.
+  **Tombol + menambah footage di UJUNG timeline** (22 Des 2026, permintaan pengguna): `pickClips(true)` menyetel `ADD_END` → `addFiles` memakai `clips.length`, bukan `insertAt()` (playhead). Pemanggil lain tetap sisip di playhead. Uji: `test/hpaddend.js`.
   **Ikon jalur HP menempel di kiri saat digeser** (21 Des 2026, contoh VN pengguna): `hpStick()` (pendengar `scroll` di `scroller`, juga di akhir `hpLanes`) menyetel `left` tiap `.hpic` = max(posisi asal, `scrollLeft` + 4); saat menempel diberi `.stk` (latar gelap memudar ke kanan). Sampul tetap ikut bergeser. Uji: `test/hpstick.js`.
   **Tanda + di ikon jalur HP DIHAPUS** (21 Des 2026, pengguna: "terlalu ramai"); ikon jalur tetap bisa diketuk.
   **Sampul video di HP seperti PC** (21 Des 2026, permintaan pengguna): tombol **Sampul** di timeline (`data-hp="cov"`) → `hpCover()` = pemilih `thumbPick(done)`
