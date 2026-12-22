@@ -1399,6 +1399,7 @@ body:not(.mob) .hsheet-ren .btn{flex:1;width:auto;min-height:40px;border-radius:
 body:not(.mob) .hsheet-ren .btn.pri{background:var(--cy);color:#04121c}
 body:not(.mob) .hsheet-list{margin:0 -6px}
 body.mob .hsheet-ttl{display:none}
+body .edfx{margin-top:6px}body .edfx .btn{flex:1 1 0}body .edfx .btn.on{background:var(--cy,#2ea6ff);color:#fff;border-color:transparent}
 </style>
 </head>
 <body>
@@ -2704,7 +2705,7 @@ function drawWM(x, t) {
   let a = eo((t - st) / .6);
   if (S.ouOn) a *= 1 - eo((t - (TM - .6)) / .5);
   if (a <= 0) return;
-  x.save(); x.globalAlpha = a; if (TOPG) x.drawImage(TOPG, 0, 0, W, TOPG.height + Math.max(0, +S.hdY || 0));
+  x.save(); x.globalAlpha = a; if (TOPG && edgeDark() > 0) { x.globalAlpha = a * edgeDark(); x.drawImage(TOPG, 0, 0, W, TOPG.height + Math.max(0, +S.hdY || 0)); x.globalAlpha = a; }
   { const sc = (+S.hdScale || 100) / 100; x.translate(W / 2, HCY + (+S.hdY || 0)); x.scale(sc, sc); x.translate(-W / 2, -HCY); }   // header position & size from the Atur panel
   if (CENTERED) x.drawImage(WM, 0, 0);
   else if (BADGE) {   // badge in the top-left corner, the other logos in the top-right corner, on one centre line
@@ -2737,7 +2738,7 @@ function buildFooter() {
   const c = mk(W, FTH), x = c.getContext('2d'), col = hex(S.ftCol);
   const g = x.createLinearGradient(0, FTH, 0, 0);   // dense at the bottom edge, fading to nothing upwards
   g.addColorStop(0, `rgba(${col},.95)`); g.addColorStop(.35, `rgba(${col},.75)`); g.addColorStop(.7, `rgba(${col},.28)`); g.addColorStop(1, `rgba(${col},0)`);
-  x.fillStyle = g; x.fillRect(0, 0, W, FTH);
+  const EG = edgeDark(); if (EG > 0) { x.save(); x.globalAlpha = EG; x.fillStyle = g; x.fillRect(0, 0, W, FTH); x.restore(); }
   if (S.res === 'wa') {   // 'Aman WhatsApp' export: a denser band right behind the accounts, so white text keeps its contrast after compression
     const bc = FTH - 103 - (S.ftPos === 'safe' ? 80 : 0), b2 = x.createLinearGradient(0, bc - 90, 0, bc + 90);
     b2.addColorStop(0, `rgba(${col},0)`); b2.addColorStop(.5, `rgba(${col},.55)`); b2.addColorStop(1, `rgba(${col},0)`);
@@ -2778,6 +2779,26 @@ function buildFooter() {
     x.restore();
   });
   FT = c;
+}
+/* Latar header & footer (22 Des 2026, permintaan pengguna "bar hitam di header dan footer diganti blur halus"): S.edgeFx '' = gradasi gelap (lama),
+   'blur' = pita header & footer diburamkan halus (memudar ke tengah, tengah tetap tajam), tanpa gelap; 'blurg' = buram + gelap tipis (40%) supaya teks putih tetap terbaca. */
+function edgeDark() { return S.edgeFx === 'blur' ? 0 : S.edgeFx === 'blurg' ? .4 : 1; }
+const EB = { k: 6 };
+function edgeBlur(x, src, a) {
+  if (!(a > 0)) return;
+  const k = EB.k, sw = Math.round(W / k), sh = Math.round(H / k);
+  if (!EB.c || EB.c.width !== sw || EB.c.height !== sh) { EB.c = mk(sw, sh); EB.b = mk(sw, sh); EB.m = mk(sw, sh); EB.mk = -1; }
+  // topeng: pita header (atas) dan pita footer (bawah) yang memudar halus ke tengah — tempat bar gelap dulu; tengah video tetap tajam
+  const mkey = (S.wmOn ? 1 : 0) + (S.ftOn ? 2 : 0) + '|' + (+S.hdY || 0) + S.ftPos; if (EB.mk !== mkey) { const m = EB.m.getContext('2d'), ht = (260 + Math.max(0, +S.hdY || 0)) / k, hb = (200 + (S.ftPos === 'safe' ? 80 : 0)) / k, mb = (S.ftOn ? hb : 0);
+    m.clearRect(0, 0, sw, sh);
+    if (S.wmOn) { const g = m.createLinearGradient(0, 0, 0, ht); g.addColorStop(0, '#000'); g.addColorStop(.45, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = g; m.fillRect(0, 0, sw, ht); }
+    if (mb) { const g = m.createLinearGradient(0, sh, 0, sh - mb); g.addColorStop(0, '#000'); g.addColorStop(.45, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = g; m.fillRect(0, sh - mb, sw, mb); }
+    EB.mk = mkey; }
+  const c = EB.c.getContext('2d'), b = EB.b.getContext('2d');
+  c.globalCompositeOperation = 'copy'; c.drawImage(src, 0, 0, sw, sh);
+  b.globalCompositeOperation = 'copy'; b.filter = 'blur(' + (38 / k).toFixed(1) + 'px)'; b.drawImage(EB.c, 0, 0); b.filter = 'none';
+  b.globalCompositeOperation = 'destination-in'; b.drawImage(EB.m, 0, 0); b.globalCompositeOperation = 'source-over';
+  x.save(); x.globalAlpha = a; x.imageSmoothingQuality = 'high'; x.drawImage(EB.b, 0, 0, W, H); x.restore();
 }
 function drawFooter(x, t) {
   if (!S.ftOn || !FT) return;
@@ -3981,7 +4002,7 @@ function brandA(t, hdr) {   // header & footer: hilang selama kolase dan judul g
 function render(t) {
   const r = OFF ? { s: segs[segAt(Math.min(t, TM - 1e-6))], p: null } : sync(t, playing); if (!OFF) syncClose(t, playing);
   if (t < TM) {
-    drawBase(r, t); ctx.drawImage(base, 0, 0);
+    drawBase(r, t); ctx.drawImage(base, 0, 0); if (S.edgeFx === 'blur' || S.edgeFx === 'blurg') edgeBlur(ctx, base, brandA(t));
     if (S.ouOn && S.closeMode !== 'video' && t > TM - .5) { ctx.fillStyle = `rgba(0,0,0,${clamp((t - (TM - .5)) / .5)})`; ctx.fillRect(0, 0, W, H); }
     if (!fastPreview() || inTransPreview(t)) LEAKS.forEach(l => { if (t > l - .6 && t < l + .6) drawLeak(ctx, (t - l + .6) / 1.2); });
     const hfA = brandA(t); if (hfA > 0) { ctx.save(); ctx.globalAlpha = hfA; drawFooter(ctx, t); ctx.restore(); }
@@ -6285,6 +6306,7 @@ ${ltCaseUI()}
       <div class="f amu-vol">Posisi naik/turun <b>${(+S.hdY || 0) > 0 ? '+' : ''}${+S.hdY || 0} px</b><input type="range" data-s="hdY" min="-60" max="240" step="2" value="${+S.hdY || 0}"></div>
       <div class="f amu-vol">Ukuran header <b>${+S.hdScale || 100}%</b><input type="range" data-s="hdScale" min="80" max="120" step="1" value="${+S.hdScale || 100}"></div>
       <div class="f amu-vol">Gradasi gelap <b>${S.hdGrad ?? HD_DEF.hdGrad}%</b><input type="range" data-s="hdGrad" min="0" max="100" step="5" value="${S.hdGrad ?? HD_DEF.hdGrad}"></div>
+      <div class="f">Latar header &amp; footer<div class="amu-btns edfx"><button class="btn${S.edgeFx ? '' : ' on'}" data-a="edgeFx" data-v="">Bar gelap</button><button class="btn${S.edgeFx ? ' on' : ''}" data-a="edgeFx" data-v="blurg">Blur halus</button></div></div>
       <div class="amu-h">Logo utama</div>
       <div class="amu-btns"><button class="btn pri" data-a="logo">${EMB ? 'Ganti logo utama' : 'Pilih logo utama'}</button>${EMB ? '<button class="btn red" data-a="rmlogo">Hapus</button>' : ''}</div>
       <p class="amu-loop" style="margin-top:2px">${S.rowOn ? 'Tampil di ujung kanan baris logo.' : 'Tampil di tengah atas sebagai watermark.'}</p>
@@ -6522,6 +6544,7 @@ shBody.addEventListener('click', e => {
   else if (a === 'logo') $('inLogo').click();
   else if (a === 'hdrRow') { openTool('logo'); }
   else if (a === 'hdrIdent') { openTool('logo'); }
+  else if (a === 'edgeFx') { S.edgeFx = b.dataset.v || ''; save(); buildWM(); buildFooter(); draw(); renderSheet(); commit(); autosave(); }
   else if (a === 'hdReset') { Object.assign(S, HD_DEF); save(); buildWM(); draw(); renderSheet(); commit(); }
   else if (a === 'rmlogo') { ASSET.logo = null; autosave(); EMB = null; tcache = new Map(); buildWM(); setCover(); draw(); renderSheet(); }
   else if (a === 'auto') { clips.forEach(c => { if (c.type === 'video') c.pieces = Math.max(1, Math.min(8, Math.round((c.dur - c.inp) / (S.cut * 3.2)))); }); players.forEach(p => p.seg = -1); buildTimeline(); draw(); renderSheet(); commit(); toast('Klip panjang dibagi jadi beberapa potongan'); }

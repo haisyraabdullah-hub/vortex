@@ -13,7 +13,8 @@ const { chromium } = require('playwright');
   await p.keyboard.press('Space'); await p.waitForTimeout(300); ok('Spasi menjeda video media', await p.evaluate(() => document.querySelector('#srcPv video').paused && !__app.playing));
   const r = await p.$('#srcPv input[type=range]'); const bb = await r.boundingBox(); await p.mouse.click(bb.x + bb.width * .8, bb.y + bb.height / 2); await p.waitForTimeout(500);
   ok('geser posisi', await p.evaluate(() => document.querySelector('#srcPv video').currentTime > 2));
-  await p.click('.bit[data-bi="2"] .im', { position: { x: 30, y: 40 } }); await p.waitForTimeout(800);
+  const iRot = await p.evaluate(() => [...document.querySelectorAll('#binG .bit span')].findIndex(e => e.textContent.includes('rot')));   // Media urut nama (22 Des 2026): rot.mp4 tidak lagi kartu ke-3
+  await p.click(`.bit[data-bi="${iRot}"] .im`, { position: { x: 30, y: 40 } }); await p.waitForTimeout(800);
   ok('klik kartu lain ganti isi', await p.evaluate(() => window.__srcPv.m && window.__srcPv.m.name.includes('rot')));
   await p.keyboard.press('Escape'); await p.waitForTimeout(200); ok('Esc menutup', await p.evaluate(() => !document.getElementById('srcPv').classList.contains('on')));
   await p.click('.bit[data-bi="0"] .im', { position: { x: 30, y: 40 } }); await p.waitForTimeout(600);
