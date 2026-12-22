@@ -12,8 +12,7 @@ const { chromium, devices } = require('playwright');
   for (const sl of [0, 300]) { await p.evaluate(v => { document.querySelector('.scroller').scrollLeft = v; }, sl); await p.waitForTimeout(300);
     const x = await p.evaluate(() => document.getElementById('hpAdd').getBoundingClientRect().left); if (Math.abs(x - g.a[0]) > .5) { cek('tetap saat digeser ' + sl, false, x); } }
   cek('tetap di tepi kanan saat ujung video belum terlihat', true);
-  await p.evaluate(() => { document.querySelector('.scroller').scrollLeft = 99999; }); await p.waitForTimeout(300);
-  const e = await p.evaluate(() => { const a = document.getElementById('hpAdd').getBoundingClientRect(), end = Math.max(...[...document.querySelectorAll('.seg')].map(s => s.getBoundingClientRect().right)); return { x: a.left, end }; });
+  const e = await p.evaluate(() => { document.querySelector('.scroller').scrollLeft = 99999; const a = document.getElementById('hpAdd').getBoundingClientRect(), end = Math.max(...[...document.querySelectorAll('.seg')].map(s => s.getBoundingClientRect().right)); return { x: a.left, end }; });
   cek('di akhir timeline: + tepat sesudah ujung video', e.x - e.end >= 0 && e.x - e.end < 12, e);
   await p.screenshot({ path: 'hpadd.png' });
   await p.evaluate(() => { const i = document.getElementById('inClips'); i.click = () => window.__pk(); });

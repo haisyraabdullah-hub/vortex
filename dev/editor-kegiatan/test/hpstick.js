@@ -12,5 +12,9 @@ const { chromium, devices } = require('playwright');
   cek('digeser: semua ikon menempel di tepi kiri layar', c.ic.length === 4 && c.ic.every(x => x >= 0 && x < 12), c);
   cek('digeser: Sampul ikut bergeser keluar', c.cov < -100, c);
   await p.evaluate(() => { document.querySelector('.scroller').scrollLeft = 0; }); await p.waitForTimeout(300); const d = await pos();
+  // tanpa menunggu event scroll: posisi harus sudah benar di frame yang sama (sticky CSS, bukan JS)
+  const sync = await p.evaluate(() => { const sc = document.querySelector('.scroller'); sc.scrollLeft = 900; const r = document.querySelector('#hpL .hpic').getBoundingClientRect().left; return r; });
+  cek('menempel seketika saat digeser (tanpa menunggu)', sync >= 0 && sync < 12, sync);
+  await p.evaluate(() => { document.querySelector('.scroller').scrollLeft = 0; }); await p.waitForTimeout(300);
   cek('kembali ke awal: posisi ikon seperti semula', JSON.stringify(d) === JSON.stringify(a), d);
   cek('tanpa galat', !errs.length, errs); console.log(ok ? 'SEMUA OK' : 'ADA GAGAL'); await b.close(); })();
