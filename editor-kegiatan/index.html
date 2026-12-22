@@ -2723,7 +2723,7 @@ function drawWM(x, t) {
   let a = eo((t - st) / .6);
   if (S.ouOn) a *= 1 - eo((t - (TM - .6)) / .5);
   if (a <= 0) return;
-  x.save(); x.globalAlpha = a; if (TOPG && edgeDark() > 0) { x.globalAlpha = a * edgeDark(); x.drawImage(TOPG, 0, 0, W, TOPG.height + Math.max(0, +S.hdY || 0)); x.globalAlpha = a; }
+  x.save(); x.globalAlpha = a; if (TOPG && edgeDark() > 0) { const th = TOPG.height * edgeHk() + Math.max(0, +S.hdY || 0); for (let r = edgeDark(); r > 0; r -= 1) { x.globalAlpha = a * Math.min(1, r); x.drawImage(TOPG, 0, 0, W, th); } x.globalAlpha = a; }
   { const sc = (+S.hdScale || 100) / 100; x.translate(W / 2, HCY + (+S.hdY || 0)); x.scale(sc, sc); x.translate(-W / 2, -HCY); }   // header position & size from the Atur panel
   if (CENTERED) x.drawImage(WM, 0, 0);
   else if (BADGE) {   // badge in the top-left corner, the other logos in the top-right corner, on one centre line
@@ -2756,7 +2756,7 @@ function buildFooter() {
   const c = mk(W, FTH), x = c.getContext('2d'), col = hex(S.ftCol);
   const g = x.createLinearGradient(0, FTH, 0, 0);   // dense at the bottom edge, fading to nothing upwards
   g.addColorStop(0, `rgba(${col},.95)`); g.addColorStop(.35, `rgba(${col},.75)`); g.addColorStop(.7, `rgba(${col},.28)`); g.addColorStop(1, `rgba(${col},0)`);
-  const EG = edgeDark(); if (EG > 0) { x.save(); x.globalAlpha = EG; x.fillStyle = g; x.fillRect(0, 0, W, FTH); x.restore(); }
+  const EG = edgeDark(), eh = Math.min(FTH, FTH * edgeHk()); if (EG > 0) { x.save(); x.translate(0, FTH - eh); x.scale(1, eh / FTH); x.fillStyle = g; for (let r = EG; r > 0; r -= 1) { x.globalAlpha = Math.min(1, r); x.fillRect(0, 0, W, FTH); } x.restore(); }
   if (S.res === 'wa') {   // 'Aman WhatsApp' export: a denser band right behind the accounts, so white text keeps its contrast after compression
     const bc = FTH - 103 - (S.ftPos === 'safe' ? 80 : 0), b2 = x.createLinearGradient(0, bc - 90, 0, bc + 90);
     b2.addColorStop(0, `rgba(${col},0)`); b2.addColorStop(.5, `rgba(${col},.55)`); b2.addColorStop(1, `rgba(${col},0)`);
@@ -2809,23 +2809,39 @@ function atabsFit() { const t = document.querySelector('#sheet .atabs'); if (!t)
   const on = t.querySelector('button.on'); if (on) { const l = on.offsetLeft - t.offsetLeft, r = l + on.offsetWidth; if (l < t.scrollLeft || r > t.scrollLeft + t.clientWidth) { t.style.scrollBehavior = 'auto'; t.scrollLeft = Math.max(0, l - (t.clientWidth - on.offsetWidth) / 2); t.style.scrollBehavior = ''; } }
   end(); }
 { const go = () => { const sh = document.getElementById('sheet'); if (!sh) return setTimeout(go, 300); let q = 0; new MutationObserver(() => { if (!q) { q = 1; requestAnimationFrame(() => { q = 0; atabsFit(); }); } }).observe(sh, { childList: true, subtree: true }); }; go(); }
-function edgeDark() { return S.edgeFx === 'blur' ? 0 : S.edgeFx === 'blurg' ? .4 : 1; }
+function edgeDark() { return S.edgeFx === 'blur' ? 0 : S.edgeFx === 'blurg' ? .4 : Math.max(0, Math.min(2, (S.edgeK ?? 100) / 100)); }
 const EB = { k: 6 };
+const edgeHk = () => Math.max(.5, Math.min(2, (+S.edgeH || 100) / 100));   // slider Tinggi area (50–200%)
+const edgeKk = () => Math.max(0, Math.min(2, (S.edgeK ?? 100) / 100));    // slider Kekuatan (0–200%)
+/* Blur bertingkat seperti fokus lensa (22 Des 2026, contoh video iPhone mode sinematik dari pengguna): tengah tajam, makin ke tepi atas/bawah makin buram.
+   Tiga tingkat blur (kecil/sedang/besar) ditumpuk; tiap tingkat punya topeng sendiri menurut "jarak fokus" d(y) = 0 di batas area, 1 di tepi frame. */
 function edgeBlur(x, src, a) {
   if (!(a > 0)) return;
+  const K = edgeKk(); if (K <= 0) return;
   const k = EB.k, sw = Math.round(W / k), sh = Math.round(H / k);
-  if (!EB.c || EB.c.width !== sw || EB.c.height !== sh) { EB.c = mk(sw, sh); EB.b = mk(sw, sh); EB.m = mk(sw, sh); EB.mk = -1; }
-  // topeng: pita header (atas) dan pita footer (bawah) yang memudar halus ke tengah — tempat bar gelap dulu; tengah video tetap tajam
-  const mkey = (S.wmOn ? 1 : 0) + (S.ftOn ? 2 : 0) + '|' + (+S.hdY || 0) + S.ftPos; if (EB.mk !== mkey) { const m = EB.m.getContext('2d'), ht = (260 + Math.max(0, +S.hdY || 0)) / k, hb = (200 + (S.ftPos === 'safe' ? 80 : 0)) / k, mb = (S.ftOn ? hb : 0);
-    m.clearRect(0, 0, sw, sh);
-    if (S.wmOn) { const g = m.createLinearGradient(0, 0, 0, ht); g.addColorStop(0, '#000'); g.addColorStop(.45, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = g; m.fillRect(0, 0, sw, ht); }
-    if (mb) { const g = m.createLinearGradient(0, sh, 0, sh - mb); g.addColorStop(0, '#000'); g.addColorStop(.45, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)'); m.fillStyle = g; m.fillRect(0, sh - mb, sw, mb); }
+  if (!EB.c || EB.c.width !== sw || EB.c.height !== sh) { EB.c = mk(sw, sh); EB.b = mk(sw, sh); EB.o = mk(sw, sh); EB.m = [mk(sw, sh), mk(sw, sh), mk(sw, sh)]; EB.mk = -1; }
+  const hk = edgeHk(), mkey = (S.wmOn ? 1 : 0) + (S.ftOn ? 2 : 0) + '|' + (+S.hdY || 0) + S.ftPos + '|' + hk;
+  if (EB.mk !== mkey) {
+    const ht = (300 * hk + Math.max(0, +S.hdY || 0)) / k, hb = (260 * hk + (S.ftPos === 'safe' ? 80 : 0)) / k;
+    const ss = (e0, e1, v) => { const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+    const TH = [[0, .42], [.3, .72], [.58, 1]];   // tingkat i nyala penuh antara ambang ini (d dari 0 = batas area ke 1 = tepi)
+    EB.m.forEach((mc, i) => { const m = mc.getContext('2d'); m.clearRect(0, 0, sw, sh);
+      const band = (y0, y1) => { const g = m.createLinearGradient(0, y0, 0, y1); for (let j = 0; j <= 12; j++) { const d = 1 - j / 12; g.addColorStop(j / 12, `rgba(0,0,0,${ss(TH[i][0], TH[i][1], d).toFixed(3)})`); } m.fillStyle = g; m.fillRect(0, Math.min(y0, y1), sw, Math.abs(y1 - y0)); };
+      if (S.wmOn) band(0, ht);
+      if (S.ftOn) band(sh, sh - hb); });
     EB.mk = mkey; }
-  const c = EB.c.getContext('2d'), b = EB.b.getContext('2d');
+  const c = EB.c.getContext('2d'), b = EB.b.getContext('2d'), o = EB.o.getContext('2d');
   c.globalCompositeOperation = 'copy'; c.drawImage(src, 0, 0, sw, sh);
-  b.globalCompositeOperation = 'copy'; b.filter = 'blur(' + (38 / k).toFixed(1) + 'px)'; b.drawImage(EB.c, 0, 0); b.filter = 'none';
-  b.globalCompositeOperation = 'destination-in'; b.drawImage(EB.m, 0, 0); b.globalCompositeOperation = 'source-over';
-  x.save(); x.globalAlpha = a; x.imageSmoothingQuality = 'high'; x.drawImage(EB.b, 0, 0, W, H); x.restore();
+  o.globalCompositeOperation = 'copy'; o.drawImage(EB.c, 0, 0);   // mulai dari gambar tajam (kecil), tingkat blur ditumpuk di atasnya
+  const R = [9, 20, 38];   // jari-jari blur di ukuran penuh (px) untuk tiap tingkat, dikali Kekuatan
+  for (let i = 0; i < 3; i++) {
+    b.globalCompositeOperation = 'copy'; b.filter = 'blur(' + (R[i] * K / k).toFixed(2) + 'px)'; b.drawImage(EB.c, 0, 0); b.filter = 'none';
+    b.globalCompositeOperation = 'destination-in'; b.drawImage(EB.m[i], 0, 0); b.globalCompositeOperation = 'source-over';
+    o.globalCompositeOperation = 'source-over'; o.drawImage(EB.b, 0, 0);
+  }
+  // pakai hasil hanya di area topeng tingkat pertama (di luar itu gambar asli tajam dibiarkan, tidak diperkecil)
+  o.globalCompositeOperation = 'destination-in'; o.drawImage(EB.m[0], 0, 0); o.globalCompositeOperation = 'source-over';
+  x.save(); x.globalAlpha = a; x.imageSmoothingQuality = 'high'; x.drawImage(EB.o, 0, 0, W, H); x.restore();
 }
 function drawFooter(x, t) {
   if (!S.ftOn || !FT) return;
@@ -6347,6 +6363,9 @@ ${ltCaseUI()}
       <div class="amu-h">Latar header &amp; footer</div>
       <button class="edopt${S.edgeFx ? '' : ' on'}" data-a="edgeFx" data-v=""><i class="edi gelap"></i><span><b>Bar gelap</b><em>Gradasi hitam di belakang logo dan akun media sosial</em></span></button>
       <button class="edopt${S.edgeFx ? ' on' : ''}" data-a="edgeFx" data-v="blurg"><i class="edi blur"></i><span><b>Blur halus</b><em>Tepi atas &amp; bawah diburamkan lembut, tengah video tetap tajam</em></span></button>
+      <div class="amu-h" style="margin-top:14px">Atur ${S.edgeFx ? 'blur' : 'bar gelap'}</div>
+      <div class="f amu-vol">Tinggi area <b>${+S.edgeH || 100}%</b><input type="range" data-s="edgeH" min="50" max="200" step="5" value="${+S.edgeH || 100}"></div>
+      <div class="f amu-vol">${S.edgeFx ? 'Kekuatan blur' : 'Kepekatan gelap'} <b>${S.edgeK ?? 100}%</b><input type="range" data-s="edgeK" min="0" max="200" step="5" value="${S.edgeK ?? 100}"></div>
       <p class="edn">Berlaku untuk header dan footer sepanjang video, juga hasil export.</p></div>`
       : adjTab === 'footer' ? `<h4>Footer media sosial</h4>${sw('ftOn', 'Tampilkan footer di bawah video')}<div style="height:10px"></div>
       <div class="f">Tampilan footer<select data-s="ftStyle" data-re="1"><option value="row" ${S.ftStyle !== 'pill' ? 'selected' : ''}>Tiga akun berjajar</option><option value="pill" ${S.ftStyle === 'pill' ? 'selected' : ''}>Satu kapsul (ikon + satu nama akun)</option></select></div>
@@ -6418,6 +6437,7 @@ shBody.addEventListener('input', e => {
     if (k === 'fxApplyAll') { if (val) fxTarget = null; else if (sel && sel.id) fxTarget = sel.id; if (tool === 'fx') renderSheet(); }
     if (k.startsWith('hd')) { const bb = el.parentElement.querySelector('b'); if (bb) bb.textContent = k === 'hdY' ? (val > 0 ? '+' : '') + val + ' px' : val + '%'; }
     if (k.startsWith('ft')) buildFooter();
+    if (k === 'edgeH' || k === 'edgeK') { const bb = el.parentElement.querySelector('b'); if (bb) bb.textContent = val + '%'; buildFooter(); }
     if (k === 'cut' || k === 'musVol' || k === 'ltHold') { const b = el.parentElement.querySelector('b'); if (b) b.textContent = k === 'musVol' ? Math.round(val * 100) + '%' : (+val).toFixed(1) + ' detik'; }
     save(); players.forEach(p => p.seg = -1); buildTimeline(); draw(); commit();
     if (el.dataset.re) renderSheet();

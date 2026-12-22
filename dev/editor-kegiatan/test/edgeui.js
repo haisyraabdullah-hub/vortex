@@ -1,6 +1,6 @@
 const { chromium } = require('playwright');
 (async () => {
-  const b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ viewport: { width: 1280, height: 800 } });
+  const b = await chromium.launch({ channel: 'chrome' }), p = await b.newPage({ viewport: { width: 1366, height: 860 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.addInitScript(() => { delete window.showSaveFilePicker; }); await p.goto('http://localhost:8765/index.html?home=0'); await p.waitForTimeout(1500);
   await p.evaluate(() => { __app.S.opOn = false; });
@@ -17,6 +17,9 @@ const { chromium } = require('playwright');
   const L1 = await lum(); ok('S.edgeFx = blurg', await p.evaluate(() => __app.S.edgeFx) === 'blurg');
   ok('tombol Blur halus menyala', await p.$eval('[data-a="edgeFx"][data-v="blurg"]', e => e.classList.contains('on')));
   ok('atas lebih terang ' + L0[0] + ' → ' + L1[0], L1[0] > L0[0] + 10); ok('bawah lebih terang ' + L0[1] + ' → ' + L1[1], L1[1] > L0[1] + 10);
+  // slider Tinggi area & Kekuatan (edgeH slider)
+  const sl = await p.evaluate(() => { const f = (k, v) => { const e = document.querySelector('[data-s="' + k + '"]'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); return e.parentElement.querySelector('b').textContent; }; return [f('edgeH', 140), f('edgeK', 160), __app.S.edgeH, __app.S.edgeK]; });
+  ok('slider Tinggi/Kekuatan ' + JSON.stringify(sl), sl[2] === 140 && sl[3] === 160 && sl[0] === '140%');
   await p.screenshot({ path: '/tmp/ek/edgeui.png' });
   // export dengan Blur halus aktif
   await p.evaluate(() => { const sh = document.getElementById('sheet'); if (sh) sh.classList.remove('on'); });
