@@ -1400,6 +1400,17 @@ body:not(.mob) .hsheet-ren .btn.pri{background:var(--cy);color:#04121c}
 body:not(.mob) .hsheet-list{margin:0 -6px}
 body.mob .hsheet-ttl{display:none}
 body .edfx{margin-top:6px}body .edfx .btn{flex:1 1 0}body .edfx .btn.on{background:var(--cy,#2ea6ff);color:#fff;border-color:transparent}
+body .edp .edopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px;margin:0 0 8px;background:#1e2126;border:1.5px solid transparent;border-radius:10px;color:#fff;cursor:pointer}
+body .edp .edopt.on{border-color:var(--cy,#2ea6ff);background:#1b2633}
+body .edp .edopt span{display:flex;flex-direction:column;gap:3px;min-width:0}body .edp .edopt b{font-size:13.5px;font-weight:600}body .edp .edopt em{font-style:normal;font-size:11.5px;color:#9aa0aa;line-height:1.35}
+body .edp .edi{flex:0 0 40px;height:64px;border-radius:5px;background:linear-gradient(135deg,#6b8fb5,#c9b48a 55%,#7a9a6a);position:relative;overflow:hidden}
+body .edp .edi.gelap::before{content:'';position:absolute;inset:0;background:linear-gradient(#000c,#0000 28%,#0000 72%,#000c)}
+body .edp .edi.blur::before{content:'';position:absolute;inset:0;backdrop-filter:blur(3px);-webkit-mask:linear-gradient(#000,#0000 30%,#0000 70%,#000);mask:linear-gradient(#000,#0000 30%,#0000 70%,#000);background:linear-gradient(#0004,#0000 28%,#0000 72%,#0004)}
+body .edp .edn{font-size:11.5px;color:#8b919b;margin:6px 2px 0}
+body .atabs{display:flex;gap:0}body .atabs button{flex:1 1 auto;min-width:0;padding-left:0;padding-right:0;font-size:12px;white-space:nowrap;text-align:center}
+body .edp .edi{background:repeating-linear-gradient(90deg,#d8c08a 0 4px,#4f7aa6 4px 8px,#8fb07a 8px 12px)}
+body .edp .edi.blur::before{backdrop-filter:blur(2.5px)}
+@media (max-width:1320px){body .atabs button{font-size:11px;letter-spacing:-.1px}}
 </style>
 </head>
 <body>
@@ -6298,15 +6309,14 @@ ${ltCaseUI()}
       <p class="hint" style="margin-top:12px">${GRID ? 'Tempo ' + (60 / GRID.P).toFixed(1) + ' BPM, ' + music.beat.beats.length + ' ketukan terlacak; tiap potongan jatuh tepat di ketukan.' : music ? 'Ketukan tidak dipakai.' : 'Pilih musik agar potongan bisa mengikuti ketukan.'} Total ${segs.length} potongan, durasi ${fmt(TOTAL)}.</p>
       <button class="btn" data-a="auto">Bagi klip panjang otomatis</button>`;
   } else if (tool === 'adjust') {
-    const aTab = v => `<button class="${adjTab === v ? 'on' : ''}" data-a="adjTab" data-v="${v}">${{ header: 'Header', footer: 'Footer', close: 'Penutup', lain: 'Lainnya' }[v]}</button>`;
-    h = `<div class="tabs ctabs" style="margin-top:-2px">${['header', 'footer', 'close', 'lain'].map(aTab).join('')}</div>`
+    const aTab = v => `<button class="${adjTab === v ? 'on' : ''}" data-a="adjTab" data-v="${v}">${{ header: 'Header', footer: 'Footer', latar: 'Latar', close: 'Penutup', lain: 'Lainnya' }[v]}</button>`;
+    h = `<div class="tabs ctabs atabs" style="margin-top:-2px">${['header', 'footer', 'latar', 'close', 'lain'].map(aTab).join('')}</div>`
       + (adjTab === 'header' ? `<div class="amu hdp">   <!-- dirapikan 19 Des 2026 (permintaan pengguna: "berantakan") -->
       ${sw('wmOn', 'Tampilkan header sepanjang video')}
       <div class="amu-h hdh"><span>Tata letak</span><button class="hdrst" data-a="hdReset" title="Kembalikan posisi &amp; ukuran awal">Atur ulang</button></div>
       <div class="f amu-vol">Posisi naik/turun <b>${(+S.hdY || 0) > 0 ? '+' : ''}${+S.hdY || 0} px</b><input type="range" data-s="hdY" min="-60" max="240" step="2" value="${+S.hdY || 0}"></div>
       <div class="f amu-vol">Ukuran header <b>${+S.hdScale || 100}%</b><input type="range" data-s="hdScale" min="80" max="120" step="1" value="${+S.hdScale || 100}"></div>
       <div class="f amu-vol">Gradasi gelap <b>${S.hdGrad ?? HD_DEF.hdGrad}%</b><input type="range" data-s="hdGrad" min="0" max="100" step="5" value="${S.hdGrad ?? HD_DEF.hdGrad}"></div>
-      <div class="f">Latar header &amp; footer<div class="amu-btns edfx"><button class="btn${S.edgeFx ? '' : ' on'}" data-a="edgeFx" data-v="">Bar gelap</button><button class="btn${S.edgeFx ? ' on' : ''}" data-a="edgeFx" data-v="blurg">Blur halus</button></div></div>
       <div class="amu-h">Logo utama</div>
       <div class="amu-btns"><button class="btn pri" data-a="logo">${EMB ? 'Ganti logo utama' : 'Pilih logo utama'}</button>${EMB ? '<button class="btn red" data-a="rmlogo">Hapus</button>' : ''}</div>
       <p class="amu-loop" style="margin-top:2px">${S.rowOn ? 'Tampil di ujung kanan baris logo.' : 'Tampil di tengah atas sebagai watermark.'}</p>
@@ -6317,6 +6327,11 @@ ${ltCaseUI()}
       ${sw('bdOn', 'Tampilkan di pojok kiri')}
       ${S.bdOn ? `${fld('bdName', 'Nama instansi')}${fld('bdSub', 'Baris kedua (provinsi)')}` : ''}
       </div>`
+      : adjTab === 'latar' ? `<div class="amu edp">   <!-- tab sendiri (22 Des 2026, permintaan pengguna) -->
+      <div class="amu-h">Latar header &amp; footer</div>
+      <button class="edopt${S.edgeFx ? '' : ' on'}" data-a="edgeFx" data-v=""><i class="edi gelap"></i><span><b>Bar gelap</b><em>Gradasi hitam di belakang logo dan akun media sosial</em></span></button>
+      <button class="edopt${S.edgeFx ? ' on' : ''}" data-a="edgeFx" data-v="blurg"><i class="edi blur"></i><span><b>Blur halus</b><em>Tepi atas &amp; bawah diburamkan lembut, tengah video tetap tajam</em></span></button>
+      <p class="edn">Berlaku untuk header dan footer sepanjang video, juga hasil export.</p></div>`
       : adjTab === 'footer' ? `<h4>Footer media sosial</h4>${sw('ftOn', 'Tampilkan footer di bawah video')}<div style="height:10px"></div>
       <div class="f">Tampilan footer<select data-s="ftStyle" data-re="1"><option value="row" ${S.ftStyle !== 'pill' ? 'selected' : ''}>Tiga akun berjajar</option><option value="pill" ${S.ftStyle === 'pill' ? 'selected' : ''}>Satu kapsul (ikon + satu nama akun)</option></select></div>
       <div class="f">Posisi footer<select data-s="ftPos"><option value="std" ${S.ftPos !== 'safe' ? 'selected' : ''}>Standar (WhatsApp, YouTube, Facebook)</option><option value="safe" ${S.ftPos === 'safe' ? 'selected' : ''}>Aman Reels/TikTok (sedikit lebih tinggi)</option></select></div>
