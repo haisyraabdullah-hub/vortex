@@ -163,6 +163,7 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   **Hapus footage dari Media** (16 Des 2026, permintaan pengguna): tombol tong sampah `.rm` SELALU tampil di kiri bawah kartu (dulu × hanya saat hover & hanya
   bila belum dipakai); tablet juga menampilkan + tanpa hover. `binRemove(m)`: belum dipakai = langsung hilang; dipakai = modal konfirmasi, klip dengan file itu ikut
   dihapus dari timeline (`commit`, bisa Ctrl+Z) — perlu karena `binRender` memasukkan lagi footage klip ke Media. Pratinjau media yang terbuka ditutup. Uji: `test/binrm.js`.
+  **Media urut nama file** (22 Des 2026, keluhan pengguna: urutan impor acak): `binAdd` mengurutkan file masuk dan seluruh `MEDIA` dengan `binOrd` (nama alami, `localeCompare numeric`: IMG_299 < IMG_2947 < IMG_3001), juga lintas impor. Uji: `test/binurut.js`.
   **Status impor di panel Media** (15 Des 2026, permintaan pengguna): bilah `#binSt` di bawah kepala Media (`binStat(msg, frac)`): "Memeriksa video i dari n"
   (`fixVids(list, st)`, 0–50%) lalu "Membuat thumbnail i dari n" (`binPump`, `binTN/binTD`, 50–100%), "Selesai · n footage siap" lalu hilang 1,5 dtk. Kartu
   tanpa thumbnail berputar (`.im.wait`; gagal → `m.tfail`). `binThumb` menunda pompa 1 tugas supaya satu impor dihitung sekaligus. Uji: `test/binstat.js`.
