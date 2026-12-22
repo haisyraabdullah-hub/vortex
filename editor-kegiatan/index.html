@@ -1407,10 +1407,11 @@ body .edp .edi{flex:0 0 40px;height:64px;border-radius:5px;background:linear-gra
 body .edp .edi.gelap::before{content:'';position:absolute;inset:0;background:linear-gradient(#000c,#0000 28%,#0000 72%,#000c)}
 body .edp .edi.blur::before{content:'';position:absolute;inset:0;backdrop-filter:blur(3px);-webkit-mask:linear-gradient(#000,#0000 30%,#0000 70%,#000);mask:linear-gradient(#000,#0000 30%,#0000 70%,#000);background:linear-gradient(#0004,#0000 28%,#0000 72%,#0004)}
 body .edp .edn{font-size:11.5px;color:#8b919b;margin:6px 2px 0}
-body .atabs{display:flex;gap:0}body .atabs button{flex:1 1 auto;min-width:0;padding-left:0;padding-right:0;font-size:12px;white-space:nowrap;text-align:center}
+body .atabs{display:flex;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-behavior:smooth;padding:0 2px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+body .atabs.end{-webkit-mask:none;mask:none}body .atabs.st{-webkit-mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 28px),transparent)}body .atabs.st.end{-webkit-mask:linear-gradient(90deg,transparent,#000 24px);mask:linear-gradient(90deg,transparent,#000 24px)}
+body .atabs button{flex:0 0 auto;min-width:0;padding-left:0;padding-right:0;font-size:13px;white-space:nowrap;text-align:center}
 body .edp .edi{background:repeating-linear-gradient(90deg,#d8c08a 0 4px,#4f7aa6 4px 8px,#8fb07a 8px 12px)}
 body .edp .edi.blur::before{backdrop-filter:blur(2.5px)}
-@media (max-width:1320px){body .atabs button{font-size:11px;letter-spacing:-.1px}}
 </style>
 </head>
 <body>
@@ -2793,6 +2794,14 @@ function buildFooter() {
 }
 /* Latar header & footer (22 Des 2026, permintaan pengguna "bar hitam di header dan footer diganti blur halus"): S.edgeFx '' = gradasi gelap (lama),
    'blur' = pita header & footer diburamkan halus (memudar ke tengah, tengah tetap tajam), tanpa gelap; 'blurg' = buram + gelap tipis (40%) supaya teks putih tetap terbaca. */
+/* tab menu Atur bisa digeser ke kanan (22 Des 2026, pengguna: "berdesakan, buat agar bisa di-slide"): roda mouse = geser mendatar, ujung kanan memudar selama masih ada tab */
+function atabsFit() { const t = document.querySelector('#sheet .atabs'); if (!t) return;
+  const end = () => { t.classList.toggle('end', t.scrollLeft + t.clientWidth >= t.scrollWidth - 2); t.classList.toggle('st', t.scrollLeft > 2); };
+  if (!t._ok) { t._ok = 1; t.addEventListener('scroll', end, { passive: true });
+    t.addEventListener('wheel', e => { if (t.scrollWidth <= t.clientWidth) return; const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (!d) return; e.preventDefault(); t.scrollLeft += d; }, { passive: false }); }
+  const on = t.querySelector('button.on'); if (on) { const l = on.offsetLeft - t.offsetLeft, r = l + on.offsetWidth; if (l < t.scrollLeft || r > t.scrollLeft + t.clientWidth) { t.style.scrollBehavior = 'auto'; t.scrollLeft = Math.max(0, l - (t.clientWidth - on.offsetWidth) / 2); t.style.scrollBehavior = ''; } }
+  end(); }
+{ const go = () => { const sh = document.getElementById('sheet'); if (!sh) return setTimeout(go, 300); let q = 0; new MutationObserver(() => { if (!q) { q = 1; requestAnimationFrame(() => { q = 0; atabsFit(); }); } }).observe(sh, { childList: true, subtree: true }); }; go(); }
 function edgeDark() { return S.edgeFx === 'blur' ? 0 : S.edgeFx === 'blurg' ? .4 : 1; }
 const EB = { k: 6 };
 function edgeBlur(x, src, a) {
