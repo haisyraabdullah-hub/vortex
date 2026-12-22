@@ -1407,8 +1407,14 @@ body .edp .edi{flex:0 0 40px;height:64px;border-radius:5px;background:linear-gra
 body .edp .edi.gelap::before{content:'';position:absolute;inset:0;background:linear-gradient(#000c,#0000 28%,#0000 72%,#000c)}
 body .edp .edi.blur::before{content:'';position:absolute;inset:0;backdrop-filter:blur(3px);-webkit-mask:linear-gradient(#000,#0000 30%,#0000 70%,#000);mask:linear-gradient(#000,#0000 30%,#0000 70%,#000);background:linear-gradient(#0004,#0000 28%,#0000 72%,#0004)}
 body .edp .edn{font-size:11.5px;color:#8b919b;margin:6px 2px 0}
-body .atabs{display:flex;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-behavior:smooth;padding:0 2px;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
-body .atabs.end{-webkit-mask:none;mask:none}body .atabs.st{-webkit-mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 28px),transparent);mask:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 28px),transparent)}body .atabs.st.end{-webkit-mask:linear-gradient(90deg,transparent,#000 24px);mask:linear-gradient(90deg,transparent,#000 24px)}
+body .atw{position:relative}
+body .atabs{display:flex;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-behavior:smooth;padding:0 2px}
+body .atw .atar{position:absolute;top:-2px;bottom:1px;width:38px;display:flex;align-items:center;border:0;padding:0;cursor:pointer;color:#fff;z-index:2}
+body .atw .atar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+body .atw .atar.r{right:0;justify-content:flex-end;background:linear-gradient(90deg,transparent,var(--atbg,#1e2025) 55%)}
+body .atw .atar.l{left:0;justify-content:flex-start;background:linear-gradient(270deg,transparent,var(--atbg,#1e2025) 55%)}
+body .atw .atar:hover{color:var(--cy,#2ea6ff)}
+body .atw:not(.more) .atar.r,body .atw:not(.st) .atar.l{display:none}
 body .atabs button{flex:0 0 auto;min-width:0;padding-left:0;padding-right:0;font-size:13px;white-space:nowrap;text-align:center}
 body .edp .edi{background:repeating-linear-gradient(90deg,#d8c08a 0 4px,#4f7aa6 4px 8px,#8fb07a 8px 12px)}
 body .edp .edi.blur::before{backdrop-filter:blur(2.5px)}
@@ -2796,8 +2802,9 @@ function buildFooter() {
    'blur' = pita header & footer diburamkan halus (memudar ke tengah, tengah tetap tajam), tanpa gelap; 'blurg' = buram + gelap tipis (40%) supaya teks putih tetap terbaca. */
 /* tab menu Atur bisa digeser ke kanan (22 Des 2026, pengguna: "berdesakan, buat agar bisa di-slide"): roda mouse = geser mendatar, ujung kanan memudar selama masih ada tab */
 function atabsFit() { const t = document.querySelector('#sheet .atabs'); if (!t) return;
-  const end = () => { t.classList.toggle('end', t.scrollLeft + t.clientWidth >= t.scrollWidth - 2); t.classList.toggle('st', t.scrollLeft > 2); };
-  if (!t._ok) { t._ok = 1; t.addEventListener('scroll', end, { passive: true });
+  const w = t.parentElement; if (!w.style.getPropertyValue('--atbg')) { let e = w, c; while (e && (c = getComputedStyle(e).backgroundColor, /rgba\(0, 0, 0, 0\)|transparent/.test(c))) e = e.parentElement; if (c) w.style.setProperty('--atbg', c); }
+  const end = () => { w.classList.toggle('more', t.scrollLeft + t.clientWidth < t.scrollWidth - 2); w.classList.toggle('st', t.scrollLeft > 2); };
+  if (!t._ok) { t._ok = 1; t.addEventListener('scroll', end, { passive: true }); w.querySelectorAll('[data-atar]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); t.scrollBy({ left: +b.dataset.atar * Math.max(80, t.clientWidth * .6), behavior: 'smooth' }); }));
     t.addEventListener('wheel', e => { if (t.scrollWidth <= t.clientWidth) return; const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; if (!d) return; e.preventDefault(); t.scrollLeft += d; }, { passive: false }); }
   const on = t.querySelector('button.on'); if (on) { const l = on.offsetLeft - t.offsetLeft, r = l + on.offsetWidth; if (l < t.scrollLeft || r > t.scrollLeft + t.clientWidth) { t.style.scrollBehavior = 'auto'; t.scrollLeft = Math.max(0, l - (t.clientWidth - on.offsetWidth) / 2); t.style.scrollBehavior = ''; } }
   end(); }
@@ -6319,7 +6326,7 @@ ${ltCaseUI()}
       <button class="btn" data-a="auto">Bagi klip panjang otomatis</button>`;
   } else if (tool === 'adjust') {
     const aTab = v => `<button class="${adjTab === v ? 'on' : ''}" data-a="adjTab" data-v="${v}">${{ header: 'Header', footer: 'Footer', latar: 'Latar', close: 'Penutup', lain: 'Lainnya' }[v]}</button>`;
-    h = `<div class="tabs ctabs atabs" style="margin-top:-2px">${['header', 'footer', 'latar', 'close', 'lain'].map(aTab).join('')}</div>`
+    h = `<div class="atw"><div class="tabs ctabs atabs" style="margin-top:-2px">${['header', 'footer', 'latar', 'close', 'lain'].map(aTab).join('')}</div><button class="atar l" data-atar="-1" aria-label="Geser tab ke kiri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="atar r" data-atar="1" aria-label="Geser tab ke kanan"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`
       + (adjTab === 'header' ? `<div class="amu hdp">   <!-- dirapikan 19 Des 2026 (permintaan pengguna: "berantakan") -->
       ${sw('wmOn', 'Tampilkan header sepanjang video')}
       <div class="amu-h hdh"><span>Tata letak</span><button class="hdrst" data-a="hdReset" title="Kembalikan posisi &amp; ukuran awal">Atur ulang</button></div>
