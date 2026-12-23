@@ -56,13 +56,15 @@ jobs:
         shell: bash
         run: |
           mkdir -p upload
-          cp "dist/Lensa-Sepekan-Setup-$VER.exe" upload/Lensa-Sepekan-Setup.exe
+          cp "dist/Lensa-Sepekan-PC-Setup-v$VER.exe" upload/Lensa-Sepekan-Setup.exe
           SIZE=$(stat -c%s upload/Lensa-Sepekan-Setup.exe)
           printf '{"version":"%s","file":"Lensa-Sepekan-Setup.exe","size":%s,"date":"%s"}\n' "$VER" "$SIZE" "$(date -u +%Y-%m-%d)" > upload/latest.json
           cat upload/latest.json
 
       # tombol "Unduh untuk Windows" di aplikasi web membaca sepekan/download/latest.json
       - name: Unggah installer ke hosting
+        if: ${{ vars.FTP_ON == '1' }}
+        continue-on-error: true
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -73,19 +75,13 @@ jobs:
           local-dir: desktop/upload/
           server-dir: ${{ secrets.FTP_SERVER_DIR }}sepekan/download/
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Lensa-Sepekan-Windows
-          path: desktop/dist/*.exe
-          if-no-files-found: error
-
       - name: Lampirkan ke Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: desktop-v${{ env.VER }}
           target_commitish: ${{ github.sha }}
-          name: Lensa Sepekan ${{ env.VER }} (Windows)
+          name: Lensa Sepekan PC ${{ env.VER }} (Windows)
           files: desktop/dist/*.exe
           body: |
             Installer aplikasi desktop Lensa Sepekan untuk Windows 10/11 (64-bit).
-            Unduh **Lensa-Sepekan-Setup-${{ env.VER }}.exe** di bawah, jalankan, lalu ikuti petunjuk instalasi.
+            Unduh **Lensa-Sepekan-PC-Setup-v${{ env.VER }}.exe** di bawah, jalankan, lalu ikuti petunjuk instalasi.

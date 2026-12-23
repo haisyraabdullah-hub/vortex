@@ -1,7 +1,7 @@
 {
   "name": "lensa-sepekan",
   "productName": "Lensa Sepekan",
-  "version": "4.16.0",
+  "version": "4.17.0",
   "description": "Studio video berita Lensa Sepekan — Disbunnak Kalsel",
   "author": "Rauf Ashari, S.Kom",
   "license": "UNLICENSED",
@@ -33,7 +33,7 @@
       "perMachine": false,
       "allowToChangeInstallationDirectory": true,
       "shortcutName": "Lensa Sepekan",
-      "artifactName": "Lensa-Sepekan-Setup-${version}.exe"
+      "artifactName": "Lensa-Sepekan-PC-Setup-v${version}.exe"
     }
   }
 }
