@@ -4,6 +4,7 @@ import { state } from './state.js';
 import { $ } from './dom.js';
 import { showStill, timeline, openCard, moveItem } from './form.js';
 import { drawAt } from './preview.js';
+import { saveChoice } from './designs.js';
 
 const ICONS = {
   media: '<path d="M4 6h11v12H4z"/><path d="M15 10l5-3v10l-5-3"/>',
@@ -33,13 +34,53 @@ function newsTabs() {
 }
 function renderTabs() {
   const bar = $('ccTabs');
-  if (current !== 'news') { bar.hidden = true; sheetBox.removeAttribute('data-ntab'); return; }
+  if (current !== 'news') { syncTxSet(); bar.hidden = true; sheetBox.removeAttribute('data-ntab'); return; }
   const tabs = newsTabs();
   if (!tabs.some(([k]) => k === ntab)) ntab = 'media';
   bar.hidden = false;
   bar.innerHTML = tabs.map(([k, l]) => `<button type="button" role="tab" data-k="${k}" aria-selected="${k === ntab}">${l}</button>`).join('');
   sheetBox.dataset.ntab = ntab;
+  syncTxSet();
   if (ntab === 'lanjut') sel?.el?.querySelector('.adv')?.setAttribute('open', '');
+}
+
+/* Pengaturan teks untuk SEMUA berita (sama dengan versi HP/APK): tampilkan keterangan, ukuran judul, ukuran keterangan. */
+let txset = null;
+function txSetBuild() {
+  txset = el('div', 'cc-txset', `
+    <label class="cc-swrow"><span><b>Tampilkan keterangan</b><small>Berlaku untuk semua berita. Matikan untuk judul saja.</small></span><input type="checkbox" class="switch" data-tx="ket"></label>
+    <label class="cc-size"><b>Ukuran judul</b><span class="cc-srow"><input type="range" min="70" max="140" step="5" data-tx="jSc" aria-label="Ukuran judul"><em></em></span></label>
+    <label class="cc-size" data-txk><b>Ukuran keterangan</b><span class="cc-srow"><input type="range" min="70" max="140" step="5" data-tx="kSc" aria-label="Ukuran keterangan"><em></em></span></label>`);
+  txset.hidden = true;
+  let raf = 0, t = 0;
+  const redraw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (sel && typeof sel === 'object') showStill(sel); }); };
+  const save = () => { clearTimeout(t); t = setTimeout(() => { saveChoice(state.design); document.dispatchEvent(new Event('project-dirty')); }, 300); };
+  txset.addEventListener('input', e => {
+    const k = e.target.dataset.tx;
+    if (!k) return;
+    e.stopPropagation();
+    if (k === 'ket') state.design = { ...state.design, noKet: !e.target.checked };
+    else state.design = { ...state.design, [k]: Number(e.target.value) };
+    syncTxSet(); redraw(); save();
+  });
+  txset.addEventListener('change', e => e.stopPropagation());
+  txset.addEventListener('dblclick', e => { const r = e.target.closest('.cc-size')?.querySelector('input'); if (r) { r.value = 100; r.dispatchEvent(new Event('input', { bubbles: true })); } });
+  return txset;
+}
+function syncTxSet() {
+  if (!txset) return;
+  const show = current === 'news' && ntab === 'teks' && sel && typeof sel === 'object';
+  txset.hidden = !show;
+  if (!show) return;
+  const d = state.design;
+  txset.querySelector('[data-tx="ket"]').checked = !d.noKet;
+  for (const k of ['jSc', 'kSc']) {
+    const r = txset.querySelector(`[data-tx="${k}"]`), v = d[k] || 100;
+    r.value = v; r.style.setProperty('--p', `${((v - 70) / 70) * 100}%`);
+    r.nextElementSibling.textContent = `${v}%`;
+  }
+  txset.querySelector('[data-txk]').classList.toggle('dim', !!d.noKet);
+  $('daftar').classList.toggle('noket', !!d.noKet);
 }
 
 function openSheet(name) {
@@ -241,7 +282,7 @@ export function initCapcutUI() {
     sheetBody.append(node);
     sheets[name] = { title, node };
   };
-  add('news', () => (sel && typeof sel === 'object' ? `Berita ${state.items.indexOf(sel) + 1}` : 'Berita'), $('daftar'), berita.querySelector('.add-row'));
+  add('news', () => (sel && typeof sel === 'object' ? `Berita ${state.items.indexOf(sel) + 1}` : 'Berita'), txSetBuild(), $('daftar'), berita.querySelector('.add-row'));
   add('design', 'Desain berita', ...sections[0].children);
   add('opening', 'Opening, penutup & periode', berita.querySelector('.periode'), ...sections[1].children);
   add('music', 'Musik latar', ...sections[2].children);

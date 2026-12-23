@@ -47,6 +47,9 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
 - **Tema dihapus** (21 Des 2026, permintaan pengguna "hapus tema nomor 2, 4, 7, 9"): Pita Biru (`sky`), Diagonal (`diag`), Simetris (`center`),
   Lower Third (`lower`) dikeluarkan dari `DESIGNS` (sisa 7, dinomori ulang). `fixChoice` (dipakai `loadChoice` & `project.js` load) mengganti desain
   terhapus dengan bawaan `glass`. Fungsi gambarnya masih ada di `designs.js` tetapi tidak terjangkau.
+- **Versi laptop (exe, `desktop/`, tampilan `ui-cc.js`) disamakan fiturnya** (23 Des 2026, permintaan pengguna): sakelar Tampilkan keterangan + slider
+  Ukuran judul / Ukuran keterangan di tab "Judul & keterangan" lembar Berita (`txSetBuild`/`syncTxSet`, `.cc-txset` di `cc.css`), memakai `state.design`
+  yang sama. Installer: workflow `desktop.yml` (manual) → release `desktop-v<versi>` berisi `Lensa-Sepekan-PC-Setup-v<versi>.exe`.
 
 ## Gambaran besar
 

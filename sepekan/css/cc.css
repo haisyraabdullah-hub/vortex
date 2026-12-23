@@ -168,3 +168,21 @@ body.cc-full .cc-stage canvas#cv { border-radius: 0; box-shadow: none; }
 /* sembunyikan tampilan lama sebentar sampai tampilan baru siap (hindari kedipan) */
 html.cc-pre body:not(.cc) > * { visibility: hidden; }
 html.cc-pre body:not(.cc) { background: #0E0F12; }
+
+/* pengaturan teks semua berita (sama dengan HP/APK) */
+body.cc .cc-txset { margin-bottom: 0; }
+body.cc .cc-txset .cc-size:last-child { margin-bottom: 4px; }
+body.cc .cc-txset[hidden] { display: none; }
+.cc-swrow { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 12px 14px; border-radius: 12px; background: var(--cc-panel2); cursor: pointer; }
+.cc-swrow span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.cc-swrow b { font-size: 14px; font-weight: 600; }
+.cc-swrow small { font-size: 12px; color: var(--cc-mute); }
+.cc-size { display: block; margin-bottom: 16px; }
+.cc-size > b { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; }
+.cc-size.dim { opacity: .35; pointer-events: none; }
+.cc-srow { display: flex; align-items: center; gap: 14px; }
+.cc-srow input[type=range] { flex: 1; appearance: none; -webkit-appearance: none; height: 2px; margin: 0; border-radius: 2px; background: linear-gradient(to right, #fff var(--p, 43%), #4A4A4A var(--p, 43%)); cursor: pointer; }
+.cc-srow input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.cc-srow input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 0; }
+.cc-srow em { flex: none; min-width: 64px; height: 32px; padding: 0 10px; border-radius: 6px; background: #1C1C1C; color: var(--cc-ink); font-style: normal; font-size: 13px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+body.cc #daftar.noket .cc-sel .col-text > :nth-child(4) { opacity: .35; pointer-events: none; }
