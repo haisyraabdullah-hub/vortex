@@ -50,6 +50,14 @@ Pengguna (20 Des 2026): "sampai di sini cukup untuk pengembangan Vortex PC, simp
 - **Versi laptop (exe, `desktop/`, tampilan `ui-cc.js`) disamakan fiturnya** (23 Des 2026, permintaan pengguna): sakelar Tampilkan keterangan + slider
   Ukuran judul / Ukuran keterangan di tab "Judul & keterangan" lembar Berita (`txSetBuild`/`syncTxSet`, `.cc-txset` di `cc.css`), memakai `state.design`
   yang sama. Installer: workflow `desktop.yml` (manual) → release `desktop-v<versi>` berisi `Lensa-Sepekan-PC-Setup-v<versi>.exe`.
+- **Lensa Sepekan PC 4.19.0** (25 Des 2026, permintaan pengguna):
+  - **Tampilan PC dirombak** ("seperti buatan programmer profesional, bukan AI"): `css/pc.css` (layar ≥ 900px) + cabang `WIDE` di `ui-cc.js` — menu & panel di kiri,
+    pratinjau di kanan, timeline selebar jendela berskala waktu (`renderWideTimeline`: penggaris, filmstrip, jalur musik), Spasi = putar/jeda, desain dipilih dari
+    gambar (`renderDesigns`), panel Ekspor memuat berita yang belum lengkap (`renderChecks`). Tanpa emoji & tanpa logo provinsi di UI. Sakelar keterangan + slider
+    ukuran teks di PC pindah ke panel **Desain**. Jendela sempit (< 900px) tetap tampilan lama; HP (`html.hp`) tidak berubah.
+  - **Foto mendatar** (rasio > 1,1) otomatis utuh selebar layar + latar blur (`isFitted`, `blurredPhoto` di `canvas.js`), zoom 8%; pilihan **Tampilan foto** (`.fFit`:
+    auto/fit/fill). Project lama yang skala/posisi fotonya sudah diatur → `fill`. Berlaku juga di HP.
+  - Minimal foto per berita 1 (`PHOTO_MIN`); kesalahan putar/ekspor muncul sebagai toast. Konversi MOV di exe kini benar-benar memakai ffmpeg bawaan (`file.srcPath`).
 
 ## Gambaran besar
 

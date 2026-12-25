@@ -1,5 +1,5 @@
 // Semua gambar di kanvas: opening, latar video, overlay berita, dan pita sapuan.
-import { W, H, COLOR as C, SOCIAL, WIPE, WIPE_W, ZOOM, PREVIEW_SCALE, CLOSE_IN, PAN_TRAVEL } from './config.js';
+import { W, H, COLOR as C, SOCIAL, WIPE, WIPE_W, ZOOM, PREVIEW_SCALE, CLOSE_IN, PAN_TRAVEL, FIT_RATIO, FIT_CY, FIT_ZOOM } from './config.js';
 import { state } from './state.js';
 import { ease, fade } from './utils.js';
 import { sceneAt, wipeTimes, closingStart } from './timeline.js';
@@ -161,21 +161,49 @@ const smooth = p => p * p * (3 - 2 * p); // ease-in-out
 const blurCanvas = document.createElement('canvas');
 blurCanvas.width = 54; blurCanvas.height = 96;
 
-/** Latar buram dari sumber yang sama (dipakai bila media diperkecil dan tidak menutupi kanvas). */
-function drawBlurredFill(src, w0, h0) {
-  const b = blurCanvas.getContext('2d'), s = Math.max(54 / w0, 96 / h0);
-  b.drawImage(src, (54 - w0 * s) / 2, (96 - h0 * s) / 2, w0 * s, h0 * s);
+const photoBlur = new WeakMap(); // foto → latar blur yang sudah jadi (sekali hitung, dipakai di semua frame)
+const cover = (c2d, src, w0, h0, w, h, bleed = 0) => {
+  const s = Math.max((w + bleed * 2) / w0, (h + bleed * 2) / h0);
+  c2d.drawImage(src, (w - w0 * s) / 2, (h - h0 * s) / 2, w0 * s, h0 * s);
+};
+
+/** Latar blur halus untuk foto diam. */
+function blurredPhoto(src, w0, h0) {
+  let c = photoBlur.get(src);
+  if (c) return c;
+  const small = Object.assign(document.createElement('canvas'), { width: 135, height: 240 });
+  const sc = small.getContext('2d');
+  sc.imageSmoothingQuality = 'high';
+  cover(sc, src, w0, h0, 135, 240);
+  c = Object.assign(document.createElement('canvas'), { width: 270, height: 480 });
+  const cc = c.getContext('2d');
+  cc.filter = 'blur(9px)';
+  cover(cc, small, 135, 240, 270, 480, 24); // dilebihkan agar tepi tidak menggelap
+  photoBlur.set(src, c);
+  return c;
+}
+
+/** Latar buram dari sumber yang sama, hanya di luar kotak media (x, y, w, h). */
+function drawBlurredFill(src, w0, h0, still, x, y, w, h) {
+  let bg = blurCanvas;
+  if (still) bg = blurredPhoto(src, w0, h0);
+  else cover(blurCanvas.getContext('2d'), src, w0, h0, 54, 96);
   ctx.save();
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.rect(x, y, w, h); ctx.clip('evenodd');
   ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(blurCanvas, -40, -40, W + 80, H + 80); // diperbesar dari 54×96 → buram alami
+  if (still) ctx.drawImage(bg, 0, 0, W, H);
+  else ctx.drawImage(bg, -40, -40, W + 80, H + 80); // diperbesar dari 54×96 → buram alami
   ctx.fillStyle = 'rgba(11,26,48,.35)';
   ctx.fillRect(0, 0, W, H);
   ctx.restore();
 }
 
+/** Foto ini ditampilkan utuh dengan latar blur? fit: 'auto' (foto mendatar saja), 'fit' (selalu), 'fill' (tidak pernah). */
+const isFitted = (fit, w0, h0) => fit === 'fit' || (fit !== 'fill' && w0 / h0 > FIT_RATIO);
+
 /**
  * Gambar video/foto adegan pada progres p (0–1).
- * Skala (50–300%) & geseran posisi dari pengguna; video: zoom pelan; foto: efek zoom in / geser / diam.
+ * Skala & geseran posisi dari pengguna; video: zoom pelan; foto: efek zoom in / geser / diam.
  */
 export function drawMedia(src, scene, p, alpha = 1, panDir = 1, idx = -1) {
   const d = scene.data, tf = idx >= 0 ? d.tfs?.[idx] : null; // foto: pengaturan masing-masing foto
@@ -183,17 +211,21 @@ export function drawMedia(src, scene, p, alpha = 1, panDir = 1, idx = -1) {
   const scale = (d.scale ?? 1) * (tf ? tf.scale : 1), offX = tf ? tf.offX : d.offX || 0, offY = tf ? tf.offY : d.offY || 0;
   const w0 = src.videoWidth || src.width, h0 = src.videoHeight || src.height;
   if (!w0 || !h0) return;
+  const photo = scene.it.kind === 'photo', fitted = photo && isFitted(d.fit, w0, h0);
   let z = scale, pan = 0;
-  if (scene.it.kind !== 'photo') z *= 1 + ZOOM * p;
-  else if (effect === 'zoom') z *= 1 + 0.15 * smooth(p);
-  else if (effect === 'pan') { z *= 1.1; pan = (1 - 2 * p) * panDir; } // geser pelan & rata kanan → kiri (atau sebaliknya)
-  const s = Math.max(W / w0, H / h0) * z, w = w0 * s, h = h0 * s;
+  if (!photo) z *= 1 + ZOOM * p;
+  else if (effect === 'zoom') z *= 1 + (fitted ? FIT_ZOOM : 0.15) * smooth(p);
+  else if (effect === 'pan') { z *= fitted ? 1 + FIT_ZOOM : 1.1; pan = (1 - 2 * p) * panDir; } // geser pelan & rata kanan → kiri (atau sebaliknya)
+  const s = (fitted ? Math.min(W / w0, H / h0) : Math.max(W / w0, H / h0)) * z, w = w0 * s, h = h0 * s;
+  const cy = fitted && h < H * 0.62 ? FIT_CY : H / 2;
   // geseran dibatasi PAN_TRAVEL px di sekitar tengah foto (bukan ujung ke ujung) agar nyaman di mata
-  const x = (W - w) / 2 + pan * Math.min(Math.max(0, (w - W) / 2), PAN_TRAVEL / 2) + offX * W, y = (H - h) / 2 + offY * H;
-  if (alpha === 1 && (x > 0 || y > 0 || x + w < W || y + h < H)) drawBlurredFill(src, w0, h0); // ada celah → isi latar buram
+  const x = (W - w) / 2 + pan * Math.min(Math.max(0, (w - W) / 2), PAN_TRAVEL / 2) + offX * W, y = cy - h / 2 + offY * H;
+  ctx.save();
   ctx.globalAlpha = alpha;
+  // ada celah → isi latar buram (ikut memudar saat foto berganti, supaya latar tidak meloncat)
+  if ((alpha === 1 || photo) && (x > 0.5 || y > 0.5 || x + w < W - 0.5 || y + h < H - 0.5)) drawBlurredFill(src, w0, h0, photo, x, y, w, h);
   ctx.drawImage(src, x, y, w, h);
-  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 export function drawPlaceholder(title, subtitle = '', warn = false) {

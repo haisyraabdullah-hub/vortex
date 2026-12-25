@@ -1,5 +1,5 @@
 // Konstanta aplikasi: ukuran kanvas, durasi, warna, dan daftar logo.
-export const VERSION = '4.16.0';
+export const VERSION = '4.19.0';
 export const MAX_TOTAL = 120;  // durasi maksimal isi berita (detik); opening & penutup tidak dihitung
 export const MIN_NEWS = 5;     // durasi minimal satu berita saat dipersingkat otomatis
 export const DEFAULT_MUSIC = 'assets/music/bawaan.mp3'; // musik latar bawaan (bisa diganti pengguna)
@@ -14,9 +14,12 @@ export const CLOSE_IN = 0.7;    // transisi ke penutup: lingkaran membuka penutu
 export const TARGET = 8;        // durasi minimal per berita
 export const MAXLEN = 12;       // durasi maksimal per berita
 export const MINSPEED = 0.6;    // perlambatan maksimal (mode gerak lambat)
-export const PHOTO_MIN = 2, PHOTO_MAX = 3; // jumlah foto per berita
+export const PHOTO_MIN = 1, PHOTO_MAX = 3; // jumlah foto per berita
 export const PHOTO_SECS = 4;    // durasi per foto (detik)
 export const PAN_TRAVEL = 160;  // jarak total efek 'geser halus' foto (px pada kanvas 1080)
+export const FIT_RATIO = 1.1;   // foto lebih lebar dari ini (lebar/tinggi) dianggap mendatar → tampil utuh dengan latar blur
+export const FIT_CY = 750;      // titik tengah foto utuh (px): di antara baris logo dan panel judul
+export const FIT_ZOOM = 0.08;   // zoom foto utuh lebih kecil agar tepi foto tidak banyak terpotong
 export const ZOOM = 0.06;       // zoom pelan latar video sepanjang adegan (Ken Burns)
 export const WIPE_W = 4600;     // lebar pita sapuan
 export const CUTP = (W + 1885) / (W + WIPE_W); // titik layar tertutup penuh oleh pita

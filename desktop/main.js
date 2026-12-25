@@ -1,5 +1,5 @@
 // Proses utama aplikasi desktop Lensa Sepekan.
-const { app, BrowserWindow, protocol, net, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, protocol, net, ipcMain, shell, nativeTheme } = require('electron');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { convertVideo } = require('./ffmpeg');
@@ -9,9 +9,12 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: t
 
 const WEB_DIR = app.isPackaged ? path.join(process.resourcesPath, 'web') : path.join(__dirname, '..', 'sepekan');
 
+app.commandLine.appendSwitch('lang', 'id'); // tanggal dd/mm/yyyy & teks bawaan berbahasa Indonesia
+nativeTheme.themeSource = 'dark';
+
 function serveWeb(request) {
   const { pathname } = new URL(request.url);
-  const file = path.normalize(path.join(WEB_DIR, decodeURIComponent(pathname === '/' ? '/index.html' : pathname)));
+  const file = path.normalize(path.join(WEB_DIR, decodeURIComponent(pathname.endsWith('/') ? `${pathname}index.html` : pathname)));
   if (file !== WEB_DIR && !file.startsWith(WEB_DIR + path.sep)) return new Response('Forbidden', { status: 403 });
   return net.fetch(pathToFileURL(file).toString());
 }
@@ -19,7 +22,9 @@ function serveWeb(request) {
 function createWindow() {
   const win = new BrowserWindow({
     width: 1440, height: 920, minWidth: 1024, minHeight: 680,
-    backgroundColor: '#F3F6FB',
+    backgroundColor: '#1C1C1E',
+    // bilah judul menyatu dengan aplikasi; tombol kecil/besar/tutup tetap milik Windows
+    titleBarStyle: 'hidden', titleBarOverlay: { color: '#1C1C1E', symbolColor: '#D6D6D9', height: 43 },
     title: 'Lensa Sepekan',
     autoHideMenuBar: true,
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, backgroundThrottling: false },
@@ -41,8 +46,8 @@ app.on('second-instance', () => { const w = BrowserWindow.getAllWindows()[0]; if
 
 app.whenReady().then(() => {
   protocol.handle('app', serveWeb);
-  ipcMain.handle('convert-video', (event, id, filePath) =>
-    convertVideo(filePath, ratio => event.sender.send('convert-progress', { id, ratio })));
+  ipcMain.handle('convert-video', (event, id, source) =>
+    convertVideo(source, ratio => event.sender.send('convert-progress', { id, ratio })));
   createWindow();
 });
 

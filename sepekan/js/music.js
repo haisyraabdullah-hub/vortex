@@ -13,7 +13,7 @@ function render() {
   $('musicDrop').classList.toggle('has-file', !!m);
   $('musicName').textContent = m ? (m.isDefault ? 'Musik bawaan' : m.file.name) : 'Tanpa musik — pilih atau seret file musik ke sini';
   $('musicInfo').textContent = m
-    ? `${fmtTime(m.buffer.duration)} · ${m.isDefault ? 'bawaan aplikasi' : `${(m.file.size / 1048576).toFixed(1)} MB`} · diputar berulang · klik untuk ganti`
+    ? `${fmtTime(m.buffer.duration)}, diputar berulang. Klik untuk ganti`
     : 'MP3, M4A, atau WAV';
   $('musicRemove').hidden = !m;
   $('musicDefault').hidden = !!m?.isDefault;

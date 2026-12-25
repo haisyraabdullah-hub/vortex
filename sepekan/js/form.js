@@ -57,19 +57,20 @@ function updateTag(it) {
   let text, warn = false;
   if (it.kind === 'photo') {
     if (it.photo.loading) text = 'Memuat foto…';
-    else if (it.photo.bad) { warn = true; text = '⚠ ' + short(it.photo.convErr); }
+    else if (it.photo.bad) { warn = true; text = short(it.photo.convErr); }
     else if (it.images.length < PHOTO_MIN) { warn = true; text = `${it.images.length} foto · tambahkan ${PHOTO_MIN - it.images.length} foto lagi`; }
     else text = `${it.images.length} foto · tayang ${target.toFixed(1)} dtk · ideal ±${need} dtk`;
   } else {
     const busy = it.clips.find(c => c.converting || c.msg) || it.clips.find(c => c.loading);
     const bad = it.clips.find(c => c.bad);
     if (busy) text = busy.msg || 'Memuat video…';
-    else if (bad) { warn = true; text = '⚠ ' + short(bad.convErr || 'Format video tidak didukung — ubah ke MP4 (H.264)'); }
+    else if (bad) { warn = true; text = short(bad.convErr || 'Format video tidak didukung — ubah ke MP4 (H.264)'); }
     else if (!it.clips.length) { warn = true; text = 'Belum ada video/foto'; }
     else {
       const plan = planVideo(it, target), used = plan.segs.reduce((a, s) => a + s.len, 0), hold = target - used;
-      text = `${plan.segs.length} video · tayang ${target.toFixed(1)} dtk${hold > 0.1 && plan.rate === 1 ? ` · ${hold.toFixed(1)} dtk frame ditahan` : ''}`;
+      text = `${plan.segs.length} video · tayang ${target.toFixed(1)} dtk`;
       warn = hold > 0.1 && plan.rate === 1;
+      if (warn) text = `Video kurang ${hold.toFixed(1).replace('.', ',')} detik, frame terakhir ditahan`;
     }
   }
   const mediaOk = it.kind === 'photo'
@@ -78,10 +79,10 @@ function updateTag(it) {
   const hasTitle = !!(d.navy || d.biru);
   if (mediaOk && !hasTitle) { warn = true; text = 'Judul belum diisi'; }
   it.ready = mediaOk && hasTitle;
-  tag.textContent = it.ready && !warn ? `✓ Siap · ${text}` : text;
+  tag.textContent = it.ready && !warn ? 'Siap' : text;
   tag.classList.toggle('ok', it.ready && !warn);
   refreshTotal();
-  tag.title = it.photo?.convErr || it.clips.find(c => c.convErr)?.convErr || '';
+  tag.title = it.photo?.convErr || it.clips.find(c => c.convErr)?.convErr || text;
   tag.classList.toggle('warn', warn);
   updateClipUI(it, target);
 }
@@ -189,8 +190,8 @@ async function loadPhotos(it, files) {
   dom.drop.classList.add('has-file');
   dom.name.textContent = `${files.length} foto: ${files.map(f => f.name).join(', ')}`;
   dom.info.textContent = files.length < PHOTO_MAX
-    ? `${files.length}/${PHOTO_MAX} foto · ketuk untuk menambah foto`
-    : `${PHOTO_MAX}/${PHOTO_MAX} foto · ketuk untuk mengganti semua foto`;
+    ? `Pilih lagi untuk menambah foto (${files.length} dari ${PHOTO_MAX})`
+    : 'Pilih lagi untuk mengganti semua foto';
   updateTag(it);
   if (extra) setStatus(`Maksimal ${PHOTO_MAX} foto per berita — ${PHOTO_MAX} foto pertama yang dipakai.`);
   for (const file of files) {
@@ -233,7 +234,7 @@ function loadVideo(it, i, file, isConverted = false) {
   const dom = clipDom(it, i);
   dom.drop.classList.add('has-file');
   dom.name.textContent = file.name;
-  dom.info.textContent = `${(file.size / 1048576).toFixed(1)} MB${isConverted ? ' · hasil konversi' : ''} · klik untuk ganti`;
+  dom.info.textContent = `${(file.size / 1048576).toFixed(1)} MB${isConverted ? ', hasil konversi' : ''}. Klik untuk ganti`;
   video.src = c.url;
   updateTag(it);
 
@@ -280,7 +281,7 @@ function loadVideo(it, i, file, isConverted = false) {
 /** Akordeon: membuka satu kartu menutup kartu lain agar daftar tetap ringkas. */
 export function openCard(it, open = true) {
   state.items.forEach(o => o.el.classList.toggle('collapsed', o === it ? !open : open || o.el.classList.contains('collapsed')));
-  if (open) requestAnimationFrame(() => it.el.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  if (open && !it.el.closest('.cc-sheet')) requestAnimationFrame(() => it.el.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }
 
 function renumber() {
@@ -325,6 +326,7 @@ export function addBerita(pref) {
       offX: it.offX, offY: it.offY, // geseran posisi (pecahan lebar/tinggi layar), diatur di pratinjau
       tfs: it.imgTf.map(tf => ({ ...tf })), // per foto: { scale, offX, offY }
       effect: q('.fEffect').value,
+      fit: q('.fFit').value,
     }),
     get mode() { return q('.fMode').value; },
     // ringkasan status untuk modul lain
@@ -468,7 +470,7 @@ export async function initLogos() {
 }
 
 /* ---------- simpan & lanjutkan project (dipakai js/project.js) ---------- */
-const FIELDS = { tgl: '.fTanggal', kota: '.fKota', navy: '.fNavy', biru: '.fBiru', ket: '.fKet', scale: '.fScale', mode: '.fMode', effect: '.fEffect' };
+const FIELDS = { tgl: '.fTanggal', kota: '.fKota', navy: '.fNavy', biru: '.fBiru', ket: '.fKet', scale: '.fScale', mode: '.fMode', effect: '.fEffect', fit: '.fFit' };
 
 /** Data satu kartu berita untuk disimpan; file media dikembalikan apa adanya (disimpan terpisah). */
 export function serializeItem(it) {
@@ -490,6 +492,9 @@ export function restoreItems(list) {
     const it = addBerita();
     for (const [k, sel] of Object.entries(FIELDS)) if (d.f?.[k] != null) it.el.querySelector(sel).value = d.f[k];
     it.el.querySelector('.scaleVal').textContent = `${it.el.querySelector('.fScale').value}%`;
+    // project lama yang fotonya sudah diatur sendiri (skala/posisi): pertahankan tampilan penuh layar seperti saat disimpan
+    const tuned = Number(d.f?.scale ?? 100) !== 100 || Object.values(d.tfByFile || {}).some(t => t.scale !== 1 || t.offX || t.offY);
+    if (d.f && d.f.fit == null && tuned) it.el.querySelector('.fFit').value = 'fill';
     Object.assign(it, { offX: d.offX || 0, offY: d.offY || 0, photoSel: d.photoSel || 0, tfByFile: d.tfByFile || {} });
     it.el.classList.toggle('collapsed', !!d.collapsed);
     if (d.photos?.length) loadPhotos(it, d.photos);

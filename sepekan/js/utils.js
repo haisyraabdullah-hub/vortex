@@ -36,7 +36,9 @@ export function formatPeriode(a, b) {
  */
 export async function stableFile(file) {
   try {
-    return new File([await file.arrayBuffer()], file.name, { type: file.type, lastModified: file.lastModified });
+    const copy = new File([await file.arrayBuffer()], file.name, { type: file.type, lastModified: file.lastModified });
+    copy.srcPath = window.desktop?.pathForFile(file) || ''; // desktop: salinan memori tidak punya path, padahal ffmpeg asli butuh
+    return copy;
   } catch (e) {
     throw new Error(`${file.name} tidak bisa dibaca. Pilih ulang dari Galeri/File Manager (bukan dari cloud), atau unduh dulu ke HP.`);
   }

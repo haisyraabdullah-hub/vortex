@@ -13,6 +13,7 @@ if(q.get('ui')!=='lama'){c.add('cc-pre');setTimeout(function(){c.remove('cc-pre'
 <link rel="stylesheet" href="css/fonts.css?v=__BUILD_ID__">
 <link rel="stylesheet" href="css/app.css?v=__BUILD_ID__">
 <link rel="stylesheet" href="css/cc.css?v=__BUILD_ID__">
+<link rel="stylesheet" href="css/pc.css?v=__BUILD_ID__">
 <link rel="stylesheet" href="css/hp.css?v=__BUILD_ID__">
 <script>/* Catat kunjungan untuk panel admin (api/track.php). Tidak berjalan di aplikasi desktop/lokal. */
 (function(){try{if(!/^https?:$/.test(location.protocol)||/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;var u='../api/track.php',d=JSON.stringify({p:location.pathname,r:document.referrer});if(!(navigator.sendBeacon&&navigator.sendBeacon(u,new Blob([d],{type:'text/plain'}))))fetch(u,{method:'POST',body:d,keepalive:true}).catch(function(){});}catch(e){}})();</script>
@@ -44,8 +45,8 @@ if(q.get('ui')!=='lama'){c.add('cc-pre');setTimeout(function(){c.remove('cc-pre'
         <div class="proj-top">
           <label class="field proj-name"><span>Nama project</span><input id="projName" type="text" maxlength="80" placeholder="Lensa Sepekan …"></label>
           <div class="proj-actions">
-            <button class="btn btn-ghost" id="projOpen" type="button" aria-expanded="false" aria-controls="projList">📂 Buka project</button>
-            <button class="btn btn-ghost" id="projNew" type="button">+ Project baru</button>
+            <button class="btn btn-ghost" id="projOpen" type="button" aria-expanded="false" aria-controls="projList">Buka project</button>
+            <button class="btn btn-ghost" id="projNew" type="button">Project baru</button>
           </div>
         </div>
         <p class="proj-state" id="projState" aria-live="polite">Memuat…</p>
@@ -128,11 +129,11 @@ if(q.get('ui')!=='lama'){c.add('cc-pre');setTimeout(function(){c.remove('cc-pre'
       <p class="stage-hint" id="stageHint" hidden>✋ Geser untuk memindah · 🤏 cubit / scroll untuk memperbesar · ketuk 2× untuk reset</p></div>
     <div class="panel actions">
       <button class="btn btn-ghost btn-lg" id="putar" type="button">▶ Putar pratinjau</button>
-      <button class="btn btn-primary btn-lg" id="render" type="button">Render &amp; unduh MP4</button>
+      <button class="btn btn-primary btn-lg" id="render" type="button">Ekspor MP4</button>
       <div class="bar" aria-hidden="true"><div id="prog"></div></div>
-      <div class="status" id="status" role="status">Langkah terakhir: putar pratinjau untuk mengecek, lalu Render.</div>
+      <div class="status" id="status" role="status">Putar pratinjau untuk mengecek, lalu ekspor.</div>
       <div id="hasil"></div>
-      <p class="note">Render disusun frame demi frame sehingga hasilnya mulus. Biarkan tab terbuka sampai unduhan muncul. Gunakan Chrome/Edge terbaru; video .MOV HEVC iPhone dikonversi otomatis.</p>
+      <p class="note">Biarkan aplikasi terbuka sampai ekspor selesai.</p>
     </div>
   </aside>
 </div>
@@ -146,7 +147,7 @@ if(q.get('ui')!=='lama'){c.add('cc-pre');setTimeout(function(){c.remove('cc-pre'
 <div class="toast" id="toast" role="alert" hidden></div>
 
 <footer class="foot">
-  <span>&copy; 2026 <b>Rauf Ashari, S.Kom</b>. Hak cipta dilindungi.</span><span class="sep">·</span><span>Versi <b id="verNo">4.16.0</b> <span id="verTime">· diperbarui __BUILD_TIME__ · build __BUILD_ID__</span></span>
+  <span>&copy; 2026 <b>Rauf Ashari, S.Kom</b>. Hak cipta dilindungi.</span><span class="sep">·</span><span>Versi <b id="verNo">4.19.0</b> <span id="verTime">· diperbarui __BUILD_TIME__ · build __BUILD_ID__</span></span>
 </footer>
 
 <template id="tplBerita">
@@ -170,7 +171,7 @@ if(q.get('ui')!=='lama'){c.add('cc-pre');setTimeout(function(){c.remove('cc-pre'
           <input type="file" accept="video/*,image/*" class="fVideo" multiple>
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>
           <strong class="fileName">Pilih atau seret video / foto ke sini</strong>
-          <small class="fileInfo">1–2 video MP4/MOV, atau 2–3 foto JPG/PNG (bisa ditambah satu per satu)</small>
+          <small class="fileInfo">1–2 video MP4/MOV, atau 1–3 foto JPG/PNG (bisa ditambah satu per satu)</small>
         </label>
         <div class="field trim only-video" data-trim="0" data-ctab="media" hidden><span>Video 1 · pilih bagian <em class="trimVal">0:00</em></span>
           <div class="strip" tabindex="0" role="slider" aria-label="Pilih bagian video 1" aria-valuemin="0">
@@ -207,14 +208,17 @@ if(q.get('ui')!=='lama'){c.add('cc-pre');setTimeout(function(){c.remove('cc-pre'
         <label class="field only-photo" data-ctab="media"><span>Efek foto</span>
           <select class="fEffect"><option value="zoom">Zoom in halus</option><option value="pan">Geser halus</option><option value="none">Diam</option></select>
         </label>
+        <label class="field only-photo" data-ctab="media"><span>Tampilan foto</span>
+          <select class="fFit"><option value="auto">Otomatis: foto mendatar utuh, latar blur</option><option value="fit">Selalu utuh, latar blur</option><option value="fill">Penuhi layar (sisi terpotong)</option></select>
+        </label>
       </div>
       <div class="col-text">
         <div class="grid2" data-ctab="teks">
           <label class="field"><span>Tanggal kegiatan</span><input type="date" class="fTanggal"></label>
           <label class="field"><span>Kota</span><input type="text" class="fKota" value="Banjarbaru"></label>
         </div>
-        <label class="field" data-ctab="teks"><span>Judul · bagian navy</span><input type="text" class="fNavy" placeholder="GAPKI Kalsel Gelar Raker 2026,"></label>
-        <label class="field" data-ctab="teks"><span>Judul · bagian biru</span><input type="text" class="fBiru" placeholder="Menuju Sawit Bebas Karhutla"><small>Ukuran huruf tetap di semua berita. Usahakan judul maks. 3 baris.</small></label>
+        <label class="field" data-ctab="teks"><span>Judul, bagian pertama</span><input type="text" class="fNavy" placeholder="GAPKI Kalsel Gelar Raker 2026,"></label>
+        <label class="field" data-ctab="teks"><span>Judul, bagian kedua (warna aksen)</span><input type="text" class="fBiru" placeholder="Menuju Sawit Bebas Karhutla"><small>Ukuran huruf tetap di semua berita. Usahakan judul maks. 3 baris.</small></label>
         <label class="field" data-ctab="teks"><span>Keterangan singkat <em class="kata">0 kata</em></span><textarea class="fKet" rows="3" placeholder="1 kalimat, ±20–25 kata, tampil kapital di video."></textarea></label>
       </div>
       <details class="adv" data-ctab="lanjut">
@@ -225,8 +229,8 @@ if(q.get('ui')!=='lama'){c.add('cc-pre');setTimeout(function(){c.remove('cc-pre'
             <small>Berita video selalu 8 detik. Normal: frame terakhir ditahan bila video kurang. Gerak lambat: hanya untuk 1 video tanpa orang berbicara.</small>
           </label>
           <label class="field"><span>Skala <em class="scaleVal">100%</em></span>
-            <input type="range" class="fScale" min="50" max="300" step="5" value="100">
-            <small>Di bawah 100%: gambar utuh dengan latar buram — cocok untuk video/foto mendatar. Bisa juga langsung di pratinjau: geser untuk memindah, cubit/scroll untuk memperbesar.</small>
+            <input type="range" class="fScale" min="30" max="300" step="5" value="100">
+            <small>Di bawah 100% bagian yang kosong diisi latar blur. Bisa juga diatur langsung di pratinjau: seret untuk memindah, scroll untuk memperbesar.</small>
           </label>
         </div>
       </details>

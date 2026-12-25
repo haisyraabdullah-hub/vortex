@@ -33,7 +33,7 @@ async function download(blob, ext, periode) {
   }
   const url = URL.createObjectURL(blob);
   const link = Object.assign(document.createElement('a'), { className: 'btn btn-navy', href: url, download: name,
-    textContent: `⬇ Unduh ${ext.toUpperCase()} (${(blob.size / 1048576).toFixed(1)} MB)` });
+    textContent: `Simpan lagi ${ext.toUpperCase()} (${(blob.size / 1048576).toFixed(1)} MB)` });
   $('hasil').replaceChildren(link);
   link.click();
 }
@@ -78,6 +78,7 @@ async function render() {
   const err = problem(tl, true);
   if (err) return setStatus(err, true);
   setBusy(true);
+  if (document.body.classList.contains('cc')) { document.body.classList.add('exporting'); $('putar').textContent = 'Batalkan ekspor'; }
   $('hasil').replaceChildren();
   const started = performance.now();
   try {
@@ -89,7 +90,7 @@ async function render() {
       setProgress(1);
       const secs = Math.round((performance.now() - started) / 1000);
       setStatus(state.lastSaved ? (state.lastSaved.gallery ? `Selesai dalam ${secs} detik. Video tersimpan di Galeri › ${state.lastSaved.folder}.` : `Selesai dalam ${secs} detik.`)
-        : `Selesai dalam ${secs} detik. Video MP4 30 fps sudah diunduh.`);
+        : window.desktop ? `Ekspor selesai dalam ${secs} detik.` : `Selesai dalam ${secs} detik. Video MP4 30 fps sudah diunduh.`);
     } else { // browser tanpa WebCodecs: rekam real-time
       const { blob, ext } = await playTimeline(tl, {
         record: true,
@@ -100,9 +101,11 @@ async function render() {
       setStatus(ext === 'mp4' ? 'Selesai. Video sudah diunduh.' : 'Selesai (WebM). Untuk MP4 gunakan Chrome/Edge terbaru.');
     }
   } catch (e) {
-    console.error(e);
-    setStatus(`Render gagal: ${e.message}`, true);
+    if (cancelled) setStatus('Ekspor dibatalkan.');
+    else { console.error(e); setStatus(`Ekspor gagal: ${e.message}`, true); }
+    setProgress(0);
   } finally {
+    document.body.classList.remove('exporting');
     setBusy(false);
     showStill();
   }

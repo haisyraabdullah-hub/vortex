@@ -48,10 +48,11 @@ function getFFmpeg(onMessage) {
 export function convertToMp4(file, onMessage) {
   const job = queue.then(async () => {
     // aplikasi desktop: pakai ffmpeg asli (cepat, tanpa internet)
-    const desktopPath = window.desktop?.pathForFile(file);
-    if (desktopPath) {
+    // tanpa path (mis. video dari project tersimpan) → isi file dikirim ke proses utama
+    if (window.desktop) {
+      const source = file.srcPath || window.desktop.pathForFile(file) || new Uint8Array(await file.arrayBuffer());
       onMessage('Mengonversi ke MP4… 0%');
-      const data = await window.desktop.convertVideo(desktopPath, r => onMessage(`Mengonversi ke MP4… ${Math.round(r * 100)}%`));
+      const data = await window.desktop.convertVideo(source, r => onMessage(`Mengonversi ke MP4… ${Math.round(r * 100)}%`));
       return new File([data], file.name.replace(/\.[^.]+$/, '') + '_h264.mp4', { type: 'video/mp4' });
     }
     const ff = await getFFmpeg(onMessage);

@@ -2,7 +2,7 @@
 import { state, markDirty } from './state.js';
 import { showStill } from './form.js';
 
-const MIN = 50, MAX = 300;
+const MIN = 30, MAX = 300;
 
 export function initStageEdit(cv, hint) {
   const pointers = new Map();

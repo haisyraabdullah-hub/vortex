@@ -20,6 +20,12 @@ const seconds = hms => { const [h, m, s] = hms.split(':').map(Number); return h 
  * onProgress(0–1). Mengembalikan isi file MP4 (Buffer); file sementara dihapus.
  */
 async function convertVideo(input, onProgress = () => {}) {
+  let tempInput = null;
+  if (typeof input !== 'string') { // isi file (tanpa path) → file sementara
+    tempInput = path.join(os.tmpdir(), `lensa-in-${process.pid}-${Date.now()}`);
+    await fs.writeFile(tempInput, input);
+    input = tempInput;
+  }
   await fs.access(input); // gagal jelas bila file tidak ada
   const output = path.join(os.tmpdir(), `lensa-${process.pid}-${Date.now()}.mp4`);
   const args = ['-hide_banner', '-y', '-i', input, '-map', '0:v:0', '-map', '0:a:0?', '-vf', "scale='min(1080,iw)':-2", '-r', '30',
@@ -45,6 +51,7 @@ async function convertVideo(input, onProgress = () => {}) {
     return await fs.readFile(output);
   } finally {
     await fs.rm(output, { force: true });
+    if (tempInput) await fs.rm(tempInput, { force: true });
   }
 }
 
