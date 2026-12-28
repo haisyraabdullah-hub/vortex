@@ -44,6 +44,12 @@ Pengguna menulis dalam bahasa Indonesia, jadi balas dalam bahasa Indonesia.
   footer apa adanya; penutup logo diperkecil 56% di tengah; video penutup tegak = latar buram (pengguna akan kirim versi landscape); kolase = panel
   berdampingan; export `outWH()` (1920×1080 / 1280×720). Uji: `test/r169.js` (export), `test/r169t.js` (12 template), `test/rswitch.js`, `test/col169.js`.
 
+**Bumper pembuka** (28 Des 2026, permintaan pengguna; khusus PC, `!MOBDEV`): video "Pekebun Peternak Sejahtera" diputar sebelum judul.
+  Waktunya NEGATIF: `BT0` (≤ 0, dihitung di `buildTimeline`) … 0, sehingga waktu judul/klip/caption/musik di proyek tidak bergeser. `half()` sudah memuat
+  geseran `BT0`; waktu yang ditampilkan memakai `tcD/mmD/fmD` (dihitung dari awal bumper). Posisi awal video = `T = BT0`, bukan 0.
+  Aset `assets/bumper-default.mp4` (gambar dipotong di `BM_CUT` 4,03 dtk, ekor suara menyambung ke judul). Atur → Bumper: `S.bmOn`, `S.bmVol`,
+  ganti video (`ASSET.bump`). Musik mulai di detik 0. Tanpa klip = tanpa bumper. Uji: `test/bumper.js` (`R=169` untuk 16:9).
+
 **Flag platform**
 - **Tablet (14 Des 2026, Galaxy Tab A11+, rancangan A "seperti laptop" disetujui):** `MOBDEV` = UA Android/iOS (mesin: `USE_DEC`, `fastPreview`, `useProxy`,
   `useStoreMedia`, export `phoneExport`, bitrate, HEVC); `TABLET = MOBDEV && min(screen.width, screen.height) >= 600`; **`MOBILE` = `MOBDEV && !TABLET`** = tata
